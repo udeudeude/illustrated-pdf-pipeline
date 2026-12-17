@@ -19,6 +19,7 @@ from experimental_layout import render_experimental_chapter
 from image_composition import draw_image
 from accessible_export import (validate_reader_spec, declare_pdf_language,
                                pdf_accessibility_audit, write_accessible_reader)
+from tagged_pdf import write_tagged_reading_pdf
 
 ROOT=Path("output")
 ROOT.mkdir(exist_ok=True)
@@ -562,6 +563,21 @@ def publication(spec):
     for i,p in enumerate(pdf):
         p.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save(str(ROOT/f"{target.stem}_page_{i+1:02d}.png"))
     reader=write_accessible_reader(spec,assets,credit_records,target,ROOT)
+    tagged_result=None
+    if spec.get("tagged_pdf"):
+        if reader is None:
+            raise ValueError("tagged_pdf requires the semantic HTML reader")
+        tagged_target=ROOT/(target.stem+"-tagged.pdf")
+        tagged_result=write_tagged_reading_pdf(
+            reader, tagged_target,
+            [section["image"]["alt_text"].strip() for section in sections],
+            language)
+        (ROOT/"tagged_pdf_report.json").write_text(
+            json.dumps(tagged_result,indent=2),encoding="utf-8")
+        with fitz.open(str(tagged_target)) as tagged_document:
+            for index,page in enumerate(tagged_document,1):
+                page.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save(
+                    str(ROOT/f"{tagged_target.stem}_page_{index:02d}.png"))
     audit=pdf_accessibility_audit(target,reader_available=reader is not None)
     (ROOT/"accessibility_report.json").write_text(json.dumps(audit,indent=2))
     manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets],"credit_records":credit_records,"unique_credits":len(credit_records)}
@@ -570,7 +586,11 @@ def publication(spec):
         "tagged_pdf_verified":False,
         "document_language":audit["language"],
         "semantic_html_companion":reader.name if reader is not None else None,
-        "html_requires_human_authored_alt":True}
+        "html_requires_human_authored_alt":True,
+        "tagged_reading_pdf":tagged_target.name if tagged_result else None,
+        "tagged_reading_pdf_report":"tagged_pdf_report.json" if tagged_result else None,
+        "tagged_reading_pdf_structure_checked":bool(tagged_result),
+        "tagged_reading_pdf_pdf_ua_certified":False}
     # A source image can have an editor's declaration but still lack
     # complete, internally consistent evidence. Never call that clearance.
     pending=[i+1 for i,meta in enumerate(manifest['images'])

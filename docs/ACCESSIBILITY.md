@@ -10,7 +10,9 @@ The publisher produces both the original PDF and a standalone **semantic HTML re
 
 ## What is *not* provided
 
-**The PDF is not PDF/UA-compliant.** The generator now sets a catalog-level document language, which is a useful prerequisite, and writes `accessibility_report.json` recording observable features: searchable text, bookmarks, photographs, tagging-related catalog keys and language. It explicitly reports that its structure tree, figure alternatives and reading order have not been certified. Real PDF tagging, logical reading order, artifacts, figure alternatives and external PDF/UA validation remain separate engineering work. Do not reinterpret the HTML companion as a fix for PDF accessibility.
+**The original art-directed PDF remains untagged.** The generator sets a catalog-level document language and writes `accessibility_report.json` recording the searchable text, bookmarks, photographs, tagging-related catalog keys and language actually observed.
+
+A second, *opt-in* tagged reading PDF can be made by setting `"tagged_pdf": true` alongside `"accessible_reader": true`. This independent PDF preserves authored chapter structure, figure alternative descriptions, local photographs, and searchable text, but changes the page composition. The tagging engine records structural evidence in `tagged_pdf_report.json`. See [tagged PDF workflow](TAGGED_PDF.md). **Neither edition is independently certified PDF/UA-compliant.** The reading PDF's assistive-technology order, tag correctness and compatibility require independent validation. The HTML companion and local structural checks are not substitutes for that validation.
 
 Photograph licenses are not automatically cleared. The HTML preserves original-source hyperlinks, copyright warnings, license metadata, editorial crop disclosures and creator credits, without claiming that a rights declaration is permission. Users should still confirm jurisdiction, licensing and visual relevance before distribution.
 
@@ -24,4 +26,4 @@ For distribution, keep the HTML **and** its `reader-assets` subdirectory at the 
 
 ## Next acceptance gate
 
-Produce a genuinely tagged PDF with a verifiable structure tree, correctly mapped headings/lists and image alternatives, and validated reading order; then run an independent PDF/UA checker (such as veraPDF with the appropriate profile). Do not claim standards compliance on the basis of text extractability, bookmarks, HTML alternatives or this diagnostic alone.
+Use an independent PDF/UA checker (such as veraPDF with the appropriate profile), examine heading/list/figure tag semantics, and test actual screen-reader reading order on the second PDF. Correct failures before making compliance claims. Separately, investigate whether the original art-directed PDF itself can receive equivalent tags without sacrificing its composition. Do not treat the structural audit alone as certification.
