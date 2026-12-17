@@ -125,6 +125,13 @@ def publication(spec):
     ink=HexColor("#1E252B")
     accent=HexColor("#B44332") if edition=="screen" else HexColor("#444444")
     muted=HexColor("#657077")
+    if design=="scientific":
+        # Research typography is deliberately cooler and quieter than the
+        # museum/gallery and general editorial editions.
+        paper=HexColor("#F6F8F7") if edition=="screen" else HexColor("#FFFFFF")
+        ink=HexColor("#1E3038")
+        accent=HexColor("#156070") if edition=="screen" else HexColor("#35515B")
+        muted=HexColor("#596F75")
     sans,bold,serif=font_setup()
     filename=Path(spec.get("output","publication.pdf")).name
     target=ROOT/filename
