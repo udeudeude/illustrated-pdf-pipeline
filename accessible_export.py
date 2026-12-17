@@ -225,7 +225,7 @@ def write_accessible_reader(spec, assets, credit_records, pdf_target, output_dir
             "</div>",
             '<div class="plate">',
             '<figure>',
-            f'<img src="{_escape(filename)}" width="{dimensions[0]}" height="{dimensions[1]}" '
+            f'<img class="{"portrait" if dimensions[1] > dimensions[0] else "landscape"}" src="{_escape(filename)}" width="{dimensions[0]}" height="{dimensions[1]}" '
             f'alt="{_escape(section["image"]["alt_text"].strip())}" loading="lazy">',
             '<figcaption>' + _escape(str(meta.get("caption") or "").strip().rstrip(".")) + ". "
             + _escape(str(meta.get("credit") or "").strip().rstrip(".")) + ". "
