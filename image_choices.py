@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 
 from bs4 import BeautifulSoup
 from PIL import Image, ImageOps, ImageStat
+from image_preparation import prepare_raster, SRGB_ICC
 
 MAX_CANDIDATES = 12
 
@@ -68,7 +69,7 @@ def _candidate_image(candidate, get, source_url):
     return _normalize(source_url(candidate)), {}
 
 
-def _decode(data, allow_flat=False):
+def _decode(data, allow_flat=False, crop=None):
     if len(data) < 256:
         raise ValueError('Candidate image is suspiciously small')
     image = Image.open(BytesIO(data))
@@ -79,20 +80,14 @@ def _decode(data, allow_flat=False):
         raise ValueError('Unsupported raster format')
     if image.width * image.height > 65_000_000:
         raise ValueError('Image pixel count exceeds safe bound')
-    if 'A' in image.getbands() or image.info.get('transparency') is not None:
-        rgba = image.convert('RGBA')
-        background = Image.new('RGBA', rgba.size, (255, 255, 255, 255))
-        background.alpha_composite(rgba)
-        image = background.convert('RGB')
-    else:
-        image = image.convert('RGB')
+    image, preparation = prepare_raster(image, crop=crop)
     # Reject blank 1x1 tracking pixels and large single-color placeholders.
     # Editors can override for genuinely minimal monochrome artworks.
     sample = image.resize((64, 64))
     variability = max(ImageStat.Stat(sample).stddev)
     if variability < 1.25 and not allow_flat:
         raise ValueError('Flat-color or empty image; allow_flat for intentional art')
-    return image
+    return image, preparation
 
 
 def _dhash(image):
@@ -175,7 +170,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             if rights_policy == 'reviewed_only' and not (rights_reviewed and license_name and visual_verified):
                 raise ValueError('Rights policy requires a reviewed license and image digest')
             candidate['_visual_review_verified'] = visual_verified
-            decoded = _decode(raw, bool(candidate.get('allow_flat')))
+            decoded, preparation = _decode(raw, bool(candidate.get('allow_flat')), candidate.get('crop'))
             if min(decoded.size) < int(candidate.get('min_dimension', 250)):
                 raise ValueError('Dimensions below required minimum')
             score = _quality(candidate, decoded)
@@ -189,6 +184,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                         perceptual_duplicate_of=(nearest[0] if nearest and nearest[1] <= 4 else None),
                         perceptual_distance_bits=(nearest[1] if nearest else None),
                         width=decoded.width, height=decoded.height,
+                        preparation=preparation,
                         license=license_name, rights_reviewed=rights_reviewed,
                         visual_review_verified=visual_verified)
             proof_images[pos] = decoded
@@ -210,7 +206,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f'image_{index:02d}.jpg'
-    image.save(path, quality=92, optimize=True)
+    image.save(path, quality=92, optimize=True, icc_profile=SRGB_ICC)
     review_proof = ''
     if len(options) > 1:
         from candidate_proof import render_candidate_proof
@@ -232,6 +228,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'reviewed_sha256': candidate.get('reviewed_sha256', ''),
         'review_proof': review_proof,
         'source_metadata': metadata,
+        'image_preparation': selected['preparation'],
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
         'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; perceptual duplicate warning only, no semantic image recognition',
     }
