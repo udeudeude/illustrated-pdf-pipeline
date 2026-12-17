@@ -102,7 +102,7 @@ def _quality(candidate, image):
         raise ValueError('editorial_priority must be a number between -5 and 5')
     # Explicitly vetted relevance trumps raw pixel count. No claim is made
     # that this metric understands or identifies the depicted subject.
-    score = float(priority) * 12 + (30 if candidate.get('visually_reviewed') is True else 0)
+    score = float(priority) * 12 + (30 if candidate.get('_visual_review_verified') is True else 0)
     score += 25 * min(min(w, h), 1600) / 1600
     aspect = candidate.get('preferred_aspect')
     if aspect is not None:
@@ -130,6 +130,8 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     shared = {k: v for k, v in item.items() if k != 'candidates'}
     diagnostics = []
     qualified = []
+    proof_images = {}
+    proof_info = {}
     for pos, alternate in enumerate(options, 1):
         candidate = dict(shared)
         if not isinstance(alternate, dict):
@@ -138,21 +140,38 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         candidate.update(alternate)
         desc = {'candidate': pos, 'status': 'rejected',
                 'source': candidate.get('source', candidate.get('url', ''))}
+        proof_info[pos] = {'source': desc['source'],
+                           'caption': candidate.get('caption', ''),
+                           'credit': candidate.get('credit', ''),
+                           'note': candidate.get('review_note', '')}
         try:
             url, metadata = _candidate_image(candidate, get, source_url)
             license_name = candidate.get('license') or metadata.get('LicenseShortName', '')
             license_url = candidate.get('license_url') or metadata.get('LicenseUrl', '')
             rights_reviewed = candidate.get('rights_reviewed') is True
-            if rights_policy == 'reviewed_only' and not (rights_reviewed and license_name):
-                raise ValueError('Rights policy requires a reviewed license')
             raw = get(url).content
+            digest = hashlib.sha256(raw).hexdigest()
+            approved = candidate.get('reviewed_sha256', '')
+            if approved and (not isinstance(approved, str) or len(approved) != 64 or
+                             any(ch not in '0123456789abcdef' for ch in approved.lower())):
+                raise ValueError('reviewed_sha256 must be a 64-character hexadecimal digest')
+            if approved and digest.lower() != approved.lower():
+                raise ValueError('Source bytes changed since editorial image review')
+            visual_verified = bool(approved and candidate.get('visually_reviewed') is True)
+            if rights_policy == 'reviewed_only' and not (rights_reviewed and license_name and visual_verified):
+                raise ValueError('Rights policy requires a reviewed license and image digest')
+            candidate['_visual_review_verified'] = visual_verified
             decoded = _decode(raw, bool(candidate.get('allow_flat')))
             if min(decoded.size) < int(candidate.get('min_dimension', 250)):
                 raise ValueError('Dimensions below required minimum')
             score = _quality(candidate, decoded)
-            desc.update(status='qualified', score=score,
+            desc.update(status='qualified', score=score, sha256=digest,
                         width=decoded.width, height=decoded.height,
-                        license=license_name, rights_reviewed=rights_reviewed)
+                        license=license_name, rights_reviewed=rights_reviewed,
+                        visual_review_verified=visual_verified)
+            proof_images[pos] = decoded
+            proof_info[pos].update(source=candidate.get('source') or candidate.get('url') or url,
+                                   credit=candidate.get('credit') or metadata.get('Artist') or metadata.get('Credit') or '')
             qualified.append((score, -pos, decoded, raw, candidate, url, metadata, desc))
         except (ValueError, KeyError, OSError, RuntimeError) as error:
             desc['reason'] = str(error)[:180]
@@ -170,6 +189,13 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f'image_{index:02d}.jpg'
     image.save(path, quality=92, optimize=True)
+    review_proof = ''
+    if len(options) > 1:
+        from candidate_proof import render_candidate_proof
+        proof_path = output_dir / 'qa_candidates' / f'section_{index:02d}_review.pdf'
+        render_candidate_proof(proof_path, diagnostics, proof_images, proof_info,
+                               -neg_pos, candidate.get('caption') or f'Section {index}')
+        review_proof = str(proof_path.relative_to(output_dir))
     license_name = candidate.get('license') or metadata.get('LicenseShortName', '')
     source = candidate.get('source') or candidate.get('url', '')
     return path, {
@@ -180,7 +206,10 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'license': license_name, 'license_url': candidate.get('license_url') or metadata.get('LicenseUrl', ''),
         'rights_reviewed': candidate.get('rights_reviewed') is True,
         'rights_review_required': candidate.get('rights_reviewed') is not True,
+        'visual_review_verified': candidate.get('_visual_review_verified') is True,
+        'reviewed_sha256': candidate.get('reviewed_sha256', ''),
+        'review_proof': review_proof,
         'source_metadata': metadata,
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
-        'selection_method': 'explicit review, priority, pixel dimensions, aspect fit; no semantic image recognition',
+        'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; no semantic image recognition',
     }
