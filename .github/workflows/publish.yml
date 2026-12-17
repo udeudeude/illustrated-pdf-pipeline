@@ -35,8 +35,8 @@ jobs:
           python scripts/verify_publication.py "output/$OUTPUT_NAME" "$SPEC" output/manifest.json
           python tests/longform_smoke.py
       - uses: actions/upload-artifact@v4
-        if: success()
+        if: always()
         with:
           name: configurable-illustrated-pdf
           path: output/
-          if-no-files-found: error
+          if-no-files-found: warn
