@@ -70,7 +70,8 @@ jobs:
             --xml output/qa_accessible/verapdf_ua1.xml \
             --pdf output/qa_accessible/accessible-editorial-tagged.pdf \
             --exit-code "$status" \
-            --output output/qa_accessible/pdfua_machine_audit.json
+            --output output/qa_accessible/pdfua_machine_audit.json \
+            --fail-on-noncompliance
       - uses: actions/upload-artifact@v4
         if: always()
         with:
