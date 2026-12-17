@@ -1,25 +1,36 @@
 # Illustrated PDF publishing playbook
 
-This repository is the reusable network-enabled image acquisition and PDF-building system for HackerBox guides, art publications, and other illustrated PDFs.
+This repository now contains **two distinct builders**.
 
-## Proven result
+- `publish.py` is the specification-driven engine. It accepts publication JSON and supports `editorial` and `museum` layouts, real online images, source credits, bookmark navigation, QA renderings, and candidate reviews.
+- `build.py` is the preserved two-page early demonstration. It is not the general publishing engine. Do not adapt it for new books.
 
-GitHub Actions run 49957949201 successfully downloaded and embedded two genuine online images: HackerBox 0066 product photography and Alfred Stieglitz's 1917 photograph of Duchamp's *Fountain*. Its artifact contained a verified PDF and rendered pages.
+## Create a publication
 
-## Reuse for a new document
+1. Copy `examples/radio-star-fountain.json`, or `examples/cross-source-review.json` to compare competing image origins. Set `title`, `subtitle`, `sections`, `edition`, `design`, and `output`. Sections include title, prose, optional facts, and an image specification.
+2. Research original sources and document captions, creators, source pages and permissions. Use `image.candidates` for competing photographs. See [image sourcing](docs/IMAGE_SOURCING.md).
+3. On GitHub, open **Actions → Configurable illustrated publishing → Run workflow** and pass the repository-relative JSON path as `spec`. It builds in a network-enabled GitHub runner. Or, in an environment with dependencies and access to the images, run `python publish.py path/to/spec.json`.
+4. Check the Actions run and its downloadable `configurable-illustrated-pdf` artifact. Inspect the actual PDFs and **all** rendered pages, not only that the job is green. Correct badly placed content or weak editorial design, rerun, and compare.
+5. Confirm each expected original image was downloaded, decoded and embedded. Check `output/manifest.json` for image hashes, origins, dimensions, permissions, section references and candidate results. Never publish a merely linked or missing image.
 
-1. Research authentic source photographs/artwork and verify provenance and rights.
-2. Adapt `build.py` to the new images, contents, and captions. The current builder is a fixed example, **not** a generic arbitrary-subject engine.
-3. Run `.github/workflows/build.yml` using GitHub Actions, which has network access. Do not rely on local ChatGPT Python internet access.
-4. Require real image bytes and reject missing, tiny, corrupted, or invalid images.
-5. Verify the finished PDF has at least as many distinct embedded images as required.
-6. Render every page, review legibility and composition, and iterate until the document is editorially polished.
-7. Download the workflow artifact, extract the PDF, and deliver the PDF directly.
+## Exact-image editorial approval
 
-## Aesthetic precedent
+When a figure specifies multiple candidates, the engine writes `output/qa_candidates/section_XX_review.pdf`. Each A4 landscape sheet embeds the candidate photographs for comparison, identifies the provisional mechanical choice, links original sources and displays known rights information. The proof is **not** a rights clearance.
 
-The two-page `Radio Star / Fountain` editorial PDF uses dark charcoal and warm paper, large typographic hierarchy, restrained vermilion, asymmetric compositions, and authentic photographs. Its original design source is preserved in the separately packaged Illustrated PDF Publishing skill. Adapt the principles to the subject, not the literal page layout.
+After inspecting the candidates, copy the preferred image's `candidate_reports[].sha256` into its `reviewed_sha256`. Add `visually_reviewed: true`, a specific review note and appropriate `editorial_priority`. If the source bytes change afterward, the candidate fails instead of silently inheriting approval. A boolean without its correct image digest provides no verified-review bonus. After independently resolving copyright and license conditions, set `rights_reviewed: true` and a precise `license`; `rights_policy: reviewed_only` also requires a matching image digest. Automated ranking is never evidence of subject recognition.
 
-## Constraints
+The [two-host source fixture](examples/cross-source-review.json) compares a product photograph from HackerBoxes against an official tutorial photograph served by Instructables. This is deliberately an image-research stress case; neither website's copyright status should be inferred from its accessibility.
 
-Never substitute links for images. Never claim an illustrated PDF is complete until its embedded images are verified. Never use Codex without explicit user permission.
+## Quality standards
+
+- **Source fidelity:** Real bytes, true dimensions, corrected orientation, defensible crops, correct subject identification, complete captions, and explicit modification notices.
+- **Visual judgment:** Distinct art direction for each subject; inspect page balance, captions, legibility, repetition, and weak continuations. Do not automatically accept any edition merely because it was generated.
+- **Engineering:** Run offline unit tests and live workflows. Verify actual embedded PDF image objects, text bounds, bookmarks, links, source records, and all page renders.
+- **Rights:** Wikimedia Commons machine-readable licensing data may be incomplete or contradictory. Editorial and legal review remain human decisions.
+- **Prepress and accessibility:** Do **not** claim professional color-managed print readiness, press preflight, tagged PDF accessibility, or automatic factual verification until those gates pass independent checks.
+
+## Development and sprint history
+
+The [24-cycle sprint ledger](docs/SPRINT_24.md) records implementation, workflow run IDs, real visual inspection, and the incomplete acceptance gates. Continue from the most consequential demonstrated defect rather than incrementing feature counts or assuming prior success applies to unrelated subjects.
+
+Never use Codex without explicit permission. Keep the editable JSON, Python source and rights evidence with the publication.
