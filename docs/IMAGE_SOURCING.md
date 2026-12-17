@@ -63,7 +63,12 @@ silently substituting a different picture. A bare boolean receives no approval
 bonus. `review_note` records an editor's reason for preferring a source; `preferred_aspect` is width/height; `min_dimension`
 defaults to 250 pixels; and `allow_flat` allows intentionally uniform artwork.
 The score *cannot* detect wrong subject matter, misleading crops, provenance
-problems, forgery, or compromised references.
+problems, forgery, or compromised references. A conservative 64-bit difference
+hash marks candidates that might be rescaled copies of the **same photograph**
+(`perceptual_duplicate_of`, `perceptual_distance_bits` in the manifest and
+an explicit proof warning). Matching or nonmatching hashes alone cannot decide
+whether two photographs depict the same subject; editorial examination remains
+mandatory.
 
 **Rights policy:** `review` (default) publishes with prominent RIGHTS REVIEW
 REQUIRED notices for unreviewed sources. `reviewed_only` fails the build unless
