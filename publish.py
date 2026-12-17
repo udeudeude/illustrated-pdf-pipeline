@@ -234,9 +234,9 @@ def publication(spec):
         total_fact_height=sum(len(lines)*14+5 for lines in fact_lines)
         if fact_lines and y-total_fact_height<82:
             c.showPage()
-            clean_facts=[wrap(fact,serif,10.0,(W-116)/2-34)
+            clean_facts=[wrap(fact,serif,9.5,198)
                          for fact in section.get("facts",[])]
-            heights=[max(54,len(lines)*16+20) for lines in clean_facts]
+            heights=[max(57,len(lines)*16+20) for lines in clean_facts]
             if max(heights)>420: raise ValueError("One factual item exceeds a column")
             # Balance the number of notes across all sheets, rather than filling
             # one column and abandoning the next sheet with one isolated item.
@@ -288,7 +288,7 @@ def publication(spec):
                         lines=clean_facts[pos]
                         c.setFillColor(accent);c.setFont(bold,8.5)
                         c.drawString(x,ty,f"{pos+1:02d}")
-                        c.setFillColor(ink);c.setFont(serif,10.0)
+                        c.setFillColor(ink);c.setFont(serif,9.5)
                         for row,line in enumerate(lines):
                             c.drawString(x+33,ty-16*row,line)
                         ty-=heights[pos]
