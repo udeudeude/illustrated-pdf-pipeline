@@ -12,6 +12,7 @@ on:
       - publish.py
       - gallery_layout.py
       - image_choices.py
+      - candidate_proof.py
       - examples/**
       - scripts/**
       - tests/**
@@ -39,6 +40,7 @@ jobs:
           python tests/longform_smoke.py
           python tests/museum_smoke.py
           python tests/museum_gallery_demo.py
+          python tests/cross_source_demo.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
