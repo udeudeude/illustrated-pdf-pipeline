@@ -15,6 +15,8 @@ from gallery_layout import render_gallery_chapter
 from scientific_layout import render_scientific_chapter
 from reference_layout import render_reference_chapter
 from image_composition import draw_image
+from accessible_export import (validate_reader_spec, declare_pdf_language,
+                               pdf_accessibility_audit, write_accessible_reader)
 
 ROOT=Path("output")
 ROOT.mkdir(exist_ok=True)
@@ -110,6 +112,7 @@ def paragraph(c,text,x,y,width,font,size,leading,color,limit=100):
     return y
 def publication(spec):
     sections=spec["sections"]
+    language=validate_reader_spec(spec)
     if not sections: raise ValueError("At least one section required")
     assets=[acquire(s["image"],i+1,spec.get("rights_policy","review"))
             for i,s in enumerate(sections)]
@@ -529,6 +532,8 @@ def publication(spec):
                     c.linkURL(url,(48,y+5,W-48,top+7),relative=0,thickness=0)
             y-=20
     c.showPage();c.save()
+    # Natural language is declared but is not a substitute for PDF tagging.
+    declare_pdf_language(target,language)
 
     pdf=fitz.open(str(target))
     distinct={img[0] for page in pdf for img in page.get_images(full=True)}
@@ -538,7 +543,16 @@ def publication(spec):
         raise RuntimeError(f"Embedded source images/pages incomplete: unique={len(distinct)}/{unique_sources}; pages={photographed_pages}/{len(assets)}")
     for i,p in enumerate(pdf):
         p.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save(str(ROOT/f"{target.stem}_page_{i+1:02d}.png"))
+    reader=write_accessible_reader(spec,assets,credit_records,target,ROOT)
+    audit=pdf_accessibility_audit(target,reader_available=reader is not None)
+    (ROOT/"accessibility_report.json").write_text(json.dumps(audit,indent=2))
     manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets],"credit_records":credit_records,"unique_credits":len(credit_records)}
+    manifest["accessibility"]={
+        "pdf_audit":"accessibility_report.json",
+        "tagged_pdf_verified":False,
+        "document_language":audit["language"],
+        "semantic_html_companion":reader.name if reader is not None else None,
+        "html_requires_human_authored_alt":True}
     if press_opts is not None:
         from prepress import make_print_proof
         press_filename="press-"+target.name
