@@ -65,10 +65,22 @@ def font_setup():
 def wrap(text,font,size,width):
     lines=[]; current=""
     for word in str(text).split():
-        trial=(current+" "+word).strip()
-        if pdfmetrics.stringWidth(trial,font,size)>width and current:
-            lines.append(current); current=word
-        else: current=trial
+        # Split unbroken URLs and long terms rather than drawing off-page.
+        chunks=[]
+        while pdfmetrics.stringWidth(word,font,size)>width:
+            cut=max(1, len(word)//2)
+            while cut<len(word) and pdfmetrics.stringWidth(word[:cut+1],font,size)<=width:
+                cut+=1
+            while cut>1 and pdfmetrics.stringWidth(word[:cut],font,size)>width:
+                cut-=1
+            chunks.append(word[:cut])
+            word=word[cut:]
+        chunks.append(word)
+        for part in chunks:
+            trial=(current+" "+part).strip()
+            if pdfmetrics.stringWidth(trial,font,size)>width and current:
+                lines.append(current); current=part
+            else: current=trial
     if current: lines.append(current)
     return lines
 def paragraph(c,text,x,y,width,font,size,leading,color,limit=100):
@@ -105,21 +117,44 @@ def publication(spec):
         c.setFillColor(muted);c.setFont(sans,8)
         c.drawString(48,31,spec["title"][:65])
         c.drawRightString(W-48,31,f"{page:02d}")
-    base("cover")
-    c.setFillColor(ink);c.setFont(bold,10);c.drawString(48,H-110,"ILLUSTRATED EDITION")
-    y=paragraph(c,spec["title"],48,H-175,W-96,bold,37,44,ink,limit=4)
-    y=paragraph(c,spec.get("subtitle",""),48,y-22,W-100,serif,16,24,muted,limit=5)
-    c.setStrokeColor(accent);c.setLineWidth(1.2);c.line(48,y-35,W-48,y-35)
-    c.setFont(sans,10);c.setFillColor(ink)
-    c.drawString(48,y-69,"CONTENTS")
-    cy=y-104
-    for i,s in enumerate(sections):
-        c.setFont(serif,17);c.drawString(55,cy,s["title"][:48])
-        c.setFont(sans,9);c.drawRightString(W-55,cy,str(i+2).zfill(2))
-        cy-=35
-    if cy<85: raise ValueError("Too many sections for single contents page")
-    c.showPage()
+    # The contents uses chapter numbers, not guessed physical page numbers.
+    # Later chapters can start on different sheets when earlier text flows.
+    max_toc=12
+    for start in range(0,len(sections),max_toc):
+        base("contents")
+        is_first=(start==0)
+        if is_first:
+            c.setFillColor(ink);c.setFont(bold,10)
+            c.drawString(48,H-110,"ILLUSTRATED EDITION")
+            y=paragraph(c,spec["title"],48,H-175,W-96,bold,37,44,ink,limit=4)
+            y=paragraph(c,spec.get("subtitle",""),48,y-22,W-100,serif,16,24,muted,limit=5)
+            c.setStrokeColor(accent);c.setLineWidth(1.2)
+            c.line(48,y-35,W-48,y-35)
+            c.setFont(bold,10);c.setFillColor(ink);c.drawString(48,y-69,"CONTENTS")
+            cy=y-104
+        else:
+            c.setFillColor(ink);c.setFont(bold,24)
+            c.drawString(48,H-129,"CONTENTS / CONTINUED")
+            cy=H-182
+        for i in range(start,min(start+max_toc,len(sections))):
+            item=sections[i]
+            c.setFont(serif,17);c.setFillColor(ink)
+            c.drawString(55,cy,item["title"][:48])
+            c.setFont(sans,9);c.setFillColor(accent)
+            c.drawRightString(W-55,cy,f"{i+1:02d}")
+            c.linkRect("",f"section{i+1}",Rect=(48,cy-7,W-48,cy+19),relative=0,thickness=0)
+            cy-=35
+        if cy<68: raise ValueError("Contents page overfull; shorten title/subtitle")
+        c.showPage()
     for i,(section,(path,meta)) in enumerate(zip(sections,assets)):
+        def continued():
+            c.showPage()
+            base(section["title"])
+            c.setFillColor(accent);c.setFont(bold,9)
+            c.drawString(48,H-100,section.get("eyebrow","SECTION").upper()[:58]+" / CONTINUED")
+            c.setFillColor(ink);c.setFont(serif,26)
+            c.drawString(48,H-146,section["title"][:46])
+            return H-193
         base(section["title"])
         c.bookmarkPage(f"section{i+1}")
         c.addOutlineEntry(section["title"],f"section{i+1}",level=0)
@@ -128,27 +163,66 @@ def publication(spec):
         y=paragraph(c,section["title"],48,H-154,W-96,serif if design=="museum" else bold,37,44,ink,limit=2)
         image=Image.open(path)
         iw,ih=image.size
-        maxw,maxh=W-96,365
+        maxw=W-96
+        top=y-23
+        body_lines=wrap(section.get("body",""),serif,12,W-96)
+        fact_lines=[wrap("\u2022 "+fact,sans,9.5,W-105) for fact in section.get("facts",[])]
+        cap_lines=wrap(meta["caption"],sans,9,W-96)
+        desired_other=len(body_lines)*18+len(cap_lines)*13+sum(len(x)*14+5 for x in fact_lines)+37
+        maxh=max(225,min(365,top-105-desired_other))
         scale=min(maxw/iw,maxh/ih)
         dw,dh=iw*scale,ih*scale
-        top=y-23
-        if top-dh<250: raise ValueError("Image and text do not fit page")
+        if top-dh<215: raise ValueError("Image cannot fit alongside heading")
         c.drawImage(str(path),48+(maxw-dw)/2,top-dh,width=dw,height=dh)
         y=top-dh-21
-        y=paragraph(c,meta["caption"],48,y,W-96,sans,9,13,muted,limit=3)-14
-        y=paragraph(c,section.get("body",""),48,y,W-96,serif,12,18,ink,limit=7)-16
-        for fact in section.get("facts",[]):
-            if y<80: raise ValueError("Facts overflow page")
-            y=paragraph(c,"• "+fact,52,y,W-105,sans,9.5,14,ink,limit=2)-5
+        y=paragraph(c,meta["caption"],48,y,W-96,sans,9,13,muted,limit=10)-14
+        # Flow paragraphs across sheets, requiring at least two lines before a break.
+        remaining=list(body_lines)
+        while remaining:
+            available=max(0,int((y-99)/18))
+            if available<=1 and len(remaining)>1:
+                y=continued()
+                continue
+            if available<=0:
+                y=continued()
+                continue
+            n=min(len(remaining),available)
+            if len(remaining)-n==1 and n>2:
+                n-=1
+            c.setFillColor(ink);c.setFont(serif,12)
+            for line in remaining[:n]:
+                c.drawString(48,y,line);y-=18
+            remaining=remaining[n:]
+        y-=16
+        # Keep each factual item together. A continuation page is deliberate,
+        # never a silent truncation or a partially printed bullet.
+        for lines in fact_lines:
+            needed=len(lines)*14+5
+            if y-needed<82:
+                y=continued()
+            c.setFillColor(ink);c.setFont(sans,9.5)
+            for line in lines:
+                c.drawString(52,y,line);y-=14
+            y-=5
         c.showPage()
+    # Image credits can continue for documents of arbitrary section count.
     base("credits")
-    c.setFillColor(ink);c.setFont(bold,30);c.drawString(48,H-142,"IMAGE CREDITS")
+    c.setFillColor(ink);c.setFont(bold,30)
+    c.drawString(48,H-142,"IMAGE CREDITS")
     y=H-192
     for i,(_,meta) in enumerate(assets):
-        y=paragraph(c,f"{i+1:02d}  {meta['caption']}",48,y,W-96,bold,10,15,ink,limit=3)-8
-        y=paragraph(c,meta["credit"],48,y,W-96,sans,9,14,muted,limit=2)-6
-        y=paragraph(c,meta["source"],48,y,W-96,sans,7.5,12,muted,limit=5)-25
-        if y<65: raise ValueError("Credits overflow; use fewer images per document")
+        lines1=wrap(f"{i+1:02d}  {meta['caption']}",bold,10,W-96)
+        lines2=wrap(meta["credit"],sans,9,W-96)
+        lines3=wrap(meta["source"],sans,7.5,W-96)
+        needed=len(lines1)*15+len(lines2)*14+len(lines3)*12+39
+        if y-needed<65:
+            c.showPage();base("credits")
+            c.setFillColor(ink);c.setFont(bold,24)
+            c.drawString(48,H-130,"IMAGE CREDITS / CONTINUED")
+            y=H-174
+        y=paragraph(c,f"{i+1:02d}  {meta['caption']}",48,y,W-96,bold,10,15,ink,limit=20)-8
+        y=paragraph(c,meta["credit"],48,y,W-96,sans,9,14,muted,limit=20)-6
+        y=paragraph(c,meta["source"],48,y,W-96,sans,7.5,12,muted,limit=40)-25
     c.showPage();c.save()
     pdf=fitz.open(str(target))
     distinct={img[0] for page in pdf for img in page.get_images(full=True)}
