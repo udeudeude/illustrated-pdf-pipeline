@@ -37,6 +37,10 @@ PRINT_CSS = """
     .plate { gap: 6mm; }
     .prose { font-size: 10.8pt; }
     figure img { max-height: 65mm; }
+    /* Keep portrait documentary plates complete but prevent a tall margin
+       image from creating a mostly blank extra evidence folio. */
+    .plate figure img.portrait { max-height: 45mm; }
+
     figcaption { font-size: 8pt; line-height: 1.35; }
     /* A section title must not be abandoned before its photograph. */
     .entry-head { break-inside: avoid; break-after: avoid; }
