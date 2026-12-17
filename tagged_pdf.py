@@ -48,8 +48,6 @@ def _reader_asset_fetcher(reader_dir):
     WeasyPrint may otherwise fetch external styles or pictures referenced by
     HTML. This renderer needs only prepared local JPEGs.
     """
-    from weasyprint import default_url_fetcher
-
     allowed_root = (Path(reader_dir) / "reader-assets").resolve()
     def fetch(url, *args, **kwargs):
         parts = urlsplit(url)
@@ -60,7 +58,7 @@ def _reader_asset_fetcher(reader_dir):
             raise ValueError("Reader asset outside the approved image directory")
         if not asset.is_file():
             raise ValueError("Tagged PDF source photograph not found")
-        return default_url_fetcher(url, *args, **kwargs)
+        return {"string": asset.read_bytes(), "mime_type": "image/jpeg", "redirected_url": url}
     return fetch
 
 
@@ -78,16 +76,22 @@ def audit_tagged_reading_pdf(path, expected_alternatives, language):
             r"/Marked\s+true\b", mark[1]
         ):
             raise RuntimeError("Missing tagged-PDF structure root or marked-content declaration")
-        objects = [doc.xref_object(i) for i in range(1, doc.xref_length())]
-        elements = [o for o in objects if "/Type /StructElem" in o]
-        figures = [o for o in elements if re.search(r"/S\s*/Figure\b", o)]
-        alternatives = [o for o in figures if re.search(r"/Alt\s*(\(|<)", o)]
-        headings = sum(bool(re.search(r"/S\s*/H[1-6]\b", o)) for o in elements)
+        objects = [(i, doc.xref_object(i)) for i in range(1, doc.xref_length())]
+        elements = [(i, o) for i, o in objects if "/Type /StructElem" in o]
+        figures = [i for i, o in elements if re.search(r"/S\s*/Figure\b", o)]
+        alternatives = []
+        for figure in figures:
+            kind, alternative = doc.xref_get_key(figure, "Alt")
+            if kind == "string" and alternative.strip():
+                alternatives.append(alternative)
+        headings = sum(bool(re.search(r"/S\s*/H[1-6]\b", o)) for _, o in elements)
         if len(figures) != len(expected_alternatives):
             raise RuntimeError(
                 f"Expected {len(expected_alternatives)} semantic figures, found {len(figures)}")
         if len(alternatives) != len(expected_alternatives):
             raise RuntimeError("One or more PDF figures lack alternative descriptions")
+        if sorted(alternatives) != sorted(expected_alternatives):
+            raise RuntimeError("PDF figure alternatives differ from authored source descriptions")
         if headings < len(expected_alternatives) + 2:
             raise RuntimeError("Tagged PDF has too few semantic headings")
         image_xrefs = {im[0] for page in doc for im in page.get_images(full=True)}
