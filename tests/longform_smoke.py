@@ -1,0 +1,58 @@
+"""Offline integration test for long documents, repeated images, and page flow.
+Runs after the normal sample build; it reuses those genuine downloaded photo bytes.
+"""
+import json, sys, tempfile
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import fitz
+import publish
+from scripts.verify_publication import main as verify
+
+base=Path("output")
+manifest=json.loads((base/"manifest.json").read_text())
+source_photos=[base/"image_01.jpg",base/"image_02.jpg"]
+assert all(p.exists() for p in source_photos), "Run the basic publisher first"
+
+with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
+    root=Path(directory)
+    previous_root=publish.ROOT
+    previous_acquire=publish.acquire
+    publish.ROOT=root
+
+    def fixture_acquire(item,index):
+        pick=(index-1)%2
+        return source_photos[pick].resolve(),dict(manifest["images"][pick])
+
+    publish.acquire=fixture_acquire
+    try:
+        sections=[]
+        for i in range(14):
+            chapter=i+1
+            body=("The evidence for this chapter comes from a visible, credited source. "
+                  "A deliberately long paragraph needs to flow across pages without being clipped, "
+                  "discarded, or overlapped by a footer. ")*(32 if i==0 else 3)
+            facts=[f"Evidence item {chapter}.{j}: keep this complete factual line together in the layout."
+                   for j in range(1,15)]
+            sections.append({"title":f"Chapter {chapter:02d}: Source Study",
+                             "eyebrow":f"LONG FORM / CHAPTER {chapter:02d}",
+                             "body":body,"facts":facts,
+                             "image":{"url":"https://example.org/fixtures","caption":"Test image"}})
+        spec={"title":"Long-form Pagination Test",
+              "subtitle":"Fourteen chapters and shared photographs",
+              "design":"field-guide","edition":"print",
+              "output":"longform.pdf","sections":sections}
+        spec_path=root/"spec.json"
+        spec_path.write_text(json.dumps(spec))
+        publish.publication(spec)
+        doc=fitz.open(root/"longform.pdf")
+        verify(root/"longform.pdf",spec_path,root/"manifest.json")
+        text=" ".join(page.get_text() for page in doc)
+        assert text.count("CONTENTS")>=2, "Contents should span two pages"
+        assert text.count("IMAGE CREDITS")>=2, "Credits should continue onto another page"
+        assert text.count("CONTINUED")>=3, "Body, contents, and credits should all continue"
+        assert len(doc)>len(sections)+3, "Long prose did not flow onto extra pages"
+        print("LONGFORM VERIFIED",len(doc),"pages,",
+              len(doc.get_toc()),"bookmarks,",sum(len(x.get_links()) for x in doc),"links")
+    finally:
+        publish.ROOT=previous_root
+        publish.acquire=previous_acquire
