@@ -1,9 +1,42 @@
-# Illustrated PDF Pipeline
+# Illustrated PDF Publishing Pipeline
 
-GitHub Actions downloads an actual HackerBox 0066 product photograph and the public-domain 1917 Stieglitz photograph of Duchamp's *Fountain*, builds an illustrated PDF, checks that at least two distinct images are embedded, renders every page, and uploads the PDF, images, and manifest as a workflow artifact.
+A configurable, source-audited illustrated PDF publisher. GitHub Actions retrieves **actual online image bytes**, builds PDF publications, verifies embedded images and links, rasterizes every page, and preserves the editable JSON specification, code and source manifest.
 
-See [Actions](../../actions/workflows/build.yml). A successful run publishes an `illustrated-pdf` artifact. Failed downloads or missing embedded images fail the run rather than producing a misleading PDF.
+## Produce a publication
 
-Run locally with `pip install -r requirements.txt && python build.py`.
+Use **Actions → Configurable illustrated publishing → Run workflow**. Set the `spec` input to a repository-relative JSON file:
 
-Source information is in `output/manifest.json` in the workflow artifact.
+- `examples/radio-star-fountain.json` for the standard editorial edition.
+- `examples/museum-radio-star-fountain.json` for an **asymmetrical gallery edition**, featuring uncropped object plates and separate curatorial notes.
+
+Or from a network-enabled environment:
+
+```sh
+python -m pip install -r requirements.txt
+python publish.py examples/museum-radio-star-fountain.json
+python scripts/verify_publication.py output/museum-radio-star-fountain.pdf examples/museum-radio-star-fountain.json output/manifest.json
+```
+
+The original hard-coded `build.py` remains as a historical image-acquisition smoke test, **not** as the primary publishing interface.
+
+## What is implemented
+
+- JSON specifications for text, sections, image sources, captions, credit and design preferences.
+- Direct HTTPS, Open Graph and Wikimedia Commons sources; candidate evaluation and explicit selection diagnostics.
+- Decoded image validation, hashes of original bytes, JPEG normalization, attribution metadata and unknown-rights warnings.
+- Separate `editorial`, `field-guide`, and genuinely different `museum` chapter composition; screen and printer-friendly palettes.
+- Gallery display titles with whole-word wrapping, uncropped art plates, two-column continuation sheets, and grouped object notes.
+- Contents links, PDF bookmarks, aggregated credit references, navigable sources, and rendered page PNGs.
+- Repeated-source, long-document and museum-layout integration tests (including real online images).
+
+The publishing run produces `output/*.pdf`, `output/manifest.json`, and page images. Its downloadable artifact also includes gallery and long-form quality-assurance editions.
+
+## Important limits
+
+- Image ranking **does not understand the subject**; an editor must inspect candidates.
+- Commons metadata is evidence for attribution, **not legal clearance**. Unknown rights are flagged; a declaration of review cannot substitute for permission.
+- Searchable selectable text and bookmarks are implemented. This is **not yet** a verified tagged PDF or PDF/UA pipeline.
+- The simple print edition is not press-ready: bleed, profile management and standards-based preflight remain outstanding.
+- Visual quality requires examining the actual rendered pages. Automated success proves mechanical properties, not beauty.
+
+Track the numbered effort and unresolved issues in [docs/SPRINT_24.md](docs/SPRINT_24.md). See [docs/IMAGE_SOURCING.md](docs/IMAGE_SOURCING.md) for source-selection options.
