@@ -1,7 +1,7 @@
 """Offline integration test for long documents, repeated images, and page flow.
 Runs after the normal sample build; it reuses those genuine downloaded photo bytes.
 """
-import json, sys, tempfile
+import json, sys, tempfile, shutil
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 import fitz
@@ -51,6 +51,11 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
         assert text.count("IMAGE CREDITS")>=2, "Credits should continue onto another page"
         assert text.count("CONTINUED")>=3, "Body, contents, and credits should all continue"
         assert len(doc)>len(sections)+3, "Long prose did not flow onto extra pages"
+        qa=base/"qa_longform"
+        qa.mkdir(exist_ok=True)
+        shutil.copy2(root/"longform.pdf",qa/"longform.pdf")
+        for raster in sorted(root.glob("longform_page_*.png")):
+            shutil.copy2(raster,qa/raster.name)
         print("LONGFORM VERIFIED",len(doc),"pages,",
               len(doc.get_toc()),"bookmarks,",sum(len(x.get_links()) for x in doc),"links")
     finally:
