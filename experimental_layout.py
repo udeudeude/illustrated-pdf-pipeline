@@ -68,7 +68,7 @@ def _notes(c, facts, chapter, title, W, H, base, fonts, colors, wrap, edition):
         if not lines:
             raise ValueError("Experimental source note must not be blank")
         height = 47 + 15*len(lines)
-        if height > 456:
+        if height > 480:
             raise ValueError(f"Experimental note {number} too long; subdivide source record")
         records.append((number, lines, height))
     at, sheet = 0, 0
@@ -78,7 +78,7 @@ def _notes(c, facts, chapter, title, W, H, base, fonts, colors, wrap, edition):
             for mid in range(at, end+1):
                 lh = sum(r[2] for r in records[at:mid])
                 rh = sum(r[2] for r in records[mid:end])
-                if lh <= 456 and rh <= 456:
+                if lh <= 480 and rh <= 480:
                     candidates.append((end, abs(lh-rh), mid))
         if not candidates:
             raise ValueError("Experimental note spread cannot fit")
@@ -115,7 +115,7 @@ def _notes(c, facts, chapter, title, W, H, base, fonts, colors, wrap, edition):
                 for row, line in enumerate(lines):
                     c.drawString(x+11,y-41-15*row,line)
                 y -= height
-            if y < H-246-456-1:
+            if y < H-246-480-1:
                 raise AssertionError("Experimental note page overflow")
         c.showPage()
         at = end
@@ -218,5 +218,24 @@ def render_experimental_chapter(c, section, path, meta, index, W, H, base,
         remains=_spread(c,remains,H-217,100,serif,11,16,ink)
         if len(remains)>=before:
             raise ValueError("Experimental essay continuation did not advance")
+        # A last, short continuation is not left as an accidental half-empty
+        # sheet. Repeat the original documentary plate as a small visual
+        # anchor, below the text, with its traceable source label.
+        if not remains and before<=38:
+            c.setStrokeColor(RULE)
+            c.line(48,254,W-48,254)
+            c.setFillColor(muted)
+            c.setFont(bold,9)
+            c.drawString(48,224,"PLATE / REVISITED")
+            c.setFont(sans,8.5)
+            c.drawString(48,205,"The same original, uncropped source image.")
+            c.setFillColor(accent)
+            c.setFont(bold,8)
+            c.drawString(48,176,"SOURCE / OPEN ORIGINAL")
+            if isinstance(source,str) and source.startswith("https://"):
+                c.linkURL(source,(48,165,180,186),relative=0,thickness=0)
+            c.setFillColor(LIGHT if edition=="screen" else PALE)
+            c.rect(330,97,216,142,fill=1,stroke=0)
+            draw_image(c,path,(336,103,204,130),fit="contain")
         c.showPage()
     _notes(c,section.get("facts",[]),chapter,title,W,H,base,fonts,colors,wrap,edition)
