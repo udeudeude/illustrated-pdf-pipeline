@@ -1,10 +1,17 @@
 name: Configurable illustrated publishing
 on:
   workflow_dispatch:
+    inputs:
+      spec:
+        description: Repository-relative JSON publication specification
+        required: true
+        default: examples/radio-star-fountain.json
+        type: string
   push:
     paths:
       - publish.py
       - examples/**
+      - scripts/**
       - requirements.txt
       - .github/workflows/publish.yml
 jobs:
@@ -12,15 +19,22 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    env:
+      SPEC: ${{ inputs.spec || 'examples/radio-star-fountain.json' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
       - run: pip install -r requirements.txt
-      - run: python publish.py examples/radio-star-fountain.json
+      - name: Produce and verify publication
+        run: |
+          python publish.py "$SPEC"
+          OUTPUT_NAME="$(python -c 'import json,os,pathlib; print(pathlib.Path(json.load(open(os.environ["SPEC"])).get("output","publication.pdf")).name)')"
+          python scripts/verify_publication.py "output/$OUTPUT_NAME" "$SPEC" output/manifest.json
       - uses: actions/upload-artifact@v4
         if: success()
         with:
           name: configurable-illustrated-pdf
           path: output/
+          if-no-files-found: error
