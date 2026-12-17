@@ -81,6 +81,31 @@ class CandidateTests(unittest.TestCase):
             self.assertTrue(meta['rights_review_required'])
             self.assertIn('creativecommons.org',meta['license_url'])
 
+    def test_commons_tracking_is_stripped_and_original_used_on_thumb_failure(self):
+        api={'query':{'pages':{'3':{'imageinfo':[{
+            'url':'https://upload.wikimedia.org/full.jpg?utm_source=commons',
+            'thumburl':'https://upload.wikimedia.org/thumb.jpg?width=1600&utm_campaign=foo',
+            'extmetadata':{'Artist':{'value':'Archive author'}}
+        }]}}}}
+        called=[]
+        def get(url):
+            called.append(url)
+            if 'api.php?' in url:return FakeResponse(data=api)
+            if url=='https://upload.wikimedia.org/thumb.jpg?width=1600':
+                raise RuntimeError('thumbnail temporary outage')
+            if url=='https://upload.wikimedia.org/full.jpg':
+                return FakeResponse(content=png(500,600))
+            raise RuntimeError('Unexpected host or image route: '+url)
+        with tempfile.TemporaryDirectory() as tmp:
+            _,meta=choose_image({'resolve':'commons','commons_title':'File:X.jpg'},1,
+                                get,lambda c:None,tmp)
+            self.assertEqual(meta['download'],'https://upload.wikimedia.org/full.jpg')
+            self.assertEqual(meta['credit'],'Archive author')
+            self.assertEqual(meta['candidate_reports'][0]['download_fallback']['successful_url'],
+                             'https://upload.wikimedia.org/full.jpg')
+            self.assertEqual(len(called),3)
+            self.assertFalse(any('utm_' in u for u in called))
+
     def test_blank_placeholder_requires_explicit_override(self):
         data=png(300,310,flat=True)
         with tempfile.TemporaryDirectory() as tmp:

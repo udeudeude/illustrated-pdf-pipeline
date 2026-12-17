@@ -1,0 +1,46 @@
+{
+  "title": "Technical and Documentary Records",
+  "subtitle": "A figure-led approach to supplied source material",
+  "edition": "screen",
+  "design": "scientific",
+  "output": "scientific-radio-star-fountain.pdf",
+  "sections": [
+    {
+      "title": "Radio receiver and antenna",
+      "eyebrow": "HACKERBOX 0066 / OBJECT STUDY",
+      "body": "A compact assortment of radio experiments, antenna construction, and wireless communication hardware. The kit combines an FM radio receiver, a speaker, a LoRa32 module, and an antenna project.",
+      "image": {
+        "url": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "resolve": "og:image",
+        "caption": "HackerBox 0066, Radio Star. Product photograph.",
+        "credit": "HackerBoxes",
+        "source": "https://hackerboxes.com/products/hackerbox-0066-radio-star"
+      },
+      "facts": [
+        "FM radio receiver kit with digital tuner",
+        "Three-watt, four-ohm loudspeaker",
+        "LoRa32 module with display and antenna",
+        "Quarter-wave ground-plane antenna kit",
+        "Reference card, stickers, and phone stand"
+      ]
+    },
+    {
+      "title": "Fountain: photographic record",
+      "eyebrow": "DADA / OBJECT STUDY",
+      "body": "Marcel Duchamp's Fountain (1917) challenged the premise that an artwork must be handcrafted. The photographed readymade displaced the artist's role from fabrication toward selection, designation, and context.",
+      "image": {
+        "url": "https://commons.wikimedia.org/wiki/File:Marcel_Duchamp,_1917,_Fountain,_photograph_by_Alfred_Stieglitz.jpg",
+        "resolve": "commons",
+        "commons_title": "File:Marcel Duchamp, 1917, Fountain, photograph by Alfred Stieglitz.jpg",
+        "caption": "Marcel Duchamp, Fountain (1917), photographed by Alfred Stieglitz.",
+        "credit": "Alfred Stieglitz / Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Marcel_Duchamp,_1917,_Fountain,_photograph_by_Alfred_Stieglitz.jpg"
+      },
+      "facts": [
+        "Readymade, 1917",
+        "Original work lost",
+        "Photograph by Alfred Stieglitz"
+      ]
+    }
+  ]
+}
