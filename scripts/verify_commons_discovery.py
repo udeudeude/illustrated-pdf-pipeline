@@ -17,6 +17,8 @@ def verify(manifest_path, pdf_path, proof_path):
             "shortlist", "unavailable"):
         raise AssertionError("Commons discovery was not attempted and recorded")
     search_succeeded = discovery["status"] == "shortlist"
+    if not isinstance(discovery.get("query"), str) or not discovery["query"].strip():
+        raise AssertionError("Commons search audit omitted its exact request query")
     if discovery.get("semantic_match_verified") is not False:
         raise AssertionError("Search ranking was falsely declared semantic verification")
     if search_succeeded:

@@ -166,11 +166,15 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                          if x['commons_title'].casefold() not in nominated]
             options += additions
             discovery_audit['added_after_deduplication'] = len(additions)
-        except (ValueError, RuntimeError, OSError) as problem:
+        except (RuntimeError, OSError) as problem:
             if not options:
                 raise RuntimeError('Commons discovery unavailable with no curated fallback: ' +
                                    str(problem)) from problem
             discovery_audit = {'provider':'commons','status':'unavailable',
+                               'query':item['discover'].get('query'),
+                               'requested':item['discover'].get('limit',4),
+                               'returned':0,
+                               'added_after_deduplication':0,
                                'error':str(problem)[:250],
                                'semantic_match_verified':False}
     if not 1 <= len(options) <= MAX_CANDIDATES:

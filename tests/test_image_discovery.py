@@ -189,8 +189,8 @@ class CommonsDiscoveryTests(unittest.TestCase):
                 "source":"https://commons.wikimedia.org/wiki/File:Duchamp_Fountaine.jpg",
                 "selected_candidate":1,
                 "rights_review_required":True,"visual_review_verified":False,
-                "source_discovery":{"provider":"commons","status":"unavailable",
-                   "semantic_match_verified":False,"error":"HTTP 429"},
+                "source_discovery":{"provider":"commons","query":"Duchamp Fountain",
+                   "status":"unavailable","semantic_match_verified":False,"error":"HTTP 429"},
                 "candidate_reports":[{"status":"selected","sha256":"a"*64}]
             }]}
             mpath=root/"manifest.json"
@@ -202,6 +202,32 @@ class CommonsDiscoveryTests(unittest.TestCase):
             mpath.write_text(json.dumps(manifest))
             with self.assertRaisesRegex(AssertionError,"provider error"):
                 verify(mpath,pub,proof)
+
+    def test_invalid_search_spec_never_silently_ignored_for_curated_fallback(self):
+        with tempfile.TemporaryDirectory() as folder:
+            for bad in ({"provider":"commons","query":"bad"},
+                        {"provider":"commons","query":"A long enough query","limit":0},
+                        {"provider":"unrecognized","query":"Duchamp Fountain"}):
+                with self.subTest(bad=bad), self.assertRaises(ValueError):
+                    choose_image({
+                        "candidates":[{"url":"https://curated.example/photograph.png"}],
+                        "discover":bad
+                    },1,self.source,lambda c:c["url"],folder)
+
+    def test_malformed_search_provider_json_is_a_logged_outage(self):
+        def malformed(url):
+            if "list=search" in url:return Response(data={"query":{"unexpected":[]}})
+            return self.source(url)
+        with tempfile.TemporaryDirectory() as folder:
+            _,meta=choose_image({
+                "candidates":[{"url":"https://curated.example/photograph.png"}],
+                "discover":{"provider":"commons","query":"Duchamp Fountain","limit":3}
+            },1,malformed,lambda c:c["url"],folder)
+            discovery=meta["source_discovery"]
+            self.assertEqual(discovery["status"],"unavailable")
+            self.assertEqual(discovery["query"],"Duchamp Fountain")
+            self.assertEqual(discovery["requested"],3)
+            self.assertEqual(discovery["returned"],0)
 
     def test_bad_search_query_and_empty_provider_are_rejected(self):
         for spec in [{"provider":"commons","query":"no","limit":4},

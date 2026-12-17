@@ -198,6 +198,12 @@ any vaguely related title.
 depict the wrong object or a later replica. Search photographs are provisional
 until a human opens the generated review proof, checks each file's subject,
 accuracy, creator and license, and pins a selected image using `reviewed_sha256`.
+Invalid `discover` specifications (unknown provider, malformed query or invalid
+limit) always raise an error, even if curated images are available; only
+genuine transport/provider failures permit the documented fallback. Its
+manifest audit preserves the failed query and error without pretending that
+search results existed.
+
 If discovery fails while curated candidates exist, the publisher retains the
 curated options and records `source_discovery.status: "unavailable"`; with no
 fallback it fails closed. The strict `reviewed_only` policy rejects unreviewed
