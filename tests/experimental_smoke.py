@@ -22,7 +22,7 @@ spec["output"]="experimental-objects.pdf"
 spec["sections"][0]["title"]="Radio components"
 spec["sections"][0]["body"]=(
     "The photograph records the kit as supplied. Its individual components "
-    "remain visible in the original photographic frame, without an editorial crop. ")*19
+    "remain visible in the original photographic frame, without an editorial crop. ")*13
 spec["sections"][0]["facts"]=[
     f"Supplied observation {i:02d} is preserved as a complete attributed source record."
     for i in range(1,21)]
