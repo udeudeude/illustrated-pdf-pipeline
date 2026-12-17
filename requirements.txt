@@ -4,3 +4,4 @@ pymupdf
 requests
 beautifulsoup4
 urllib3>=2.0,<3
+weasyprint>=68,<71

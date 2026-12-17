@@ -11,6 +11,7 @@ on:
     paths:
       - publish.py
       - accessible_export.py
+      - tagged_pdf.py
       - gallery_layout.py
       - scientific_layout.py
       - reference_layout.py

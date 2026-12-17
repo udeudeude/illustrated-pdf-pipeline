@@ -72,7 +72,8 @@ figcaption { margin-top:16px; max-width:65ch; font:400 .88rem/1.6 system-ui,sans
   .sources { break-before:page; }
   figure, .facts li, .sources article { break-inside:avoid; }
   a { color:inherit; }
-  nav a::after,.sources a::after { content:' (' attr(href) ')'; font-size:7pt; overflow-wrap:anywhere; }
+  .skip { display:none; }
+  nav a::after,.sources a::after { content:none; }
 }
 """
 
@@ -105,6 +106,11 @@ def validate_reader_spec(spec):
     enabled = spec.get("accessible_reader", False)
     if not isinstance(enabled, bool):
         raise ValueError("accessible_reader must be a boolean")
+    tagged_pdf = spec.get("tagged_pdf", False)
+    if not isinstance(tagged_pdf, bool):
+        raise ValueError("tagged_pdf must be a boolean")
+    if tagged_pdf and not enabled:
+        raise ValueError("tagged_pdf requires accessible_reader and authored image alternatives")
     if enabled:
         for index, section in enumerate(spec["sections"], 1):
             alt = section.get("image", {}).get("alt_text")

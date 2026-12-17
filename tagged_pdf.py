@@ -1,0 +1,136 @@
+"""A second, semantically tagged reading PDF from the reviewed offline HTML.
+
+This is not a retroactive repair to the art-directed ReportLab PDF. WeasyPrint
+adds real document tags and image alternatives to this separate edition.
+Local structural checks are NOT an independent PDF/UA conformance certificate.
+No untrusted network URLs may be fetched while rendering this PDF.
+"""
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+import fitz
+
+# The HTML reader is produced by our own escaped, offline writer.
+# CSS is deliberately restrained for legibility and pagination.
+PRINT_CSS = """
+@page {
+    size: A4;
+    margin: 15mm 17mm 17mm;
+    @bottom-right {
+        content: counter(page);
+        font-family: sans-serif;
+        font-size: 8pt;
+        color: #666;
+    }
+}
+@media print {
+    body { background: white !important; }
+    .skip { display: none !important; }
+    .page { max-width: none !important; padding: 0 !important; }
+    .mast { padding: 14mm 0 7mm !important; }
+    .entry { padding: 9mm 0 7mm !important; }
+    .sources { padding: 9mm 0 7mm !important; }
+    nav a::after, .sources a::after { content: none !important; }
+    a { text-decoration-thickness: .5pt; }
+    .plate { gap: 6mm; }
+    .prose { font-size: 10.8pt; }
+    figure img { max-height: 85mm; }
+    figcaption { font-size: 8pt; }
+}
+"""
+
+
+def _reader_asset_fetcher(reader_dir):
+    """Fail closed on remote or path-escaping assets during HTML-to-PDF conversion.
+
+    WeasyPrint may otherwise fetch external styles or pictures referenced by
+    HTML. This renderer needs only prepared local JPEGs.
+    """
+    from weasyprint.urls import default_url_fetcher
+
+    allowed_root = (Path(reader_dir) / "reader-assets").resolve()
+    def fetch(url, *args, **kwargs):
+        parts = urlsplit(url)
+        if parts.scheme != "file" or parts.netloc not in ("", "localhost"):
+            raise ValueError("Tagged PDF may use only local reader photo files")
+        asset = Path(unquote(parts.path)).resolve()
+        if not asset.is_relative_to(allowed_root) or asset.suffix.lower() != ".jpg":
+            raise ValueError("Reader asset outside the approved image directory")
+        if not asset.is_file():
+            raise ValueError("Tagged PDF source photograph not found")
+        return default_url_fetcher(url, *args, **kwargs)
+    return fetch
+
+
+def audit_tagged_reading_pdf(path, expected_alternatives, language):
+    """Check actual structure elements, figure alternatives and source images."""
+    with fitz.open(str(path)) as doc:
+        if not doc.page_count:
+            raise RuntimeError("Tagged reader PDF has no pages")
+        lang = doc.xref_get_key(doc.pdf_catalog(), "Lang")
+        structure = doc.xref_get_key(doc.pdf_catalog(), "StructTreeRoot")
+        mark = doc.xref_get_key(doc.pdf_catalog(), "MarkInfo")
+        if lang != ("string", language):
+            raise RuntimeError("Tagged PDF language does not match publication language")
+        if structure[0] != "xref" or mark[0] != "dict" or not re.search(
+            r"/Marked\s+true\b", mark[1]
+        ):
+            raise RuntimeError("Missing tagged-PDF structure root or marked-content declaration")
+        objects = [doc.xref_object(i) for i in range(1, doc.xref_length())]
+        elements = [o for o in objects if "/Type /StructElem" in o]
+        figures = [o for o in elements if re.search(r"/S\s*/Figure\b", o)]
+        alternatives = [o for o in figures if re.search(r"/Alt\s*(\(|<)", o)]
+        headings = sum(bool(re.search(r"/S\s*/H[1-6]\b", o)) for o in elements)
+        if len(figures) != len(expected_alternatives):
+            raise RuntimeError(
+                f"Expected {len(expected_alternatives)} semantic figures, found {len(figures)}")
+        if len(alternatives) != len(expected_alternatives):
+            raise RuntimeError("One or more PDF figures lack alternative descriptions")
+        if headings < len(expected_alternatives) + 2:
+            raise RuntimeError("Tagged PDF has too few semantic headings")
+        image_xrefs = {im[0] for page in doc for im in page.get_images(full=True)}
+        if len(image_xrefs) < len(set(expected_alternatives)) and not image_xrefs:
+            raise RuntimeError("Tagged reading PDF is missing source photographs")
+        if len(image_xrefs) < 1:
+            raise RuntimeError("Tagged reading PDF contains no source image bytes")
+        if not all(any(s.strip() for s in page.get_text().splitlines()) for page in doc):
+            raise RuntimeError("Tagged reader contains a page with no searchable text")
+        return {
+            "file": Path(path).name,
+            "pages": doc.page_count,
+            "document_language": language,
+            "structurally_tagged": True,
+            "heading_elements": headings,
+            "semantic_figures": len(figures),
+            "figure_alternatives": len(alternatives),
+            "authored_alternative_count": len(expected_alternatives),
+            "distinct_embedded_image_objects": len(image_xrefs),
+            "bookmarks": len(doc.get_toc()),
+            "pdf_ua_certified": False,
+            "reading_order_independently_validated": False,
+            "status": "local_structure_checks_passed_independent_pdfua_validation_pending",
+            "limitations": [
+                "Local PDF object inspection verifies tag presence, not assistive reading behavior.",
+                "PDF/UA conformance has not been established by an independent validator.",
+                "The separate art-directed PDF remains untagged and unchanged.",
+            ],
+        }
+
+
+def write_tagged_reading_pdf(reader_html, destination, authored_alternatives, language):
+    """Write a second accessible-structure PDF using only offline approved assets."""
+    from weasyprint import CSS, HTML
+    reader_html = Path(reader_html).resolve()
+    destination = Path(destination)
+    if not reader_html.is_file():
+        raise ValueError("Semantic reader HTML is missing")
+    if not authored_alternatives or any(
+        not isinstance(alt, str) or not alt.strip() for alt in authored_alternatives
+    ):
+        raise ValueError("Every meaningful figure needs authored image alternative text")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    HTML(filename=str(reader_html), url_fetcher=_reader_asset_fetcher(reader_html.parent)
+         ).write_pdf(str(destination), stylesheets=[CSS(string=PRINT_CSS)], pdf_tags=True)
+    return audit_tagged_reading_pdf(destination, authored_alternatives, language)

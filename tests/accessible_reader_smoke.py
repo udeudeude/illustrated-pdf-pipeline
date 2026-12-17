@@ -37,6 +37,7 @@ spec = json.loads(Path("examples/radio-star-fountain.json").read_text())
 spec.update(
     output="accessible-editorial.pdf",
     accessible_reader=True,
+    tagged_pdf=True,
     language="en-US",
 )
 spec["sections"][0]["image"]["alt_text"] = (
@@ -77,6 +78,16 @@ with tempfile.TemporaryDirectory(prefix="accessible-proof-") as temporary:
         audit = json.loads((root / "accessibility_report.json").read_text())
         assert manifest["accessibility"]["semantic_html_companion"] == reader.name
         assert manifest["accessibility"]["tagged_pdf_verified"] is False
+        assert manifest["accessibility"]["tagged_reading_pdf_structure_checked"] is True
+        tagged_file = root / "accessible-editorial-tagged.pdf"
+        tagged_report = json.loads((root / "tagged_pdf_report.json").read_text())
+        assert tagged_report["structurally_tagged"] is True
+        assert tagged_report["figure_alternatives"] == 2
+        assert tagged_report["pdf_ua_certified"] is False
+        with fitz.open(tagged_file) as tagged_doc:
+            assert len(tagged_doc) >= 3
+            assert len(tagged_doc.get_toc()) >= 3
+            assert len({img[0] for page in tagged_doc for img in page.get_images(full=True)}) >= 2
         assert audit["language"] == "en-US"
         assert audit["accessible_html_companion"] is True
         assert audit["tagged_structure_tree"] is False
@@ -87,10 +98,11 @@ with tempfile.TemporaryDirectory(prefix="accessible-proof-") as temporary:
         assert len({im[0] for p in doc for im in p.get_images(full=True)}) == 2
         qa = out / "qa_accessible"
         qa.mkdir(parents=True, exist_ok=True)
-        for filename in (proof, reader, root / "accessibility_report.json", root / "manifest.json"):
+        for filename in (proof, reader, tagged_file, root / "tagged_pdf_report.json",
+                         root / "accessibility_report.json", root / "manifest.json"):
             shutil.copy2(filename, qa / filename.name)
         shutil.copytree(root / "reader-assets", qa / "reader-assets", dirs_exist_ok=True)
-        for page in root.glob("accessible-editorial_page_*.png"):
+        for page in root.glob("accessible-editorial*_page_*.png"):
             shutil.copy2(page, qa / page.name)
         print("ACCESSIBLE READER VERIFIED", len(doc), "PDF pages; 2 genuine local",
               "source images with authored alternatives; PDF remains untagged")
