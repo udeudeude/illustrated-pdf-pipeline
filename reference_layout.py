@@ -29,10 +29,13 @@ def _heading(text,font,width):
         if len(rows)<=2:return size,rows
     raise ValueError("Reference heading requires a shorter, word-safe title")
 
-def _balanced_columns(c,lines,x0,x1,top,bottom,font,size,leading,color):
+def _balanced_columns(c,lines,x0,x1,top,bottom,font,size,leading,color,even_sheets=False):
     capacity=int((top-bottom)/leading)+1
     if capacity<2:raise ValueError("No narrative text area")
-    taken=min(len(lines),capacity*2)
+    # Distribute long continuations evenly instead of filling two pages
+    # and then stranding a lonely paragraph on a third.
+    sheets=(len(lines)+capacity*2-1)//(capacity*2) if even_sheets else 1
+    taken=min(capacity*2,(len(lines)+sheets-1)//sheets)
     if len(lines)-taken==1 and taken>=3:taken-=1
     first=min(capacity,(taken+1)//2)
     c.setFont(font,size);c.setFillColor(color)
@@ -161,8 +164,27 @@ def render_reference_chapter(c,section,path,meta,index,W,H,base,fonts,colors,wra
     c.setFillColor(accent);c.setFont(bold,9)
     c.drawString(48,328,"ENTRY COMMENTARY")
     c.setStrokeColor(RULE);c.line(48,317,W-48,317)
-    remaining=wrap(section.get("body",""),serif,10.5,231)
-    remaining=_balanced_columns(c,remaining,48,304,298,91,serif,10.5,15,ink)
+    body_lines=wrap(section.get("body",""),serif,10.5,231)
+    remaining=_balanced_columns(c,body_lines,48,304,298,91,serif,10.5,15,ink)
+    facts=section.get("facts",[])
+    inline_facts=False
+    # Short entries deserve a single complete catalogue leaf, not a
+    # nearly empty separate index page. Retain all evidence verbatim.
+    if not remaining and len(body_lines)<=8 and 0<len(facts)<=3:
+        quick=[wrap(str(item),sans,9.5,438) for item in facts]
+        heights=[max(27,15*len(lines)+10) for lines in quick]
+        if all(lines for lines in quick) and sum(heights)<=105:
+            c.setStrokeColor(RULE);c.line(48,248,W-48,248)
+            c.setFillColor(accent);c.setFont(bold,8.5)
+            c.drawString(48,230,"QUICK REFERENCE  /  SOURCE-SUPPLIED")
+            fy=204
+            for idx,(lines,height) in enumerate(zip(quick,heights),1):
+                c.setFont(bold,8.5);c.setFillColor(accent)
+                c.drawString(48,fy,f"{idx:02d}")
+                c.setFont(sans,9.5);c.setFillColor(ink)
+                for k,line in enumerate(lines):c.drawString(80,fy-k*15,line)
+                fy-=height
+            inline_facts=True
     c.showPage()
     continuation=0
     while remaining:
@@ -176,7 +198,8 @@ def render_reference_chapter(c,section,path,meta,index,W,H,base,fonts,colors,wra
             c.drawString(48,H-157-j*32,line)
         c.setStrokeColor(RULE);c.line(48,H-231,W-48,H-231)
         before=len(remaining)
-        remaining=_balanced_columns(c,remaining,48,304,H-261,95,serif,11,16,ink)
+        remaining=_balanced_columns(c,remaining,48,304,H-252,95,serif,11,15,ink,even_sheets=True)
         if len(remaining)==before:raise RuntimeError("Reference reading did not advance")
         c.showPage()
-    _cards(c,section.get("facts",[]),title,number,W,H,base,fonts,colors,wrap)
+    if not inline_facts:
+        _cards(c,facts,title,number,W,H,base,fonts,colors,wrap)
