@@ -26,8 +26,13 @@ for label,design,subject,focal in (
     spec=json.loads(json.dumps(original_spec))
     spec["design"]=design
     spec["output"]=label+".pdf"
-    spec["sections"][subject]["image"]["plate_fit"]="cover"
-    spec["sections"][subject]["image"]["plate_focal"]=focal
+    # The kit's component inventory MUST remain whole: on an editorial
+    # edition the controlled crop is decorative, on the COVER ONLY.
+    # The museum specimen demonstrates the different, opt-in plate semantics.
+    fit_key="cover_fit" if design=="editorial" else "plate_fit"
+    focal_key="cover_focal" if design=="editorial" else "plate_focal"
+    spec["sections"][subject]["image"][fit_key]="cover"
+    spec["sections"][subject]["image"][focal_key]=focal
     with tempfile.TemporaryDirectory(prefix="illustrated-focal-") as temporary:
         root=Path(temporary)
         previous_root,previous_acquire=publish.ROOT,publish.acquire
@@ -48,6 +53,9 @@ for label,design,subject,focal in (
             credits=audit["credit_records"]
             assert any(row["modifications"] for row in credits)
             assert len(doc)==4,(design,len(doc))
+            if design=="editorial":
+                # Preserve the complete inventory on the chapter page.
+                assert "EDITED FRAME" not in doc[1].get_text()
             assert len(doc.get_toc())==2
             assert any("EDITORIAL CROP" in page.get_text() for page in doc)
             assert len({i[0] for page in doc for i in page.get_images(full=True)})>=2
