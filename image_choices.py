@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 
 from bs4 import BeautifulSoup
 from PIL import Image, ImageOps, ImageStat
+from source_resolution import upgrade_raster
 
 MAX_CANDIDATES = 12
 
@@ -176,6 +177,15 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                 raise ValueError('Rights policy requires a reviewed license and image digest')
             candidate['_visual_review_verified'] = visual_verified
             decoded = _decode(raw, bool(candidate.get('allow_flat')))
+            if approved:
+                resolution_audit = {'status': 'hash_pinned_original_preserved'}
+            elif candidate.get('prefer_original_resolution', True):
+                url, raw, decoded, resolution_audit = upgrade_raster(
+                    url, raw, decoded, get,
+                    lambda b: _decode(b, bool(candidate.get('allow_flat'))), _dhash)
+                digest = hashlib.sha256(raw).hexdigest()
+            else:
+                resolution_audit = {'status': 'disabled_by_spec'}
             if min(decoded.size) < int(candidate.get('min_dimension', 250)):
                 raise ValueError('Dimensions below required minimum')
             score = _quality(candidate, decoded)
@@ -189,6 +199,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                         perceptual_duplicate_of=(nearest[0] if nearest and nearest[1] <= 4 else None),
                         perceptual_distance_bits=(nearest[1] if nearest else None),
                         width=decoded.width, height=decoded.height,
+                        resolution_source=resolution_audit,
                         license=license_name, rights_reviewed=rights_reviewed,
                         visual_review_verified=visual_verified)
             proof_images[pos] = decoded
@@ -233,5 +244,6 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'review_proof': review_proof,
         'source_metadata': metadata,
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
+        'resolution_source': selected.get('resolution_source', {}),
         'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; perceptual duplicate warning only, no semantic image recognition',
     }
