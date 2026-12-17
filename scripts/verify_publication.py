@@ -14,6 +14,33 @@ def main(pdf_path, spec_path, manifest_path):
     doc=fitz.open(pdf_path)
     assert len(doc)>=(len(spec["sections"])+2), "Too few publication pages"
     assert manifest["pages"]==len(doc), "Manifest page count mismatch"
+    # Independently cross-check the declared language and structural claims.
+    # Searchable text is useful but is not a PDF/UA substitute.
+    access=manifest.get("accessibility")
+    assert isinstance(access,dict), "Missing accessibility evidence in manifest"
+    assert access.get("pdf_audit")=="accessibility_report.json", "Unexpected accessibility audit path"
+    report_path=Path(manifest_path).parent / "accessibility_report.json"
+    assert report_path.is_file(), "Missing independent accessibility report"
+    report=json.loads(report_path.read_text())
+    catalog=doc.pdf_catalog()
+    language=doc.xref_get_key(catalog,"Lang")
+    tree=doc.xref_get_key(catalog,"StructTreeRoot")
+    marked=doc.xref_get_key(catalog,"MarkInfo")
+    independently_tagged=tree[0]=="xref" and marked[0]=="dict" and "/Marked true" in marked[1]
+    assert language[0]=="string", "Missing document language"
+    assert language[1]==access.get("document_language")==report.get("language"), "PDF language disagreement"
+    assert report.get("pdf_pages")==len(doc), "Stale accessibility audit page count"
+    assert report.get("tagged_structure_tree")== (tree[0]=="xref"), "Unreliable structure tree audit"
+    assert report.get("mark_info_declares_tagged")== (
+        marked[0]=="dict" and "/Marked true" in marked[1]), "Unreliable tagged metadata"
+    if access.get("tagged_pdf_verified") or report.get("pdf_ua_certified"):
+        assert independently_tagged, "PDF accessibility certification claims lack structural tags"
+    if spec.get("accessible_reader") is True:
+        companion=access.get("semantic_html_companion")
+        assert companion==Path(pdf_path).stem+".html", "Missing HTML companion manifest entry"
+        assert (Path(manifest_path).parent / companion).is_file(), "Missing accessible HTML reader"
+    else:
+        assert access.get("semantic_html_companion") is None, "Unexpected accessible HTML declaration"
     assert manifest["required_images"]==len(spec["sections"]), "Manifest image count mismatch"
     assert doc.metadata["title"]==spec["title"], "PDF title metadata mismatch"
     text=compact(" ".join(page.get_text() for page in doc))
