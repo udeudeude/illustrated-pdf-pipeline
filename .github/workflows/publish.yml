@@ -12,6 +12,7 @@ on:
       - publish.py
       - gallery_layout.py
       - image_choices.py
+      - color_management.py
       - prepress.py
       - candidate_proof.py
       - examples/**
