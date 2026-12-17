@@ -7,6 +7,7 @@ from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfbase import pdfmetrics
 
 W, H = 842, 595
 INK = HexColor("#1D2730")
@@ -18,6 +19,32 @@ PAPER = HexColor("#F4F0E8")
 def _short(text, limit):
     s = " ".join(str(text or "").split())
     return s if len(s) <= limit else s[:max(0, limit - 1)].rstrip() + "…"
+
+
+def _wrap_label(value, font, size, width, max_lines=2):
+    words = str(value or '').split()
+    lines, line = [], ''
+    while words:
+        word = words.pop(0)
+        nextline = (line + ' ' + word).strip()
+        if pdfmetrics.stringWidth(nextline, font, size) <= width:
+            line = nextline
+            continue
+        if line:
+            lines.append(line)
+            line = word
+        else:
+            line = _short(word, 30)
+        if len(lines) >= max_lines:
+            break
+    if line and len(lines) < max_lines:
+        lines.append(line)
+    if words and lines:
+        tail = lines[-1]
+        while tail and pdfmetrics.stringWidth(tail + '…', font, size) > width:
+            tail = tail[:-1]
+        lines[-1] = tail.rstrip() + '…'
+    return lines[:max_lines]
 
 
 def render_candidate_proof(path, reports, images, metadata, selected, title):
@@ -62,7 +89,7 @@ def render_candidate_proof(path, reports, images, metadata, selected, title):
             c.setFont("Helvetica-Bold",10)
             c.drawString(x+16,y+boxh-29,f"{index:02d}  /  {status}")
             c.setFillColor(HexColor("#E7E5E0"))
-            px, py, pw, ph = x+16, y+116, boxw-32, 204
+            px, py, pw, ph = x+16, y+143, boxw-32, 177
             c.rect(px,py,pw,ph,stroke=0,fill=1)
             image = images.get(index)
             if image is not None:
@@ -75,20 +102,24 @@ def render_candidate_proof(path, reports, images, metadata, selected, title):
                 c.drawCentredString(px+pw/2,py+ph/2,"Image unavailable or rejected")
             m = metadata.get(index,{})
             c.setFillColor(INK);c.setFont("Helvetica-Bold",9.5)
-            c.drawString(x+16,y+100,_short(m.get("caption") or title,59))
+            for n,line in enumerate(_wrap_label(m.get("caption") or title,
+                            "Helvetica-Bold",9.5,boxw-32,2)):
+                c.drawString(x+16,y+126-12*n,line)
             c.setFont("Helvetica",8.3);c.setFillColor(MUTED)
             details = f"{report.get('width','?')} × {report.get('height','?')} px"
             if "score" in report:
                 details += f"   /   Mechanical score {report['score']}"
-            c.drawString(x+16,y+82,details)
-            c.drawString(x+16,y+65,_short(m.get("credit","Creator not documented"),70))
-            c.drawString(x+16,y+49,_short(report.get("license") or "LICENSE NOT VERIFIED",70))
+            c.drawString(x+16,y+95,details)
+            c.drawString(x+16,y+78,_short(m.get("credit","Creator not documented"),70))
+            c.drawString(x+16,y+62,_short(report.get("license") or "LICENSE NOT VERIFIED",70))
             c.setFillColor(ACCENT)
             note = report.get("reason") or m.get("note") or "Inspect subject relevance and rights before release."
             duplicate = report.get("perceptual_duplicate_of")
             if duplicate:
                 note = f"POSSIBLE SAME PHOTO AS {duplicate:02d} / " + note
-            c.drawString(x+16,y+32,_short(note,76))
+            c.setFont("Helvetica",7.8)
+            for n,line in enumerate(_wrap_label(note,"Helvetica",7.8,boxw-32,2)):
+                c.drawString(x+16,y+46-11*n,line)
             src = m.get("source") or report.get("source") or ""
             c.setFillColor(MUTED);c.setFont("Helvetica",7.1)
             c.drawString(x+16,y+16,_short(src,83))
