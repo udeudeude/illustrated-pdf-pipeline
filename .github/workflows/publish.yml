@@ -11,6 +11,7 @@ on:
     paths:
       - publish.py
       - gallery_layout.py
+      - scientific_layout.py
       - image_composition.py
       - image_choices.py
       - color_management.py
@@ -43,6 +44,7 @@ jobs:
           python tests/longform_smoke.py
           python tests/museum_smoke.py
           python tests/museum_gallery_demo.py
+          python tests/scientific_smoke.py
           python tests/print_proof_demo.py
           python tests/cross_source_demo.py
           python tests/focal_composition_demo.py
