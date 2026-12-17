@@ -63,7 +63,7 @@ jobs:
         run: |
           test -s output/qa_accessible/accessible-editorial-tagged.pdf
           status=0
-          docker run --rm --network none -v "$PWD/output/qa_accessible:/data:ro" ghcr.io/verapdf/cli:v1.30.4 \
+          docker run --rm --network none -v "$PWD/output/qa_accessible:/data:ro" verapdf/cli:v1.30.2 \
             -f ua1 /data/accessible-editorial-tagged.pdf \
             > output/qa_accessible/verapdf_ua1.xml || status=$?
           python scripts/pdfua_validation.py \
