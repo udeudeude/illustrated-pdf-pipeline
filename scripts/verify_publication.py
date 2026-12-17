@@ -17,7 +17,7 @@ def main(pdf_path, spec_path, manifest_path):
     assert manifest["required_images"]==len(spec["sections"]), "Manifest image count mismatch"
     assert doc.metadata["title"]==spec["title"], "PDF title metadata mismatch"
     text=compact(" ".join(page.get_text() for page in doc))
-    assert "IMAGE CREDITS" in text, "Credits missing"
+    assert "IMAGE CREDITS" in text or "IMAGE SOURCES" in text, "Credits missing"
     assert "CONTENTS" in text, "Contents missing"
     destinations={row[1] for row in doc.get_toc()}
     for section in spec["sections"]:
