@@ -242,10 +242,13 @@ def publication(spec):
     c.showPage();c.save()
     pdf=fitz.open(str(target))
     distinct={img[0] for page in pdf for img in page.get_images(full=True)}
-    if len(distinct)<len(assets): raise RuntimeError(f"Embedded images missing: {len(distinct)}/{len(assets)}")
+    unique_sources=len({meta["sha256"] for _,meta in assets})
+    photographed_pages=sum(bool(page.get_images(full=True)) for page in pdf)
+    if len(distinct)<unique_sources or photographed_pages<len(assets):
+        raise RuntimeError(f"Embedded source images/pages incomplete: unique={len(distinct)}/{unique_sources}; pages={photographed_pages}/{len(assets)}")
     for i,p in enumerate(pdf):
-        p.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save(str(ROOT/f"page_{i+1:02d}.png"))
-    manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets]}
+        p.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save(str(ROOT/f"{target.stem}_page_{i+1:02d}.png"))
+    manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets]}
     (ROOT/"manifest.json").write_text(json.dumps(manifest,indent=2))
     print("VERIFIED",target,"pages",len(pdf),"images",len(distinct))
 if __name__=="__main__":
