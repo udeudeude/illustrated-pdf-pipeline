@@ -52,6 +52,11 @@ with tempfile.TemporaryDirectory(prefix="illustrated-museum-") as temporary:
         assert "OBJECT / CONTEXT" in body, "Museum first page absent"
         assert all(f"Catalogued observation {i:02d}" in body for i in range(1,23))
         assert len(doc.get_toc())==2
+        museum_second=doc.get_toc()[1][2]-1
+        assert "Readymade" in doc[museum_second].get_text(), "Museum title broke within a word"
+        assert "Readymad\\ne" not in doc[museum_second].get_text(), "Orphan display glyph"
+        assert "OBJECT REGISTER" in body, "Evidence pages need a distinct register label"
+        assert all("NOTE 01" not in pg.get_text() or "OBJECT REGISTER" in pg.get_text() for pg in doc), "Orphan note on narrative page"
         qa=base/"qa_museum"
         qa.mkdir(exist_ok=True)
         shutil.copy2(root/"museum.pdf",qa/"museum.pdf")
