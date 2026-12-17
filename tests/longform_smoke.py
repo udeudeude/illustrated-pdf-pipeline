@@ -19,7 +19,7 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
     previous_acquire=publish.acquire
     publish.ROOT=root
 
-    def fixture_acquire(item,index):
+    def fixture_acquire(item,index,rights_policy='review'):
         pick=(index-1)%2
         return source_photos[pick].resolve(),dict(manifest["images"][pick])
 
