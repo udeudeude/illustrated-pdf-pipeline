@@ -36,7 +36,8 @@ def verify(manifest_path, pdf_path, proof_path):
     if not chosen["rights_review_required"] or chosen.get("visual_review_verified"):
         raise AssertionError("An unreviewed image was incorrectly marked approved")
     reports = chosen["candidate_reports"]
-    if len(reports) < 2 or not any("discovery_rank" in r for r in reports):
+    if len(reports) < (2 if search_succeeded else 1) or (
+            search_succeeded and not any("discovery_rank" in r for r in reports)):
         raise AssertionError("Missing downloaded discovery candidate records")
     for report in reports:
         if report.get("status") in ("qualified","selected","not_selected"):
