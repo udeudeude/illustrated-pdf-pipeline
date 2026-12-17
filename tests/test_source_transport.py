@@ -4,9 +4,14 @@ import sys
 import unittest
 
 import requests
+import socket
+import urllib3
+from unittest.mock import patch
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from source_transport import get_https, validate_source_url
+from source_transport import (get_https, validate_source_url, secure_source_session,
+                              PublicHTTPSAdapter, PublicHTTPSPool,
+                              PublicHTTPSConnection)
 
 
 class FakeResponse:
@@ -135,3 +140,102 @@ class TransportTests(unittest.TestCase):
         self.assertEqual(get_https(s, "https://public.example.org/a",
                                    sleep=lambda _: None)._content, b"ok")
         self.assertEqual(len(s.calls), 2)
+
+
+    def test_real_session_installs_public_only_adapter_without_proxy_env(self):
+        session = requests.Session()
+        self.assertTrue(session.trust_env)
+        secure_source_session(session)
+        self.assertFalse(session.trust_env)
+        adapter = session.get_adapter("https://example.org/image")
+        self.assertIsInstance(adapter, PublicHTTPSAdapter)
+        self.assertIs(adapter.poolmanager.pool_classes_by_scheme["https"], PublicHTTPSPool)
+        self.assertIs(PublicHTTPSPool.ConnectionCls, PublicHTTPSConnection)
+        secure_source_session(session)
+        self.assertIs(adapter, session.get_adapter("https://example.org/image"))
+        session.close()
+
+    def test_proxy_configuration_is_rejected_not_silently_used(self):
+        session = requests.Session()
+        session.proxies["https"] = "http://127.0.0.1:8888"
+        with self.assertRaisesRegex(ValueError, "Proxy"):
+            secure_source_session(session)
+        session.close()
+
+    def test_resolver_answer_pinned_to_numeric_dial_without_second_hostname_lookup(self):
+        connection = PublicHTTPSConnection(host="cdn.example.org", port=443, timeout=2)
+        safe_answer = [(socket.AF_INET, socket.SOCK_STREAM, 6, "",
+                        ("8.8.8.8", 443))]
+        with patch("source_transport.socket.getaddrinfo",
+                   return_value=safe_answer) as lookup, patch(
+                   "source_transport.urllib3.util.connection.create_connection",
+                   return_value=object()) as dial:
+            connection._new_conn()
+        lookup.assert_called_once_with("cdn.example.org", 443,
+                                       type=socket.SOCK_STREAM)
+        self.assertEqual(dial.call_args.args[0], ("8.8.8.8", 443))
+        self.assertNotEqual(dial.call_args.args[0][0], connection.host)
+
+    def test_dns_rebinding_to_private_address_fails_before_dial(self):
+        connection = PublicHTTPSConnection(host="cdn.example.org", port=443)
+        for addresses in (
+            ["127.0.0.1"], ["10.0.0.9"],
+            ["169.254.169.254"], ["192.168.1.2"],
+            ["8.8.8.8", "127.0.0.1"],
+            ["8.8.8.8", "169.254.169.254"],
+        ):
+            answers = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (a, 443))
+                       for a in addresses]
+            with self.subTest(addresses=addresses), patch(
+                    "source_transport.socket.getaddrinfo",
+                    return_value=answers), patch(
+                    "source_transport.urllib3.util.connection.create_connection") as dial:
+                with self.assertRaisesRegex(urllib3.exceptions.NewConnectionError,
+                                            "non-public"):
+                    connection._new_conn()
+                dial.assert_not_called()
+
+    def test_ipv6_global_allowed_and_ipv6_private_denied(self):
+        connection = PublicHTTPSConnection(host="images.example.org", port=443)
+        for address, accepted in (("2001:4860:4860::8888", True),
+                                  ("::1", False), ("fd00::5", False),
+                                  ("fe80::1", False)):
+            answers = [(socket.AF_INET6, socket.SOCK_STREAM, 6, "",
+                        (address, 443, 0, 0))]
+            with self.subTest(address=address), patch(
+                    "source_transport.socket.getaddrinfo",
+                    return_value=answers), patch(
+                    "source_transport.urllib3.util.connection.create_connection",
+                    return_value=object()) as dial:
+                if accepted:
+                    connection._new_conn()
+                    self.assertEqual(dial.call_args.args[0], (address, 443))
+                else:
+                    with self.assertRaises(urllib3.exceptions.NewConnectionError):
+                        connection._new_conn()
+                    dial.assert_not_called()
+
+    def test_empty_and_failed_dns_fail_closed(self):
+        connection = PublicHTTPSConnection(host="cdn.example.org", port=443)
+        for answer in ([], OSError("DNS unavailable")):
+            with patch("source_transport.socket.getaddrinfo",
+                       side_effect=answer if isinstance(answer, Exception) else None,
+                       return_value=answer if isinstance(answer, list) else None), patch(
+                       "source_transport.urllib3.util.connection.create_connection") as dial:
+                with self.assertRaises(urllib3.exceptions.NewConnectionError):
+                    connection._new_conn()
+                dial.assert_not_called()
+
+    def test_safe_ip_failover_preserves_pin_and_original_host(self):
+        connection = PublicHTTPSConnection(host="images.example.org", port=443)
+        answers = [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, 443))
+                   for ip in ("8.8.8.8", "1.1.1.1")]
+        with patch("source_transport.socket.getaddrinfo",
+                   return_value=answers), patch(
+                   "source_transport.urllib3.util.connection.create_connection",
+                   side_effect=[OSError("first failed"), "second socket"]) as dial:
+            self.assertEqual(connection._new_conn(), "second socket")
+        self.assertEqual([c.args[0][0] for c in dial.call_args_list],
+                         ["8.8.8.8", "1.1.1.1"])
+        self.assertEqual(connection.host, "images.example.org")
+
