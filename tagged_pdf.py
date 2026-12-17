@@ -51,7 +51,8 @@ PRINT_CSS = """
        with their chapter, not orphaned in a second mostly blank page. */
     .facts ol { display: block !important; columns: 2; column-gap: 8mm; padding-left: 5mm; }
     .facts li { break-inside: avoid; padding: 0 0 2mm 0; font-size: 9.2pt; }
-    .facts { break-inside: avoid; }
+    .facts { break-inside: auto; margin: 4mm 0 0 !important; padding: 3mm 0 0 !important; }
+    .facts h3 { break-after: avoid; margin-bottom: 3mm; }
 
 }
 """
