@@ -13,6 +13,7 @@ from reportlab.pdfbase.ttfonts import TTFont
 from image_choices import choose_image
 from gallery_layout import render_gallery_chapter
 from scientific_layout import render_scientific_chapter
+from reference_layout import render_reference_chapter
 from image_composition import draw_image
 
 ROOT=Path("output")
@@ -119,7 +120,7 @@ def publication(spec):
         if edition!="print": raise ValueError("Print proof requires edition=print")
         if not isinstance(press_opts,dict): raise ValueError("press must be an object")
     design=spec.get("design","editorial")
-    if design not in ("editorial","field-guide","museum","scientific"): raise ValueError("Unknown design")
+    if design not in ("editorial","field-guide","museum","scientific","reference"): raise ValueError("Unknown design")
     W,H=595.28,841.89
     paper=HexColor("#F5F0E6") if edition=="screen" else HexColor("#FFFFFF")
     ink=HexColor("#1E252B")
@@ -132,6 +133,12 @@ def publication(spec):
         ink=HexColor("#1E3038")
         accent=HexColor("#156070") if edition=="screen" else HexColor("#35515B")
         muted=HexColor("#596F75")
+    if design=="reference":
+        # Reference-atlas green and quiet index typography.
+        paper=HexColor("#F3F5EF") if edition=="screen" else HexColor("#FFFFFF")
+        ink=HexColor("#24382F")
+        accent=HexColor("#426B52") if edition=="screen" else HexColor("#33483B")
+        muted=HexColor("#59695D")
     sans,bold,serif=font_setup()
     filename=Path(spec.get("output","publication.pdf")).name
     target=ROOT/filename
@@ -234,6 +241,16 @@ def publication(spec):
                 cover_photo(j,(bx,122,229,213))
                 c.setFont(bold,8);c.setFillColor(ink)
                 c.drawString(bx,105,f"FIGURE {j+1:02d}   /   "+sections[j]["title"].upper()[:23])
+        if is_first and 2<=len(sections)<=3 and design=="reference":
+            c.setFillColor(HexColor("#E4EBE1") if edition=="screen" else HexColor("#F4F5F2"))
+            c.rect(48,85,W-96,268,fill=1,stroke=0)
+            for j in range(2):
+                bx=59+j*249
+                cover_photo(j,(bx,134,228,192))
+                c.setFillColor(accent);c.setFont(bold,8)
+                c.drawString(bx,114,f"ENTRY {j+1:02d}  /  "+sections[j]["title"].upper()[:22])
+            c.setFillColor(muted);c.setFont(sans,8)
+            c.drawString(59,96,"ORIGINAL PHOTOGRAPHS  /  DOCUMENTED SOURCES")
         c.showPage()
     for i,(section,(path,meta)) in enumerate(zip(sections,assets)):
         if design=="museum":
@@ -244,6 +261,11 @@ def publication(spec):
             render_scientific_chapter(c,section,path,meta,i,W,H,base,
                                       (sans,bold,serif),(ink,accent,muted,paper),
                                       wrap,edition=edition,press_opts=press_opts)
+            continue
+        if design=="reference":
+            render_reference_chapter(c,section,path,meta,i,W,H,base,
+                                     (sans,bold,serif),(ink,accent,muted,paper),
+                                     wrap,edition=edition,press_opts=press_opts)
             continue
         def continued():
             c.showPage()
