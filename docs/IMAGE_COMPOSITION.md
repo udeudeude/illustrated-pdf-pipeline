@@ -1,8 +1,10 @@
 # Focal-point-aware editorial image placement
 
-The publisher now supports an **explicit** crop decision on chapter images in
-the `editorial`, `field-guide`, and `museum` designs. Ordinary publications
-retain the entire source photograph, without stretching or cropping.
+The publisher supports **explicit** focal cropping on documentary chapter plates
+and on decorative cover photographs. Ordinary publications preserve the entire
+source photograph without distortion. Crop the **cover** rather than the
+evidence plate when the original photograph contains multiple scientific parts
+or historically important borders.
 
 Example section:
 
@@ -21,7 +23,9 @@ Example section:
 }
 ```
 
-- `plate_fit: "contain"` (default) fits the whole original image in its frame.
+- `plate_fit: "contain"` (default) fits the whole chapter photograph in its frame.
+- `cover_fit: "cover"` with optional `cover_focal: [x,y]` controls only
+  decorative cover panels, leaving chapter evidence untouched.
 - `plate_fit: "cover"` proportionally enlarges the original to fill the frame,
   then clips its excess **in the PDF graphics state**. No source pixels are
   fabricated, resampled, stretched, or permanently discarded.
@@ -50,6 +54,6 @@ unfinished requirements.
 
 Run `python -m unittest tests.test_image_composition -v` to test placement,
 pixel resolution and rendering. The online publishing workflow builds
-`output/qa_focal/editorial-focal-study.pdf` and
+`output/qa_focal/editorial-focal-study.pdf` (cover-only crop) and
 `output/qa_focal/museum-focal-study.pdf` with genuine source photographs and
 stores manifest files and all rendered pages for editorial comparison.
