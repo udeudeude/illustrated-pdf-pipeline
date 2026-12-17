@@ -177,6 +177,27 @@ class CandidateTests(unittest.TestCase):
                     2,lambda url:FakeResponse(png(480,450)),
                     lambda c:c['url'],tmp,'reviewed_only')
 
+    def test_false_rights_claim_remains_flagged_in_preview_and_rejected_in_release(self):
+        import hashlib
+        photo=png(340,360)
+        assertion={'url':'https://images.example.org/restricted.png',
+                   'source':'https://archive.example.org/restricted',
+                   'credit':'Original Photographer',
+                   'review_note':'Confirmed image subject with archive landing page.',
+                   'reviewed_sha256':hashlib.sha256(photo).hexdigest(),
+                   'rights_reviewed':True,'visually_reviewed':True,
+                   'license':'All rights reserved'}
+        with tempfile.TemporaryDirectory() as tmp:
+            get=lambda _:FakeResponse(photo)
+            _,meta=choose_image(assertion,1,get,lambda c:c['url'],tmp,'review')
+            self.assertTrue(meta['rights_review_required'])
+            self.assertTrue(meta['rights_review_asserted'])
+            self.assertFalse(meta['rights_reviewed'])
+            self.assertIn('License is unsupported',
+                          ' '.join(meta['rights_evidence']['errors']))
+            with self.assertRaisesRegex(RuntimeError,'Rights policy requires'):
+                choose_image(assertion,2,get,lambda c:c['url'],tmp,'reviewed_only')
+
     def test_boolean_review_without_digest_cannot_claim_verified_image(self):
         a=png(450,500)
         with tempfile.TemporaryDirectory() as tmp:
