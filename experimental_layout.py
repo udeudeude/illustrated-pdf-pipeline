@@ -176,8 +176,10 @@ def render_experimental_chapter(c, section, path, meta, index, W, H, base,
         raise ValueError("Experimental figure caption needs editorial shortening")
     c.setFillColor(muted)
     c.setFont(sans,8.5)
+    # Keep the last ascenders visibly below the photograph mount, while
+    # reserving clearance above the reading/context divider for two lines.
     for n,line in enumerate(caption):
-        c.drawString(px,276-12*n,line)
+        c.drawString(px,269-12*n,line)
     c.setFillColor(accent)
     c.setFont(bold,8)
     source=meta.get("source","")
