@@ -95,6 +95,19 @@ def _decode(data, allow_flat=False):
     return image
 
 
+def _dhash(image):
+    """64-bit difference hash, a conservative diagnostic for rescaled duplicates.
+
+    This is NOT semantic recognition. A close perceptual match should be
+    inspected by an editor, not interpreted as legal/source equivalence.
+    """
+    sample = image.convert('L').resize((9, 8), Image.Resampling.LANCZOS)
+    pixels = list(sample.getdata())
+    bits = (pixels[y * 9 + x] > pixels[y * 9 + x + 1]
+            for y in range(8) for x in range(8))
+    return sum(1 << pos for pos, bit in enumerate(bits) if bit)
+
+
 def _quality(candidate, image):
     w, h = image.size
     priority = candidate.get('editorial_priority', 0)
@@ -132,6 +145,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     qualified = []
     proof_images = {}
     proof_info = {}
+    visual_signatures = []
     for pos, alternate in enumerate(options, 1):
         candidate = dict(shared)
         if not isinstance(alternate, dict):
@@ -165,7 +179,15 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             if min(decoded.size) < int(candidate.get('min_dimension', 250)):
                 raise ValueError('Dimensions below required minimum')
             score = _quality(candidate, decoded)
+            perceptual_hash = _dhash(decoded)
+            similar = [(prior, (perceptual_hash ^ signature).bit_count())
+                       for prior, signature in visual_signatures]
+            nearest = min(similar, key=lambda pair: pair[1]) if similar else None
+            visual_signatures.append((pos, perceptual_hash))
             desc.update(status='qualified', score=score, sha256=digest,
+                        difference_hash=f'{perceptual_hash:016x}',
+                        perceptual_duplicate_of=(nearest[0] if nearest and nearest[1] <= 4 else None),
+                        perceptual_distance_bits=(nearest[1] if nearest else None),
                         width=decoded.width, height=decoded.height,
                         license=license_name, rights_reviewed=rights_reviewed,
                         visual_review_verified=visual_verified)
@@ -211,5 +233,5 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'review_proof': review_proof,
         'source_metadata': metadata,
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
-        'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; no semantic image recognition',
+        'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; perceptual duplicate warning only, no semantic image recognition',
     }
