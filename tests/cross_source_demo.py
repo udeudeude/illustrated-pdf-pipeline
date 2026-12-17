@@ -20,6 +20,7 @@ reports=image["candidate_reports"]
 assert len(reports)==2, reports
 assert all(x["status"] in ("selected","not_selected") for x in reports), reports
 assert len({x["sha256"] for x in reports})==2, "Two hosts returned identical source bytes"
+assert not any(x.get("perceptual_duplicate_of") for x in reports), "Hosts supplied perceptually duplicated photograph"
 assert image["review_proof"], "Missing candidate proof path"
 proof=root/image["review_proof"]
 assert proof.is_file(), proof
