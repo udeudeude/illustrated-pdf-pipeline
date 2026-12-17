@@ -55,6 +55,21 @@ def acquire(item,index):
     path=ROOT/f"image_{index:02d}.jpg"
     image.save(path,quality=92,optimize=True)
     return path,{"source":item.get("source",item["url"]),"download":url,"credit":item.get("credit",""),"caption":item.get("caption",""),"dimensions":image.size,"sha256":hashlib.sha256(raw).hexdigest()}
+def aggregate_credits(assets, sections):
+    """One bibliographic image record per distinct downloaded image, retaining every attribution."""
+    entries={}
+    for index, (_,meta) in enumerate(assets,1):
+        digest=meta["sha256"]
+        if digest not in entries:
+            entries[digest]={"sha256":digest,"caption":meta["caption"],"chapters":[],
+                             "credits":[],"sources":[],"licenses":[]}
+        item=entries[digest]
+        item["chapters"].append({"number":index,"title":sections[index-1]["title"]})
+        for field,key in (("credit","credits"),("source","sources"),("license","licenses")):
+            value=meta.get(field,"")
+            if value and value not in item[key]: item[key].append(value)
+    return list(entries.values())
+
 def font_setup():
     choices=[("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf","DejaVu"),("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf","DejaVuBold"),("/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf","DejaVuSerif")]
     for path,name in choices:
@@ -214,34 +229,120 @@ def publication(spec):
         y-=16
         # Keep each factual item together. A continuation page is deliberate,
         # never a silent truncation or a partially printed bullet.
-        for lines in fact_lines:
-            needed=len(lines)*14+5
-            if y-needed<82:
-                y=continued()
-            c.setFillColor(ink);c.setFont(sans,9.5)
-            for line in lines:
-                c.drawString(52,y,line);y-=14
-            y-=5
-        c.showPage()
-    # Image credits can continue for documents of arbitrary section count.
+        # Keep brief notes in the chapter. Longer inventories become intentionally
+        # composed two-column evidence spreads instead of sparse accidental continuations.
+        total_fact_height=sum(len(lines)*14+5 for lines in fact_lines)
+        if fact_lines and y-total_fact_height<82:
+            c.showPage()
+            clean_facts=[wrap(fact,serif,11.5,(W-116)/2-34)
+                         for fact in section.get("facts",[])]
+            heights=[max(54,len(lines)*17+24) for lines in clean_facts]
+            if max(heights)>420: raise ValueError("One factual item exceeds a column")
+            # Balance the number of notes across all sheets, rather than filling
+            # one column and abandoning the next sheet with one isolated item.
+            sheet_count=1
+            while True:
+                chunk_size=(len(clean_facts)+sheet_count-1)//sheet_count
+                pages=[]
+                valid=True
+                for start in range(0,len(clean_facts),chunk_size):
+                    end=min(start+chunk_size,len(clean_facts))
+                    h=heights[start:end]
+                    candidates=sorted(range(len(h)+1),
+                        key=lambda cut:abs(sum(h[:cut])-sum(h[cut:])))
+                    split=next((cut for cut in candidates
+                                if sum(h[:cut])<=420 and sum(h[cut:])<=420),None)
+                    if split is None:
+                        valid=False
+                        break
+                    pages.append((start,end,start+split))
+                if valid: break
+                sheet_count+=1
+            for sheet_no,(start,end,split) in enumerate(pages,1):
+                base(section["title"])
+                c.setFillColor(accent);c.setFont(bold,9)
+                c.drawString(48,H-101,
+                    section.get("eyebrow","SECTION").upper()[:46]+" / FIELD REGISTER")
+                c.setFillColor(ink);c.setFont(serif,34)
+                heading={"museum":"OBJECT NOTES","field-guide":"FIELD NOTES",
+                         "editorial":"OBSERVATIONS"}[design]
+                c.drawString(48,H-158,heading)
+                c.setFillColor(muted);c.setFont(sans,9)
+                c.drawString(50,H-185,
+                    f"CHAPTER {i+1:02d}    /    {len(clean_facts)} ENTRIES"
+                    +(f"    /    SHEET {sheet_no}" if len(pages)>1 else ""))
+                # The small repeated photograph supplies a visual anchor without
+                # stealing space or changing the original image's proportions.
+                pw,ph=Image.open(path).size
+                k=min(75/pw,75/ph)
+                c.drawImage(str(path),W-137,H-198,
+                            width=pw*k,height=ph*k)
+                c.setStrokeColor(accent);c.setLineWidth(.8)
+                c.line(48,H-222,W-48,H-222)
+                c.setStrokeColor(HexColor("#C7C5BC"))
+                c.line(W/2,111,W/2,H-254)
+                def draw_register(column,indices):
+                    x=52 if column==0 else W/2+18
+                    ty=H-273
+                    for pos in indices:
+                        lines=clean_facts[pos]
+                        c.setFillColor(accent);c.setFont(bold,8.5)
+                        c.drawString(x,ty,f"{pos+1:02d}")
+                        c.setFillColor(ink);c.setFont(serif,11.5)
+                        for row,line in enumerate(lines):
+                            c.drawString(x+33,ty-17*row,line)
+                        ty-=heights[pos]
+                draw_register(0,range(start,split))
+                draw_register(1,range(split,end))
+                c.setFillColor(muted);c.setFont(sans,8)
+                c.drawString(48,76,("PHOTOGRAPH / "+meta.get("credit",""))[:70])
+                c.showPage()
+        else:
+            for lines in fact_lines:
+                c.setFillColor(ink);c.setFont(sans,9.5)
+                for line in lines:
+                    c.drawString(52,y,line);y-=14
+                y-=5
+            c.showPage()
+    # Aggregate identical images. Preserve all distinct credits and source URLs,
+    # along with the chapters where the image appears; never silently discard
+    # provenance when a repeated photograph has variant metadata.
+    credit_records=aggregate_credits(assets,sections)
     base("credits")
     c.setFillColor(ink);c.setFont(bold,30)
     c.drawString(48,H-142,"IMAGE CREDITS")
-    y=H-192
-    for i,(_,meta) in enumerate(assets):
-        lines1=wrap(f"{i+1:02d}  {meta['caption']}",bold,10,W-96)
-        lines2=wrap(meta["credit"],sans,9,W-96)
-        lines3=wrap(meta["source"],sans,7.5,W-96)
-        needed=len(lines1)*15+len(lines2)*14+len(lines3)*12+39
-        if y-needed<65:
+    c.setFillColor(muted);c.setFont(sans,9)
+    c.drawString(48,H-165,f"{len(credit_records)} DISTINCT SOURCE IMAGES")
+    y=H-206
+    for i,record in enumerate(credit_records,1):
+        chapter_nums=", ".join(f"{ch['number']:02d}" for ch in record["chapters"])
+        title=f"{i:02d}  {record['caption']}"
+        captions=wrap(title,bold,10,W-96)
+        byline="  /  ".join(record["credits"]) or "Uncredited source"
+        bylines=wrap(byline,sans,9,W-96)
+        usage="SECTIONS "+chapter_nums
+        usages=wrap(usage,sans,8.5,W-96)
+        license_line=("Rights: "+", ".join(record["licenses"])) if record["licenses"] else "Rights: check source terms before republication"
+        rights=wrap(license_line,sans,8,W-96)
+        sources=[line for url in record["sources"] for line in wrap(url,sans,7.5,W-96)]
+        needed=len(captions)*15+len(bylines)*14+len(usages)*12+len(rights)*12+len(sources)*12+56
+        if y-needed<75:
             c.showPage();base("credits")
             c.setFillColor(ink);c.setFont(bold,24)
             c.drawString(48,H-130,"IMAGE CREDITS / CONTINUED")
             y=H-174
-        y=paragraph(c,f"{i+1:02d}  {meta['caption']}",48,y,W-96,bold,10,15,ink,limit=20)-8
-        y=paragraph(c,meta["credit"],48,y,W-96,sans,9,14,muted,limit=20)-6
-        y=paragraph(c,meta["source"],48,y,W-96,sans,7.5,12,muted,limit=40)-25
+        y=paragraph(c,title,48,y,W-96,bold,10,15,ink,limit=20)-7
+        y=paragraph(c,byline,48,y,W-96,sans,9,14,muted,limit=20)-4
+        y=paragraph(c,usage,48,y,W-96,sans,8.5,12,accent,limit=20)-6
+        y=paragraph(c,license_line,48,y,W-96,sans,8,12,muted,limit=20)-5
+        for url in record["sources"]:
+            top=y
+            y=paragraph(c,url,48,y,W-96,sans,7.5,12,muted,limit=40)-7
+            if url.startswith("https://"):
+                c.linkURL(url,(48,y+5,W-48,top+7),relative=0,thickness=0)
+        y-=20
     c.showPage();c.save()
+
     pdf=fitz.open(str(target))
     distinct={img[0] for page in pdf for img in page.get_images(full=True)}
     unique_sources=len({meta["sha256"] for _,meta in assets})
@@ -250,7 +351,7 @@ def publication(spec):
         raise RuntimeError(f"Embedded source images/pages incomplete: unique={len(distinct)}/{unique_sources}; pages={photographed_pages}/{len(assets)}")
     for i,p in enumerate(pdf):
         p.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save(str(ROOT/f"{target.stem}_page_{i+1:02d}.png"))
-    manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets]}
+    manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets],"credit_records":credit_records,"unique_credits":len(credit_records)}
     (ROOT/"manifest.json").write_text(json.dumps(manifest,indent=2))
     print("VERIFIED",target,"pages",len(pdf),"images",len(distinct))
 if __name__=="__main__":
