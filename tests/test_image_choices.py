@@ -157,11 +157,19 @@ class CandidateTests(unittest.TestCase):
         a=png(470,470)
         digest=hashlib.sha256(a).hexdigest()
         with tempfile.TemporaryDirectory() as tmp:
-            _,meta=choose_image({'url':'https://stable','visually_reviewed':True,
+            _,meta=choose_image({'url':'https://images.example.org/stable','visually_reviewed':True,
+                'source':'https://archive.example.org/stable',
+                'credit':'Archive Photographer',
+                'review_note':'Original photograph and rights record manually inspected.',
                 'reviewed_sha256':digest,'rights_reviewed':True,
-                'license':'CC BY 4.0'},
+                'license':'CC BY 4.0',
+                'license_url':'https://creativecommons.org/licenses/by/4.0/'},
                 1,lambda url:FakeResponse(a),lambda c:c['url'],tmp,'reviewed_only')
             self.assertTrue(meta['visual_review_verified'])
+            self.assertTrue(meta['rights_reviewed'])
+            self.assertFalse(meta['rights_review_required'])
+            self.assertTrue(meta['rights_evidence']['evidence_record_complete'])
+            self.assertFalse(meta['rights_evidence']['legal_clearance_certified'])
             self.assertEqual(meta['reviewed_sha256'],digest)
             with self.assertRaisesRegex(RuntimeError,'Source bytes changed'):
                 choose_image({'url':'https://changed','visually_reviewed':True,
