@@ -37,9 +37,11 @@ edition from `tests/accessible_reader_smoke.py`. It stores both the raw
 reports, wrong profiles, absent validation jobs, tool failures and
 contradictions between validator exit status and returned XML. An actual
 nonconformant PDF is recorded with each failing rule instead of being disguised
-as an unavailable validator. A violation currently does not fail the whole
-publication build: follow-up work must repair observed failures, after which
-strict enforcement can be enabled with `--fail-on-noncompliance`.
+as an unavailable validator. A violation **now fails the publication build** under the enforced
+`--fail-on-noncompliance` gate, while retaining its complete raw XML and
+JSON evidence in the always-uploaded workflow artifact. The verified June 2026
+stable 1.30.2 validator passed the current two-photograph specimen; a pass on
+this specimen is not evidence about arbitrary inputs or human assistive reading.
 
 A machine-pass is **not** a certificate. Human reading-order, visual
 inspection, assistive-technology operation, embedded image rights and the
