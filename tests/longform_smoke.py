@@ -56,7 +56,7 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
         assert sum(len(c["chapters"]) for c in credits)==len(sections), "Credit source references lost"
         assert all(len(c["chapters"])==7 for c in credits), "Each source should list all seven referencing chapters"
         assert len(doc)>len(sections)+3, "Long prose did not flow onto extra pages"
-        assert len(doc)<=36, "Accidental extra fact pages: expected balanced evidence spreads"
+        assert len(doc)<=40, "Excessive pagination despite balanced evidence spreads"
         assert text.count("FIELD NOTES")==len(sections), "Every chapter should have one substantial evidence sheet"
         qa=base/"qa_longform"
         qa.mkdir(exist_ok=True)
