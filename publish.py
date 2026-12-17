@@ -11,6 +11,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from image_choices import choose_image
+from gallery_layout import render_gallery_chapter
 
 ROOT=Path("output")
 ROOT.mkdir(exist_ok=True)
@@ -174,8 +175,29 @@ def publication(spec):
             c.setFillColor(paper);c.setFont(sans,8)
             c.drawString(61,99,sections[0]["title"].upper()[:35])
             c.drawString(355,99,sections[1]["title"].upper()[:22])
+        if is_first and 2<=len(sections)<=3 and design=="museum" and edition=="screen":
+            # Pale, asymmetrical gallery preview instead of the editorial
+            # edition's dark diptych. Nothing is cropped or stretched.
+            x0,y0=48,83
+            c.setFillColor(HexColor("#E8E3DB"))
+            c.rect(x0,y0,W-96,272,fill=1,stroke=0)
+            for j,(box_x,box_w) in enumerate(((63,293),(374,154))):
+                photo_path=assets[j][0]
+                im=Image.open(photo_path)
+                iw,ih=im.size
+                k=min(box_w/iw,218/ih)
+                dw,dh=iw*k,ih*k
+                c.drawImage(str(photo_path),box_x+(box_w-dw)/2,
+                            114+(218-dh)/2,width=dw,height=dh)
+            c.setFont(bold,8);c.setFillColor(ink)
+            c.drawString(63,98,"PLATE 01  /  "+sections[0]["title"].upper()[:31])
+            c.drawString(374,98,"PLATE 02  /  "+sections[1]["title"].upper()[:14])
         c.showPage()
     for i,(section,(path,meta)) in enumerate(zip(sections,assets)):
+        if design=="museum":
+            render_gallery_chapter(c,section,path,meta,i,W,H,base,
+                                   (sans,bold,serif),(ink,accent,muted,paper),wrap)
+            continue
         def continued():
             c.showPage()
             base(section["title"])
