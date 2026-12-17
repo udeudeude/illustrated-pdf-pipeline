@@ -1,0 +1,59 @@
+"""Exercise a true print edition using the two original live-image bytes.
+
+Reuse acquired online images instead of downloading duplicate assets, and
+check printed geometry, links, fonts, resolution and vector rendering.
+"""
+import json, shutil, sys, tempfile
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import fitz
+import publish
+from scripts.verify_publication import main as verify
+
+base=Path("output")
+manifest=json.loads((base/"manifest.json").read_text())
+photos=[base/"image_01.jpg",base/"image_02.jpg"]
+assert all(p.exists() for p in photos), "Build the live main publication first"
+spec_path=Path("examples/print-radio-star-fountain.json")
+spec=json.loads(spec_path.read_text())
+
+with tempfile.TemporaryDirectory(prefix="illustrated-print-") as directory:
+    tmp=Path(directory)
+    old_root,old_acquire=publish.ROOT,publish.acquire
+    publish.ROOT=tmp
+    def fixture_acquire(item,index,rights_policy='review'):
+        return photos[index-1].resolve(),dict(manifest["images"][index-1])
+    publish.acquire=fixture_acquire
+    try:
+        publish.publication(spec)
+        target=tmp/"print-study.pdf"
+        press=tmp/"press-print-study.pdf"
+        report=json.loads((tmp/"press_preflight.json").read_text())
+        verify(target,spec_path,tmp/"manifest.json")
+        src,proof=fitz.open(target),fitz.open(press)
+        assert src.page_count==proof.page_count==4
+        assert len(src.get_toc())==len(proof.get_toc())==2
+        assert sum(len(p.get_links()) for p in src)==sum(len(p.get_links()) for p in proof)
+        assert len(proof[0].get_links())==2, "Contents links lost on press conversion"
+        assert all(p.bleedbox.width>p.trimbox.width for p in proof)
+        assert all(p.mediabox.width>p.bleedbox.width for p in proof)
+        assert all(any(b['type']==0 for b in p.get_text('dict')['blocks']) for p in proof)
+        assert any(x['type']=='untagged_pdf' for x in report['issues'])
+        assert report['pdf_x_compliant'] is False
+        assert report['color_profile_conversion']=='not_performed'
+        assert report['image_placements']
+        assert report['preserved_links']==sum(len(p.get_links()) for p in src)
+        qa=base/"qa_print"
+        qa.mkdir(exist_ok=True)
+        for name in ("print-study.pdf","press-print-study.pdf","press_preflight.json"):
+            shutil.copy2(tmp/name,qa/name)
+        for i,p in enumerate(proof):
+            p.get_pixmap(matrix=fitz.Matrix(1.25,1.25),alpha=False).save(
+                str(qa/f"print-proof-page-{i+1:02d}.png"))
+        print("PRINT PROOF VERIFIED",src.page_count,"pages,",
+              report["preserved_links"],"links,",
+              len(report["image_placements"]),"image placements; review status",
+              report["status"])
+    finally:
+        publish.ROOT=old_root
+        publish.acquire=old_acquire
