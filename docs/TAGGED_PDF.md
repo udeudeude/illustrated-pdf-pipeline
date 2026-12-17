@@ -11,7 +11,7 @@ The new PDF is a **reading edition**, not the original visually art-directed PDF
 
 ## Verification versus conformance
 
-The converter uses WeasyPrint (tagging supported since version 66) with `pdf_tags=True`. It deliberately does **not** request a PDF/UA variant, because local checks cannot certify compliance. The verifier examines the output PDF itself for the structure tree, MarkInfo, language, figure tags with alternatives, structural headings, actual embedded image objects, text and navigation. PDF/UA conformance, screen-reader behavior and logical reading order **have not been independently validated**. Tags and alternative text are evidence of progress, not certification.
+The converter uses WeasyPrint (tagging supported since version 66) with `pdf_tags=True`. It now requests the **PDF/UA-1 candidate** variant, but generating the variant is not equivalent to passing its independent conformance profile. The verifier examines the output PDF itself for the structure tree, MarkInfo, language, figure tags with alternatives, structural headings, actual embedded image objects, text and navigation. The workflow separately tests PDF/UA-1 machine rules using veraPDF; screen-reader behavior and human-assessed logical reading order **have not been independently validated**. Tags and alternative text are evidence of progress, not certification.
 
 Only locally prepared JPEGs in the corresponding `reader-assets/` directory are eligible resources. The PDF converter refuses network and path-escaping image fetches. It does not clear photograph rights; the existing legal and editorial review gates still apply.
 
@@ -21,7 +21,7 @@ Run `python -m unittest discover -s tests -p 'test_*.py' -v`, followed by `pytho
 
 ## Remaining acceptance
 
-Run an independent PDF/UA validation profile and assistive-technology reading-order evaluation; correct any violations before describing this edition as PDF/UA compliant. The original ReportLab edition is still untagged and should not be marketed as accessible PDF.
+Inspect the veraPDF machine audit, correct any reported rule failures and require an independent assistive-technology reading-order evaluation before describing this edition as PDF/UA compliant. The original ReportLab edition is still untagged and should not be marketed as accessible PDF.
 
 ## Independent standards-based check (sprint turn 11)
 
