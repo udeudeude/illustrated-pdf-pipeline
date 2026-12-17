@@ -571,6 +571,20 @@ def publication(spec):
         "document_language":audit["language"],
         "semantic_html_companion":reader.name if reader is not None else None,
         "html_requires_human_authored_alt":True}
+    # A source image can have an editor's declaration but still lack
+    # complete, internally consistent evidence. Never call that clearance.
+    pending=[i+1 for i,meta in enumerate(manifest['images'])
+             if meta.get('rights_review_required',True)]
+    manifest['rights_review_summary']={
+        'policy': spec.get('rights_policy','review'),
+        'source_image_count': len(manifest['images']),
+        'evidence_complete_count': len(manifest['images'])-len(pending),
+        'pending_chapters': pending,
+        'all_evidence_complete': not pending,
+        'legal_clearance_certified': False,
+        'notes': 'Internal consistency of editor assertions, not proof of ownership, permission, copyright status or license compliance.'}
+    if spec.get('rights_policy')=='reviewed_only' and pending:
+        raise RuntimeError('Strict rights release requires evidence for all chapters')
     if press_opts is not None:
         from prepress import make_print_proof
         press_filename="press-"+target.name
