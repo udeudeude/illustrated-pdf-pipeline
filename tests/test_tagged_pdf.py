@@ -64,6 +64,11 @@ class TaggedPDFTests(unittest.TestCase):
                                 for i in range(1, doc.xref_length())))
             self.assertIn("A visual record", "\n".join(page.get_text() for page in doc))
             self.assertGreaterEqual(len(doc.get_toc()), 2)
+            metadata_kind, metadata_ref = doc.xref_get_key(doc.pdf_catalog(), "Metadata")
+            self.assertEqual(metadata_kind, "xref", "PDF/UA requires XMP metadata")
+            xmp = doc.xref_stream(int(metadata_ref.split()[0]))
+            self.assertIn(b'pdfuaid:part="1"', xmp,
+                          "Generated PDF must declare the actual PDF/UA-1 candidate profile")
 
     def test_requires_reader_and_correct_type_before_acquisition(self):
         self.spec["accessible_reader"] = False
