@@ -83,6 +83,17 @@ class CommonsDiscoveryTests(unittest.TestCase):
             self.assertEqual(len(proof[0].get_links()),2)
             self.assertGreaterEqual(len(proof[0].get_images(full=True)),2)
 
+    def test_unreviewed_discovery_never_inherits_curated_caption_or_credit(self):
+        with tempfile.TemporaryDirectory() as folder:
+            _, m = choose_image({
+                "discover":{"provider":"commons","query":"Duchamp Fountain"},
+                "credit":"Not the discovered photographer",
+                "caption":"Not a description of all search results"
+            },1,self.source,lambda c:None,folder)
+            self.assertTrue(m["caption"].startswith("UNVERIFIED Commons result:"))
+            self.assertEqual(m["credit"],"Museum collection")
+            self.assertNotIn("Not the discovered photographer",m["credit"])
+
     def test_curated_fallback_survives_discovery_outage(self):
         def offline(url):
             if "list=search" in url:

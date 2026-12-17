@@ -54,6 +54,10 @@ def commons_search(spec, get, capacity):
             "source":"https://commons.wikimedia.org/wiki/" +
                      quote(title.replace(" ","_"), safe="():,"),
             "discovery_rank":len(candidates)+1,
+            # Do not inherit the curated photograph's author or caption.
+            # A search result might show a replica, diagram or another object.
+            "credit":"",
+            "caption":"UNVERIFIED Commons result: " + title[5:],
             "review_note":"Unreviewed Commons search result; verify subject and rights."
         })
     audit = {
