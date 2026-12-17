@@ -108,6 +108,10 @@ def publication(spec):
             for i,s in enumerate(sections)]
     edition=spec.get("edition","screen")
     if edition not in ("screen","print"): raise ValueError("Unknown edition")
+    press_opts=spec.get("press")
+    if press_opts is not None:
+        if edition!="print": raise ValueError("Print proof requires edition=print")
+        if not isinstance(press_opts,dict): raise ValueError("press must be an object")
     design=spec.get("design","editorial")
     if design not in ("editorial","field-guide","museum"): raise ValueError("Unknown design")
     W,H=595.28,841.89
@@ -418,6 +422,22 @@ def publication(spec):
     for i,p in enumerate(pdf):
         p.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save(str(ROOT/f"{target.stem}_page_{i+1:02d}.png"))
     manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets],"credit_records":credit_records,"unique_credits":len(credit_records)}
+    if press_opts is not None:
+        from prepress import make_print_proof
+        press_filename="press-"+target.name
+        press_report=ROOT/"press_preflight.json"
+        result=make_print_proof(target,ROOT/press_filename,
+            bleed_mm=press_opts.get("bleed_mm",3),
+            crop_marks=press_opts.get("crop_marks",True),
+            min_effective_ppi=press_opts.get("min_effective_ppi",240),
+            safe_mm=press_opts.get("safe_mm",8),
+            strict=press_opts.get("strict",False),
+            report_path=press_report)
+        manifest["print_proof"]={
+            "file":press_filename,"preflight":"press_preflight.json",
+            "status":result["status"],
+            "pdf_x_compliant":result["pdf_x_compliant"],
+            "full_bleed_artwork":result["full_bleed_artwork"]}
     (ROOT/"manifest.json").write_text(json.dumps(manifest,indent=2))
     print("VERIFIED",target,"pages",len(pdf),"images",len(distinct))
 if __name__=="__main__":
