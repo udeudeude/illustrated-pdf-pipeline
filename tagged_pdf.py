@@ -58,6 +58,9 @@ PRINT_CSS = """
     .long-entry .plate { display: block !important; }
     .long-entry figure { float: left; width: 42%; margin: 0 8mm 6mm 0; }
     .long-entry .prose { max-width: none; font-size: 10.6pt; }
+    /* A long essay may run over several pages; keep its source register as a
+       complete, intentional unit rather than leave two stray facts on a folio. */
+    .long-entry .facts { break-inside: avoid; }
     /* Actual columns rather than grid tracks: 14 short references belong
        with their chapter, not orphaned in a second mostly blank page. */
     .facts ol { display: block !important; columns: 2; column-gap: 8mm; padding-left: 5mm; }
