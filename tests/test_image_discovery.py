@@ -160,6 +160,49 @@ class CommonsDiscoveryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"search-discovered photograph"):
                 publication(spec)
 
+    def test_live_verifier_accepts_explicit_logged_search_outage_with_curated_photos(self):
+        # The real Commons API can rate-limit text search while a curator's
+        # known, safely acquired photograph remains available. The production
+        # verifier must reject *undisclosed* outages, but not suppress a valid
+        # publication just because the optional shortlist request failed.
+        import json
+        from unittest.mock import patch
+        from scripts.verify_commons_discovery import verify
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            pub = root / "edition.pdf"
+            proof = root / "proof.pdf"
+            import fitz
+            def sample_pdf(path, count):
+                d=fitz.open()
+                p=d.new_page()
+                for i in range(count):
+                    pix=fitz.Pixmap(fitz.csRGB, fitz.IRect(0,0,20+i,20+i),False)
+                    pix.clear_with(127+i)
+                    p.insert_image(fitz.Rect(10+i*30,10,30+i*30,30),pixmap=pix)
+                    p.insert_link({"kind":fitz.LINK_URI,
+                                   "from":fitz.Rect(10+i*30,40,30+i*30,50),
+                                   "uri":"https://commons.wikimedia.org/wiki/File:X.jpg"})
+                d.save(path)
+            sample_pdf(pub,2);sample_pdf(proof,1)
+            manifest={"pages":1,"images":[{},{
+                "source":"https://commons.wikimedia.org/wiki/File:Duchamp_Fountaine.jpg",
+                "selected_candidate":1,
+                "rights_review_required":True,"visual_review_verified":False,
+                "source_discovery":{"provider":"commons","status":"unavailable",
+                   "semantic_match_verified":False,"error":"HTTP 429"},
+                "candidate_reports":[{"status":"selected","sha256":"a"*64}]
+            }]}
+            mpath=root/"manifest.json"
+            mpath.write_text(json.dumps(manifest))
+            report=verify(mpath,pub,proof)
+            self.assertEqual(report["source_search_status"],"unavailable")
+            self.assertEqual(report["source_search_error"],"HTTP 429")
+            manifest["images"][1]["source_discovery"].pop("error")
+            mpath.write_text(json.dumps(manifest))
+            with self.assertRaisesRegex(AssertionError,"provider error"):
+                verify(mpath,pub,proof)
+
     def test_bad_search_query_and_empty_provider_are_rejected(self):
         for spec in [{"provider":"commons","query":"no","limit":4},
                      {"provider":"commons","query":"Duchamp Fountain","limit":99},
