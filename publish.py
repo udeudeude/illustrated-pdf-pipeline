@@ -12,6 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from image_choices import choose_image
 from gallery_layout import render_gallery_chapter
+from image_composition import draw_image
 
 ROOT=Path("output")
 ROOT.mkdir(exist_ok=True)
@@ -255,7 +256,17 @@ def publication(spec):
             if not 36 <= required_ppi <= 1200:
                 raise ValueError("min_effective_ppi must be between 36 and 1200")
             scale=min(scale,72.0/required_ppi)
-        dw,dh=iw*scale,ih*scale
+        image_spec=section.get("image",{})
+        plate_fit=image_spec.get("plate_fit","contain")
+        if plate_fit not in ("contain","cover"):
+            raise ValueError("Unknown plate_fit")
+        if plate_fit=="cover":
+            # An expressly approved photographic banner. The PDF clips the
+            # full original image: never create a low-resolution resample.
+            frame_h=min(maxh,top-216)
+            dw,dh=maxw,frame_h
+        else:
+            dw,dh=iw*scale,ih*scale
         if top-dh<215: raise ValueError("Image cannot fit alongside heading")
         if edition=="print" and maxw-dw>145:
             # An intentionally asymmetric object plate: a compact editorial
@@ -270,7 +281,21 @@ def publication(spec):
             c.line(48,top-58,min(image_x-18,159),top-58)
         else:
             image_x=48+(maxw-dw)/2
-        c.drawImage(str(path),image_x,top-dh,width=dw,height=dh)
+        if plate_fit=="cover":
+            min_ppi=(int(press_opts.get("min_effective_ppi",240))
+                     if edition=="print" and press_opts is not None else None)
+            geometry=draw_image(c,path,(48,top-dh,dw,dh),"cover",
+                                image_spec.get("plate_focal",[.5,.5]),
+                                min_effective_ppi=min_ppi)
+            if geometry["editorially_cropped"]:
+                meta.setdefault("image_modifications",[]).append(
+                    f"Chapter {i+1:02d} photographic banner: editorial crop "
+                    f"at focal {geometry['focal']}; original source retained.")
+                c.setFillColor(accent);c.setFont(sans,7)
+                c.drawRightString(W-48,top-dh-10,
+                                  "EDITED FRAME / ORIGINAL IN IMAGE SOURCES")
+        else:
+            c.drawImage(str(path),image_x,top-dh,width=dw,height=dh)
         y=top-dh-21
         y=paragraph(c,meta["caption"],48,y,W-96,sans,9,13,muted,limit=10)-14
         # Flow paragraphs across sheets, requiring at least two lines before a break.
