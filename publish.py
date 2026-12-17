@@ -10,6 +10,7 @@ from reportlab.pdfgen import canvas
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
+from image_choices import choose_image
 
 ROOT=Path("output")
 ROOT.mkdir(exist_ok=True)
@@ -43,18 +44,10 @@ def source_url(item):
         info=next(iter(pages.values()))["imageinfo"][0]
         return info.get("thumburl",info["url"])
     raise ValueError("Unknown image resolver "+mode)
-def acquire(item,index):
-    url=source_url(item)
-    if url.startswith("//"): url="https:"+url
-    if url.startswith("http://"): url="https://"+url[7:]
-    raw=get(url).content
-    if len(raw)<4000: raise RuntimeError("Suspiciously small image")
-    image=Image.open(BytesIO(raw)); image.verify()
-    image=ImageOps.exif_transpose(Image.open(BytesIO(raw))).convert("RGB")
-    if min(image.size)<250: raise RuntimeError("Image resolution insufficient")
-    path=ROOT/f"image_{index:02d}.jpg"
-    image.save(path,quality=92,optimize=True)
-    return path,{"source":item.get("source",item["url"]),"download":url,"credit":item.get("credit",""),"caption":item.get("caption",""),"dimensions":image.size,"sha256":hashlib.sha256(raw).hexdigest(),"license":item.get("license","")}
+def acquire(item, index, rights_policy="review"):
+    """Select the best qualifying source and preserve candidate evaluation."""
+    return choose_image(item, index, get, source_url, ROOT, rights_policy)
+
 def aggregate_credits(assets, sections):
     """One bibliographic image record per distinct downloaded image, retaining every attribution."""
     entries={}
@@ -62,10 +55,12 @@ def aggregate_credits(assets, sections):
         digest=meta["sha256"]
         if digest not in entries:
             entries[digest]={"sha256":digest,"caption":meta["caption"],"chapters":[],
-                             "credits":[],"sources":[],"licenses":[]}
+                             "credits":[],"sources":[],"licenses":[],"license_urls":[],"rights_review_required":False}
         item=entries[digest]
         item["chapters"].append({"number":index,"title":sections[index-1]["title"]})
-        for field,key in (("credit","credits"),("source","sources"),("license","licenses")):
+        item["rights_review_required"] = (item["rights_review_required"]
+                                          or meta.get("rights_review_required", True))
+        for field,key in (("credit","credits"),("source","sources"),("license","licenses"),("license_url","license_urls")):
             value=meta.get(field,"")
             if value and value not in item[key]: item[key].append(value)
     return list(entries.values())
@@ -108,7 +103,8 @@ def paragraph(c,text,x,y,width,font,size,leading,color,limit=100):
 def publication(spec):
     sections=spec["sections"]
     if not sections: raise ValueError("At least one section required")
-    assets=[acquire(s["image"],i+1) for i,s in enumerate(sections)]
+    assets=[acquire(s["image"],i+1,spec.get("rights_policy","review"))
+            for i,s in enumerate(sections)]
     edition=spec.get("edition","screen")
     if edition not in ("screen","print"): raise ValueError("Unknown edition")
     design=spec.get("design","editorial")
@@ -322,7 +318,10 @@ def publication(spec):
         bylines=wrap(byline,sans,9,W-96)
         usage="SECTIONS "+chapter_nums
         usages=wrap(usage,sans,8.5,W-96)
-        license_line=("Rights: "+", ".join(record["licenses"])) if record["licenses"] else "Rights: check source terms before republication"
+        license_line=(("License metadata: "+", ".join(record["licenses"])) if record["licenses"]
+                      else "License: not documented")
+        if record.get("rights_review_required",True):
+            license_line+=" / RIGHTS REVIEW REQUIRED"
         rights=wrap(license_line,sans,8,W-96)
         sources=[line for url in record["sources"] for line in wrap(url,sans,7.5,W-96)]
         needed=len(captions)*15+len(bylines)*14+len(usages)*12+len(rights)*12+len(sources)*12+56
