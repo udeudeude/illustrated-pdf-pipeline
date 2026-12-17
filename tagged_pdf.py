@@ -36,10 +36,10 @@ PRINT_CSS = """
     a { text-decoration-thickness: .5pt; }
     .plate { gap: 6mm; }
     .prose { font-size: 10.8pt; }
-    figure img { max-height: 65mm; }
+    figure img { max-height: 65mm !important; }
     /* Keep portrait documentary plates complete but prevent a tall margin
        image from creating a mostly blank extra evidence folio. */
-    .plate figure img.portrait { max-height: 45mm; }
+    .plate figure img.portrait { max-height: 45mm !important; }
 
     figcaption { font-size: 8pt; line-height: 1.35; }
     /* A section title must not be abandoned before its photograph. */
