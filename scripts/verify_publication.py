@@ -42,6 +42,26 @@ def main(pdf_path, spec_path, manifest_path):
     else:
         assert access.get("semantic_html_companion") is None, "Unexpected accessible HTML declaration"
     assert manifest["required_images"]==len(spec["sections"]), "Manifest image count mismatch"
+    rights=manifest.get('rights_review_summary')
+    assert isinstance(rights,dict), "Missing source-rights evidence summary"
+    images=manifest['images']
+    pending=[i+1 for i,item in enumerate(images) if item.get('rights_review_required',True)]
+    complete=sum(item.get('rights_evidence',{}).get('evidence_record_complete') is True
+                 for item in images)
+    assert rights['policy']==spec.get('rights_policy','review'), "Wrong rights policy"
+    assert rights['source_image_count']==len(images), "Wrong rights image count"
+    assert rights['pending_chapters']==pending, "Wrong rights pending chapters"
+    assert rights['evidence_complete_count']==complete, "Wrong rights evidence count"
+    assert rights['all_evidence_complete']==(not pending), "Wrong rights completion claim"
+    assert rights['legal_clearance_certified'] is False, "Unsupported legal certification"
+    for item in images:
+        evidence=item['rights_evidence']
+        assert evidence['image_sha256']==item['sha256'], "Rights approval not tied to exact source bytes"
+        assert item['rights_review_required']==(not evidence['evidence_record_complete']), "Rights warning disagreement"
+        assert item['rights_reviewed']==evidence['evidence_record_complete'], "Rights review status disagreement"
+        assert evidence['legal_clearance_certified'] is False, "Unsupported legal certification"
+    if rights['policy']=='reviewed_only':
+        assert not pending, "Unreviewed image in strict release"
     assert doc.metadata["title"]==spec["title"], "PDF title metadata mismatch"
     text=compact(" ".join(page.get_text() for page in doc))
     assert "IMAGE CREDITS" in text or "IMAGE SOURCES" in text, "Credits missing"
