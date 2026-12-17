@@ -85,6 +85,9 @@ def render_candidate_proof(path, reports, images, metadata, selected, title):
             c.drawString(x+16,y+49,_short(report.get("license") or "LICENSE NOT VERIFIED",70))
             c.setFillColor(ACCENT)
             note = report.get("reason") or m.get("note") or "Inspect subject relevance and rights before release."
+            duplicate = report.get("perceptual_duplicate_of")
+            if duplicate:
+                note = f"POSSIBLE SAME PHOTO AS {duplicate:02d} / " + note
             c.drawString(x+16,y+32,_short(note,76))
             src = m.get("source") or report.get("source") or ""
             c.setFillColor(MUTED);c.setFont("Helvetica",7.1)
