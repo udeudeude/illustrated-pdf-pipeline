@@ -15,6 +15,7 @@ from PIL import Image, ImageOps, ImageStat
 from source_resolution import upgrade_raster
 from color_management import normalize_raster, SRGB_BYTES
 from rights_review import assess_image_rights
+from image_discovery import commons_search
 
 MAX_CANDIDATES = 12
 
@@ -148,10 +149,32 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         raise ValueError('Unsupported rights policy')
     options = item.get('candidates')
     if options is None:
-        options = [item]
-    if not isinstance(options, list) or not 1 <= len(options) <= MAX_CANDIDATES:
-        raise ValueError('Require between 1 and 12 candidate images')
-    shared = {k: v for k, v in item.items() if k != 'candidates'}
+        options = [item] if ('url' in item or 'commons_title' in item) else []
+    if not isinstance(options, list) or len(options) > MAX_CANDIDATES:
+        raise ValueError('Require at most 12 curated candidate images')
+    options = list(options)
+    discovery_audit = None
+    if 'discover' in item:
+        try:
+            found, discovery_audit = commons_search(
+                item['discover'], get, MAX_CANDIDATES - len(options))
+            # Do not download an explicitly nominated image a second time.
+            nominated = {x.get('commons_title','').casefold()
+                         for x in options if isinstance(x,dict)}
+            additions = [x for x in found
+                         if x['commons_title'].casefold() not in nominated]
+            options += additions
+            discovery_audit['added_after_deduplication'] = len(additions)
+        except (ValueError, RuntimeError, OSError) as problem:
+            if not options:
+                raise RuntimeError('Commons discovery unavailable with no curated fallback: ' +
+                                   str(problem)) from problem
+            discovery_audit = {'provider':'commons','status':'unavailable',
+                               'error':str(problem)[:250],
+                               'semantic_match_verified':False}
+    if not 1 <= len(options) <= MAX_CANDIDATES:
+        raise ValueError('Require between 1 and 12 image candidates')
+    shared = {k: v for k, v in item.items() if k not in ('candidates','discover')}
     diagnostics = []
     qualified = []
     proof_images = {}
@@ -165,8 +188,13 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         candidate.update(alternate)
         desc = {'candidate': pos, 'status': 'rejected',
                 'source': candidate.get('source', candidate.get('url', ''))}
+        if 'discovery_rank' in candidate:
+            desc['discovery_rank'] = candidate['discovery_rank']
+            desc['commons_title'] = candidate.get('commons_title','')
         proof_info[pos] = {'source': desc['source'],
-                           'caption': candidate.get('caption', ''),
+                           'caption': (candidate.get('commons_title', '') if
+                                       'discovery_rank' in candidate else
+                                       candidate.get('caption', '')),
                            'credit': candidate.get('credit', ''),
                            'note': candidate.get('review_note', '')}
         try:
@@ -276,10 +304,11 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'visual_review_verified': candidate.get('_visual_review_verified') is True,
         'reviewed_sha256': candidate.get('reviewed_sha256', ''),
         'review_proof': review_proof,
+        'source_discovery': discovery_audit,
         'source_metadata': metadata,
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
         'resolution_source': selected.get('resolution_source', {}),
         'color_management': selected.get('color_management', {}),
         'color_management_scope': 'source photos to sRGB only; no press-profile vector conversion',
-        'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; perceptual duplicate warning only, no semantic image recognition',
+        'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; search results are provisional and are not semantic image recognition',
     }
