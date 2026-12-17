@@ -471,11 +471,25 @@ def publication(spec):
             safe_mm=press_opts.get("safe_mm",8),
             strict=press_opts.get("strict",False),
             report_path=press_report)
+        result["raster_color_management"]=[
+            {"chapter":i+1, "source":meta.get("source", ""),
+             "audit":meta.get("color_management", {})}
+            for i,(_,meta) in enumerate(assets)]
+        untagged=[entry["chapter"] for entry in result["raster_color_management"]
+                  if entry["audit"].get("operation")=="untagged_rgb_assumed_srgb"]
+        result["untagged_source_color_assumptions"]=untagged
+        if untagged:
+            result["warnings"].append(
+                f"Original photos in chapters {untagged} had no embedded ICC profile; "
+                "sRGB was assumed. This is not a validated press conversion.")
+        press_report.write_text(json.dumps(result,indent=2))
         manifest["print_proof"]={
             "file":press_filename,"preflight":"press_preflight.json",
             "status":result["status"],
             "pdf_x_compliant":result["pdf_x_compliant"],
-            "full_bleed_artwork":result["full_bleed_artwork"]}
+            "full_bleed_artwork":result["full_bleed_artwork"],
+            "photo_color_management":"sRGB-normalized source photos; no press output intent",
+            "untagged_source_color_assumptions":untagged}
     (ROOT/"manifest.json").write_text(json.dumps(manifest,indent=2))
     print("VERIFIED",target,"pages",len(pdf),"images",len(distinct))
 if __name__=="__main__":
