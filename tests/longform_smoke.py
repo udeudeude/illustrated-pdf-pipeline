@@ -36,11 +36,15 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
             sections.append({"title":f"Chapter {chapter:02d}: Source Study",
                              "eyebrow":f"LONG FORM / CHAPTER {chapter:02d}",
                              "body":body,"facts":facts,
-                             "image":{"url":"https://example.org/fixtures","caption":"Test image"}})
+                             "image":{"url":"https://example.org/fixtures","caption":"Test image",
+                             "alt_text":("Source photograph of the original Radio Star kit components."
+                                         if i%2==0 else
+                                         "Alfred Stieglitz documentary photograph of Fountain, the signed urinal.")}})
         spec={"title":"Long-form Pagination Test",
               "subtitle":"Fourteen chapters and shared photographs",
               "design":"field-guide","edition":"print",
-              "output":"longform.pdf","sections":sections}
+              "output":"longform.pdf","sections":sections,
+              "accessible_reader":True,"tagged_pdf":True,"language":"en-US"}
         spec_path=root/"spec.json"
         spec_path.write_text(json.dumps(spec))
         publish.publication(spec)
@@ -58,9 +62,24 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
         assert len(doc)>len(sections)+3, "Long prose did not flow onto extra pages"
         assert len(doc)<=34, "Evidence sheets must not inflate prior longform page count"
         assert text.count("FIELD NOTES")<=len(sections), "No chapter should spill into multiple evidence sheets on this fixture"
+        # Structural-order audit uses the actual, more than fourteen-page tagged PDF.
+        from scripts.semantic_order import audit_reading_order
+        tagged=root/"longform-tagged.pdf"
+        assert tagged.is_file(), "The long-form tagged reader was not published"
+        order=audit_reading_order(tagged,spec)
+        assert order["chapter_count"]==14
+        assert sum(row["authored_notes_checked"] for row in order["chapters"])==196
+        assert order["pages"]>=15, "Long-form PDF is not exercising multipage structure"
         qa=base/"qa_longform"
         qa.mkdir(exist_ok=True)
         shutil.copy2(root/"longform.pdf",qa/"longform.pdf")
+        shutil.copy2(tagged,qa/"longform-tagged.pdf")
+        shutil.copy2(spec_path,qa/"source-spec.json")
+        (qa/"semantic_order_audit.json").write_text(json.dumps(order,indent=2)+"\\n")
+        with fitz.open(tagged) as reading:
+            for number,page in enumerate(reading,1):
+                image=page.get_pixmap(matrix=fitz.Matrix(1.05,1.05),alpha=False)
+                image.save(qa/f"tagged_page_{number:02d}.png")
         for raster in sorted(root.glob("longform_page_*.png")):
             shutil.copy2(raster,qa/raster.name)
         print("LONGFORM VERIFIED",len(doc),"pages,",
