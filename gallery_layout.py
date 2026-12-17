@@ -121,6 +121,7 @@ def render_gallery_chapter(c, section, path, meta, index, W, H, base,
         c.setStrokeColor(accent);c.line(48,H-175,W-48,H-175)
         c.setFillColor(muted);c.setFont(sans,9)
         c.drawString(48,H-195, f"OBJECT {index+1:02d}    /    SHEET {seq:02d}")
+        before=len(items)
         for col in range(2):
             x=48 if col==0 else 308
             y=H-238
@@ -145,8 +146,6 @@ def render_gallery_chapter(c, section, path, meta, index, W, H, base,
                         c.drawString(x,y,line);y-=15
                     y-=13
                     items.pop(0)
-        if items and not any(True for _ in range(0)):
-            # Guard against an item too large to fit any fresh column.
-            if items[0][0]=="note" and 19+len(items[0][2])*15+13>H-238-95:
-                raise ValueError("Museum note cannot fit a continuation column")
+        if len(items)==before:
+            raise ValueError("Museum content cannot fit a continuation sheet")
         c.showPage()
