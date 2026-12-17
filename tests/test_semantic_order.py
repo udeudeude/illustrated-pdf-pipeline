@@ -61,7 +61,7 @@ class SemanticOrderTests(unittest.TestCase):
     def test_rejects_swapped_semantic_chapters_even_if_all_text_is_present(self):
         with fitz.open(self.target) as doc:
             struct = int(doc.xref_get_key(doc.pdf_catalog(), "StructTreeRoot")[1].split()[0])
-            top = int(doc.xref_get_key(struct, "K")[1].split()[1])
+            top = int(re.search(r"\\d+", doc.xref_get_key(struct, "K")[1]).group())
             original = doc.xref_object(top)
             match = re.search(r"/K\s*\[([^\]]+)\]", original)
             self.assertIsNotNone(match)
