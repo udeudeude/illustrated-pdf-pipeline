@@ -59,6 +59,18 @@ jobs:
           python tests/focal_composition_demo.py
           python publish.py examples/experimental-dossier.json
           python scripts/verify_publication.py output/experimental-dossier.pdf examples/experimental-dossier.json output/manifest.json
+      - name: Independent PDF/UA-1 machine audit (human review still required)
+        run: |
+          test -s output/qa_accessible/accessible-editorial-tagged.pdf
+          status=0
+          docker run --rm --network none -v "$PWD/output/qa_accessible:/data:ro" ghcr.io/verapdf/cli:v1.30.4 \
+            -f ua1 /data/accessible-editorial-tagged.pdf \
+            > output/qa_accessible/verapdf_ua1.xml || status=$?
+          python scripts/pdfua_validation.py \
+            --xml output/qa_accessible/verapdf_ua1.xml \
+            --pdf output/qa_accessible/accessible-editorial-tagged.pdf \
+            --exit-code "$status" \
+            --output output/qa_accessible/pdfua_machine_audit.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
