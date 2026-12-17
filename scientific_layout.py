@@ -159,9 +159,11 @@ def render_scientific_chapter(c,section,path,meta,index,W,H,base,fonts,colors,wr
     c.setFillColor(muted);c.setFont(sans,7.5)
     for line in credit_lines:
         c.drawString(side_x,cy-10,line);cy-=10
-    if cy<y+19:raise ValueError("Scientific figure legend overlaps lower frame")
+    if cy<y+35:raise ValueError("Scientific figure legend overlaps source-link area")
     source=meta.get("source","")
     if isinstance(source,str) and source.startswith("https://"):
+        c.setFillColor(accent);c.setFont(bold,7.5)
+        c.drawString(side_x,y+16,"VIEW ORIGINAL SOURCE")
         c.linkURL(source,(side_x,y+10,W-58,y+h-10),relative=0,thickness=0)
     if geometry["editorially_cropped"]:
         c.setFillColor(accent);c.setFont(sans,7)
