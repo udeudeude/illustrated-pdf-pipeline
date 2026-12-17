@@ -1,0 +1,50 @@
+# Printing and production preflight
+
+The project supports an **optional print proof**, not a press-certified PDF/X export. This distinction is deliberate. A file that merely contains trim and bleed boxes is not automatically press-ready.
+
+## Specification
+
+Set `"edition": "print"` and provide a `"press"` object:
+
+```json
+{
+  "edition": "print",
+  "press": {
+    "bleed_mm": 3,
+    "crop_marks": true,
+    "min_effective_ppi": 240,
+    "safe_mm": 8,
+    "strict": false
+  }
+}
+```
+
+Run `python publish.py examples/print-radio-star-fountain.json`. Outputs:
+
+- `output/print-study.pdf`: ordinary readable and searchable document at final trim size.
+- `output/press-print-study.pdf`: larger-sheet vector-preserving print proof, with **TrimBox** at A4, **BleedBox** 3 mm beyond trim, marks outside bleed, original text/images, source hyperlinks and chapter destinations.
+- `output/press_preflight.json`: per-placement effective image resolution, used font embedding status, text safe-zone findings, page/navigation counts, tagging and production limitations.
+- `output/manifest.json`: references to the proof and preflight status.
+
+The runner includes an independent test using the real previously acquired publication images: `output/qa_print/`. Tests verify trimmed dimensions, bleed, retained links, real image objects and searchable text. The 4-page sample print file remains a realistic warning case: its large HackerBox photograph is approximately **194 pixels per inch** at the observed placement. It is flagged below the 240-pixel threshold, rather than silently stretched or described as press-quality.
+
+## Design and limitations
+
+1. **Effective resolution** is calculated from actual embedded raster dimensions and placed page rectangles, not source filenames or declared image metadata. One image may pass as a thumbnail and fail as a large figure. Rotation or clipped images can make simple rectangle measurements conservative.
+2. **Used fonts** are identified from visible text spans; the preflight checks whether each used font resource is embedded. Unused base fonts inserted by ReportLab are not falsely treated as failures.
+3. **Safe zones** flag words outside the specified internal distance from trim. The first 20 examples appear in the machine-readable report. These are warnings; editorial review still determines whether an edge label is intentional.
+4. **Strict mode** refuses to generate a press proof when a placed image falls below the threshold, a used font is not embedded, or words intrude on the specified text-safe area. Normal mode creates a proof with `review_required` status.
+5. **Links and outlines** are explicitly carried across. Some source PDFs encode internal destinations as named `/Fit` pages, so converting only standard GoTo links would silently destroy chapter navigation. Unsupported link kinds fail rather than disappear.
+6. **Bleed is reserved, not invented.** A 3 mm BleedBox does not mean a previously white-margin page has full-bleed art. The current book layouts keep content inside trim and do not manufacture edge pixels. Full-bleed photographs and deliberate image crops require a separate composition stage.
+7. **No PDF/X claim.** There is currently no embedded press-specific ICC output intent, no device-specific CMYK conversion, no standards-certified PDF/X conformance, and no professional RIP testing. The PDF remains a print proof for verification with the chosen printer.
+8. **No accessibility claim.** Normal text is selectable and searchable, but PDFs without a structure tree remain untagged; the preflight flags this.
+
+## Source references
+
+- [Adobe's print marks and bleed specification](https://helpx.adobe.com/illustrator/desktop/save-and-export/export-files-to-different-formats/pdf-marks-bleeds-and-color-output-options.html), updated October 25, 2026, distinguishes bleed from crop marks and output intent settings; it notes 0.125 inch (approximately 3.2 mm) as common commercial bleed.
+- [Ghostscript PDF/X documentation](https://ghostscript.readthedocs.io/en/latest/VectorDevices.html) explains required page boxes and externally supplied ICC output profile. Such a profile cannot be guessed responsibly for the intended press.
+- [ReportLab canvas configuration](https://docs.reportlab.com/tagref/tag_canvasconfig/) documents the separate meanings of MediaBox, TrimBox and BleedBox.
+
+## Next production tasks
+
+Add exact press-output-intent selection with the printer's consent and profile; create truly bleeded (edge-designed) artwork rather than an enlarged page; run external print preflight; test color-managed raster ingestion and accessibility tagging. Do not represent this proof as any of those completed tasks.
