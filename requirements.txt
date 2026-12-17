@@ -1,0 +1,5 @@
+reportlab
+pillow
+pymupdf
+requests
+beautifulsoup4
