@@ -204,7 +204,7 @@ class CandidateTests(unittest.TestCase):
         import hashlib
         profile = ImageCms.ImageCmsProfile(ImageCms.createProfile('LAB')).tobytes()
         image = Image.new('LAB', (310, 340), (120, 130, 160))
-        image.putpixel((40, 70), (195, 106, 127))
+        image.paste((195, 106, 127), (40, 70, 190, 220))
         stream = io.BytesIO()
         image.save(stream, format='TIFF', icc_profile=profile)
         source_bytes = stream.getvalue()
@@ -227,8 +227,8 @@ class CandidateTests(unittest.TestCase):
                 ImageCms.ImageCmsProfile(ImageCms.createProfile('LAB')),
                 ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')),
                 renderingIntent=0, outputMode='RGB')
-            expected = transformed.getpixel((40,70))
-            observed = saved.getpixel((40,70))
+            expected = transformed.getpixel((85,115))
+            observed = saved.getpixel((85,115))
             self.assertLess(max(abs(a-b) for a,b in zip(observed,expected)), 14)
 
     def test_untagged_cmyk_and_invalid_icc_are_rejected_with_fallback(self):
