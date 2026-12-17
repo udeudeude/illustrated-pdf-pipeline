@@ -30,7 +30,7 @@ WeasyPrint 70's `pdf_variant="pdf/ua-1"`. This supplies variant-specific
 metadata and authoring checks, **not** a guarantee of conformance.
 
 The configurable GitHub Actions job also runs the **independent veraPDF
-1.30.4** PDF/UA-1 machine profile against the exact two-photograph reading
+1.30.2** PDF/UA-1 machine profile against the exact two-photograph reading
 edition from `tests/accessible_reader_smoke.py`. It stores both the raw
 `output/qa_accessible/verapdf_ua1.xml` and a digest-bound, parsed
 `output/qa_accessible/pdfua_machine_audit.json`. The parser detects missing
