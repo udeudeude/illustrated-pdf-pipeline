@@ -36,7 +36,7 @@ def assess_image_rights(candidate, metadata, digest, visually_verified):
     cautions = []
     if candidate.get('rights_reviewed') is not True:
         errors.append('Independent rights_reviewed attestation missing')
-    if not visually_verified or candidate.get('reviewed_sha256', '').lower() != digest.lower():
+    if not visually_verified or str(candidate.get('reviewed_sha256') or '').lower() != digest.lower():
         errors.append('Visual review is not pinned to the exact downloaded image bytes')
     if not _https_url(source):
         errors.append('Public HTTPS source landing page is required')
@@ -48,7 +48,7 @@ def assess_image_rights(candidate, metadata, digest, visually_verified):
     key = re.sub(r'\s+', ' ', declared).strip().upper()
     if key in ('CC0', 'CC0 1.0'):
         license_kind = 'CC0-1.0'
-        if not _https_url(license_url) or urlsplit(license_url).hostname not in ('creativecommons.org', 'www.creativecommons.org') or not urlsplit(license_url).path.rstrip('/').startswith('/publicdomain/zero/1.0'):
+        if not _https_url(license_url) or urlsplit(license_url).hostname not in ('creativecommons.org', 'www.creativecommons.org') or not urlsplit(license_url).path.rstrip('/') != '/publicdomain/zero/1.0':
             errors.append('CC0 declaration needs its canonical Creative Commons license URL')
     else:
         match = _CCL.fullmatch(key)
