@@ -5,6 +5,7 @@ text column rather than the main engine's centered chapter layout.
 All excess material flows into two-column reading-room sheets.
 """
 from PIL import Image
+from image_composition import draw_image
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 
@@ -20,11 +21,18 @@ def render_gallery_chapter(c, section, path, meta, index, W, H, base,
     px, py, pw, ph = 48, 310, 307, 431
     c.setFillColor(HexColor("#E4E0D7") if paper.hexval() != "0xffffff" else HexColor("#F3F3F1"))
     c.rect(px,py,pw,ph,fill=1,stroke=0)
-    im = Image.open(path)
-    iw, ih = im.size
-    ratio = min((pw-28)/iw,(ph-28)/ih)
-    dw, dh = iw*ratio,ih*ratio
-    c.drawImage(str(path),px+(pw-dw)/2,py+(ph-dh)/2,width=dw,height=dh)
+    # Museum object photographs are uncropped by default. An editor may
+    # explicitly request a focal crop on photographs, never automatically
+    # on artworks or technical images that depend on full-frame context.
+    image_spec=section.get("image",{})
+    fit=image_spec.get("plate_fit","contain")
+    focal=image_spec.get("plate_focal",[.5,.5])
+    geometry=draw_image(c,path,(px+14,py+14,pw-28,ph-28),
+                        fit=fit,focal=focal)
+    if geometry["editorially_cropped"]:
+        meta.setdefault("image_modifications",[]).append(
+            f"Chapter {index+1:02d} museum plate: editorial crop "
+            f"at focal {geometry['focal']}; original source retained.")
     cx, cw = 380, W-428
     c.setFillColor(accent); c.setFont(bold,9)
     c.drawString(cx,H-98,f"GALLERY  /  {index+1:02d}")
@@ -79,6 +87,9 @@ def render_gallery_chapter(c, section, path, meta, index, W, H, base,
     for line in caption_lines:
         c.drawString(48,cy,line)
         cy-=12
+    if geometry["editorially_cropped"]:
+        c.setFillColor(accent);c.setFont(sans,7.5)
+        c.drawString(48,261,"EDITORIAL CROP  /  ORIGINAL SOURCE RETAINED")
 
     facts=list(section.get("facts",[]))
     # If the essay continues, preserve reading order: observations follow it.
