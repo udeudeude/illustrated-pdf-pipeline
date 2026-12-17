@@ -44,6 +44,13 @@ with tempfile.TemporaryDirectory(prefix="illustrated-print-") as directory:
         assert report['pdf_x_compliant'] is False
         assert report['color_profile_conversion']=='not_performed'
         assert report['image_placements']
+        low_resolution=[finding for finding in report['issues']
+                        if finding['type']=='low_image_resolution']
+        assert not low_resolution, (
+            "Print publisher must choose adequate original pixels or "
+            f"reduce physical placement, not silently upscale: {low_resolution}")
+        assert all(placement['effective_ppi'] >= spec['press']['min_effective_ppi']
+                   for placement in report['image_placements']), report['image_placements']
         assert report['preserved_links']==sum(len(p.get_links()) for p in src)
         qa=base/"qa_print"
         qa.mkdir(exist_ok=True)
