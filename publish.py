@@ -46,6 +46,7 @@ def source_url(item):
 def acquire(item,index):
     url=source_url(item)
     if url.startswith("//"): url="https:"+url
+    if url.startswith("http://"): url="https://"+url[7:]
     raw=get(url).content
     if len(raw)<4000: raise RuntimeError("Suspiciously small image")
     image=Image.open(BytesIO(raw)); image.verify()
