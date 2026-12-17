@@ -199,6 +199,27 @@ def render_experimental_chapter(c, section, path, meta, index, W, H, base,
     c.drawString(48,235,"READING / CONTEXT")
     body = wrap(section.get("body",""),serif,10.5,232)
     remains = _spread(c,body,211,92,serif,10.5,15,ink)
+    # Brief records belong on their subject leaf, not on an almost empty
+    # extra page. All three notes must fit as whole original strings.
+    facts=section.get("facts",[])
+    inline_notes=False
+    if not remains and 0<len(facts)<=3 and len(body)<=8:
+        quick=[wrap(str(value),sans,8.5,447) for value in facts]
+        if all(len(lines)==1 for lines in quick):
+            c.setStrokeColor(RULE)
+            c.line(48,152,W-48,152)
+            c.setFillColor(accent)
+            c.setFont(bold,8)
+            c.drawString(48,138,"OBJECT NOTES / SOURCE-SUPPLIED")
+            for number,lines in enumerate(quick,1):
+                y=119-(number-1)*19
+                c.setFillColor(accent)
+                c.setFont(bold,8.5)
+                c.drawString(48,y,f"{number:02d}")
+                c.setFillColor(ink)
+                c.setFont(sans,8.5)
+                c.drawString(82,y,lines[0])
+            inline_notes=True
     c.showPage()
     folio=0
     while remains:
@@ -238,4 +259,5 @@ def render_experimental_chapter(c, section, path, meta, index, W, H, base,
             c.rect(330,97,216,142,fill=1,stroke=0)
             draw_image(c,path,(336,103,204,130),fit="contain")
         c.showPage()
-    _notes(c,section.get("facts",[]),chapter,title,W,H,base,fonts,colors,wrap,edition)
+    if not inline_notes:
+        _notes(c,facts,chapter,title,W,H,base,fonts,colors,wrap,edition)
