@@ -8,7 +8,7 @@ This repository now contains **two distinct builders**.
 ## Create a publication
 
 1. Copy `examples/radio-star-fountain.json`, or `examples/cross-source-review.json` to compare competing image origins. Set `title`, `subtitle`, `sections`, `edition`, `design`, and `output`. Sections include title, prose, optional facts, and an image specification.
-2. Research original sources and document captions, creators, source pages and permissions. Use `image.candidates` for competing photographs. See [image sourcing](docs/IMAGE_SOURCING.md).
+2. Research original sources and document captions, creators, source pages and permissions. Use `image.candidates` for competing photographs. See [image sourcing](docs/IMAGE_SOURCING.md) and [focal image composition](docs/IMAGE_COMPOSITION.md). Cropping is opt-in; never truncate critical parts of a technical photograph merely to fill a box.
 3. On GitHub, open **Actions → Configurable illustrated publishing → Run workflow** and pass the repository-relative JSON path as `spec`. It builds in a network-enabled GitHub runner. Or, in an environment with dependencies and access to the images, run `python publish.py path/to/spec.json`.
 4. Check the Actions run and its downloadable `configurable-illustrated-pdf` artifact. Inspect the actual PDFs and **all** rendered pages, not only that the job is green. Correct badly placed content or weak editorial design, rerun, and compare.
 5. Confirm each expected original image was downloaded, decoded and embedded. Check `output/manifest.json` for image hashes, origins, dimensions, permissions, section references and candidate results. Never publish a merely linked or missing image.

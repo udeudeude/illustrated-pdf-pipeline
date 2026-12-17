@@ -12,6 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from image_choices import choose_image
 from gallery_layout import render_gallery_chapter
+from image_composition import draw_image
 
 ROOT=Path("output")
 ROOT.mkdir(exist_ok=True)
@@ -56,9 +57,13 @@ def aggregate_credits(assets, sections):
         digest=meta["sha256"]
         if digest not in entries:
             entries[digest]={"sha256":digest,"caption":meta["caption"],"chapters":[],
-                             "credits":[],"sources":[],"licenses":[],"license_urls":[],"rights_review_required":False}
+                             "credits":[],"sources":[],"licenses":[],"license_urls":[],
+                             "modifications":[],"rights_review_required":False}
         item=entries[digest]
         item["chapters"].append({"number":index,"title":sections[index-1]["title"]})
+        for modification in meta.get("image_modifications",[]):
+            if modification not in item["modifications"]:
+                item["modifications"].append(modification)
         item["rights_review_required"] = (item["rights_review_required"]
                                           or meta.get("rights_review_required", True))
         for field,key in (("credit","credits"),("source","sources"),("license","licenses"),("license_url","license_urls")):
@@ -133,6 +138,19 @@ def publication(spec):
         c.setFillColor(muted);c.setFont(sans,8)
         c.drawString(48,31,spec["title"][:65])
         c.drawRightString(W-48,31,f"{page:02d}")
+    def cover_photo(index, frame):
+        """Opt-in decorative cover crops; documentary plates stay complete."""
+        image_spec=sections[index].get("image",{})
+        fit=image_spec.get("cover_fit","contain")
+        focal=image_spec.get("cover_focal",[.5,.5])
+        min_ppi=(int(press_opts.get("min_effective_ppi",240))
+                 if fit=="cover" and edition=="print" and press_opts else None)
+        geometry=draw_image(c,assets[index][0],frame,fit,focal,min_ppi)
+        if geometry["editorially_cropped"]:
+            assets[index][1].setdefault("image_modifications",[]).append(
+                f"Cover panel {index+1:02d}: editorial crop at focal "
+                f"{geometry['focal']}; original source retained.")
+
     # The contents uses chapter numbers, not guessed physical page numbers.
     # Later chapters can start on different sheets when earlier text flows.
     max_toc=10
@@ -170,12 +188,7 @@ def publication(spec):
             panel_x,panel_y,panel_w,panel_h=48,86,W-96,265
             c.setFillColor(ink);c.rect(panel_x,panel_y,panel_w,panel_h,fill=1,stroke=0)
             for j,(box_x,box_w) in enumerate(((61,275),(355,175))):
-                photo_path=assets[j][0]
-                photo=Image.open(photo_path)
-                iw,ih=photo.size
-                scale=min(box_w/iw,219/ih)
-                dw,dh=iw*scale,ih*scale
-                c.drawImage(str(photo_path),box_x+(box_w-dw)/2,115+(219-dh)/2,width=dw,height=dh)
+                cover_photo(j,(box_x,115,box_w,219))
             c.setFillColor(paper);c.setFont(sans,8)
             c.drawString(61,99,sections[0]["title"].upper()[:35])
             c.drawString(355,99,sections[1]["title"].upper()[:22])
@@ -185,13 +198,7 @@ def publication(spec):
             c.setStrokeColor(HexColor("#C1C1C1"));c.setLineWidth(.7)
             c.line(48,352,W-48,352)
             for j,(box_x,box_w) in enumerate(((53,274),(357,185))):
-                image_path=assets[j][0]
-                im=Image.open(image_path)
-                iw,ih=im.size
-                ratio=min(box_w/iw,220/ih)
-                dw,dh=iw*ratio,ih*ratio
-                c.drawImage(str(image_path),box_x+(box_w-dw)/2,
-                            111+(220-dh)/2,width=dw,height=dh)
+                cover_photo(j,(box_x,111,box_w,220))
                 c.setFillColor(ink);c.setFont(sans,8)
                 c.drawString(box_x,96,f"PLATE {j+1:02d}  /  "+sections[j]["title"].upper()[:26])
             c.setStrokeColor(HexColor("#C1C1C1"))
@@ -203,13 +210,7 @@ def publication(spec):
             c.setFillColor(HexColor("#E8E3DB"))
             c.rect(x0,y0,W-96,272,fill=1,stroke=0)
             for j,(box_x,box_w) in enumerate(((63,293),(374,154))):
-                photo_path=assets[j][0]
-                im=Image.open(photo_path)
-                iw,ih=im.size
-                k=min(box_w/iw,218/ih)
-                dw,dh=iw*k,ih*k
-                c.drawImage(str(photo_path),box_x+(box_w-dw)/2,
-                            114+(218-dh)/2,width=dw,height=dh)
+                cover_photo(j,(box_x,114,box_w,218))
             c.setFont(bold,8);c.setFillColor(ink)
             c.drawString(63,98,"PLATE 01  /  "+sections[0]["title"].upper()[:31])
             c.drawString(374,98,"PLATE 02  /  "+sections[1]["title"].upper()[:14])
@@ -251,7 +252,17 @@ def publication(spec):
             if not 36 <= required_ppi <= 1200:
                 raise ValueError("min_effective_ppi must be between 36 and 1200")
             scale=min(scale,72.0/required_ppi)
-        dw,dh=iw*scale,ih*scale
+        image_spec=section.get("image",{})
+        plate_fit=image_spec.get("plate_fit","contain")
+        if plate_fit not in ("contain","cover"):
+            raise ValueError("Unknown plate_fit")
+        if plate_fit=="cover":
+            # An expressly approved photographic banner. The PDF clips the
+            # full original image: never create a low-resolution resample.
+            frame_h=min(maxh,top-216)
+            dw,dh=maxw,frame_h
+        else:
+            dw,dh=iw*scale,ih*scale
         if top-dh<215: raise ValueError("Image cannot fit alongside heading")
         if edition=="print" and maxw-dw>145:
             # An intentionally asymmetric object plate: a compact editorial
@@ -266,7 +277,21 @@ def publication(spec):
             c.line(48,top-58,min(image_x-18,159),top-58)
         else:
             image_x=48+(maxw-dw)/2
-        c.drawImage(str(path),image_x,top-dh,width=dw,height=dh)
+        if plate_fit=="cover":
+            min_ppi=(int(press_opts.get("min_effective_ppi",240))
+                     if edition=="print" and press_opts is not None else None)
+            geometry=draw_image(c,path,(48,top-dh,dw,dh),"cover",
+                                image_spec.get("plate_focal",[.5,.5]),
+                                min_effective_ppi=min_ppi)
+            if geometry["editorially_cropped"]:
+                meta.setdefault("image_modifications",[]).append(
+                    f"Chapter {i+1:02d} photographic banner: editorial crop "
+                    f"at focal {geometry['focal']}; original source retained.")
+                c.setFillColor(accent);c.setFont(sans,7)
+                c.drawRightString(W-48,top-dh-10,
+                                  "EDITED FRAME / ORIGINAL IN IMAGE SOURCES")
+        else:
+            c.drawImage(str(path),image_x,top-dh,width=dw,height=dh)
         y=top-dh-21
         y=paragraph(c,meta["caption"],48,y,W-96,sans,9,13,muted,limit=10)-14
         # Flow paragraphs across sheets, requiring at least two lines before a break.
@@ -398,6 +423,9 @@ def publication(spec):
                          else "REVIEWED IN SPEC / ")+license_text
             body_y=paragraph(c,rights_line,48,body_y,left_width,
                              sans,8,11,ink,limit=4)-5
+            if record["modifications"]:
+                body_y=paragraph(c,"EDITORIAL CROP / original image retained",
+                                 48,body_y,left_width,bold,8,11,accent,limit=2)-4
             for url in record["sources"]+record.get("license_urls",[]):
                 if not url.startswith("https://"): continue
                 top=body_y
@@ -433,7 +461,8 @@ def publication(spec):
                 license_line+=" / RIGHTS REVIEW REQUIRED"
             rights=wrap(license_line,sans,8,W-96)
             sources=[line for url in record["sources"] for line in wrap(url,sans,7.5,W-96)]
-            needed=len(captions)*15+len(bylines)*14+len(usages)*12+len(rights)*12+len(sources)*12+56
+            mods=wrap(" / ".join(record["modifications"]),sans,8,W-96)
+            needed=len(captions)*15+len(bylines)*14+len(usages)*12+len(rights)*12+len(sources)*12+len(mods)*12+56
             if y-needed<75:
                 c.showPage();base("credits")
                 c.setFillColor(ink);c.setFont(bold,24)
@@ -443,6 +472,9 @@ def publication(spec):
             y=paragraph(c,byline,48,y,W-96,sans,9,14,muted,limit=20)-4
             y=paragraph(c,usage,48,y,W-96,sans,8.5,12,accent,limit=20)-6
             y=paragraph(c,license_line,48,y,W-96,sans,8,12,muted,limit=20)-5
+            if mods:
+                y=paragraph(c," / ".join(record["modifications"]),
+                            48,y,W-96,sans,8,12,accent,limit=20)-5
             for url in record["sources"]:
                 top=y
                 y=paragraph(c,url,48,y,W-96,sans,7.5,12,muted,limit=40)-7
