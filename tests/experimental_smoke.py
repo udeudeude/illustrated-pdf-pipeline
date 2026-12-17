@@ -51,10 +51,12 @@ for edition in ("screen","print"):
             pdf_path=root/"experimental-objects.pdf"
             verify(pdf_path,spec_path,root/"manifest.json")
             with fitz.open(pdf_path) as pdf:
-                assert 6<=len(pdf)<=16, ("Unreasonable experimental pagination",len(pdf))
+                assert 6<=len(pdf)<=8, ("Evidence sheets must avoid an orphaned third folio",len(pdf))
                 text=" ".join(page.get_text() for page in pdf)
                 assert "EXPERIMENTAL INDEX" in text
                 assert "The source register" in text
+                assert text.count("The source register")==3, "20+3 fact records should occupy three balanced folios"
+                assert "PLATE / REVISITED" in text, "Underfilled essay continuation missing its photographic anchor"
                 assert "READING / CONTEXT" in text
                 assert "OBJECTS / IMAGES" in pdf[0].get_text()
                 assert len(pdf.get_toc())==2
