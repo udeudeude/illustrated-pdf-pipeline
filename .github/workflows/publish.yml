@@ -72,6 +72,19 @@ jobs:
             --exit-code "$status" \
             --output output/qa_accessible/pdfua_machine_audit.json \
             --fail-on-noncompliance
+      - name: Independent PDF/UA-1 machine audit of 14-chapter long-form tagged edition
+        run: |
+          test -s output/qa_longform/longform-tagged.pdf
+          status=0
+          docker run --rm --network none -v "$PWD/output/qa_longform:/data:ro" verapdf/cli:v1.30.2 \
+            -f ua1 /data/longform-tagged.pdf \
+            > output/qa_longform/verapdf_ua1.xml || status=$?
+          python scripts/pdfua_validation.py \
+            --xml output/qa_longform/verapdf_ua1.xml \
+            --pdf output/qa_longform/longform-tagged.pdf \
+            --exit-code "$status" \
+            --output output/qa_longform/pdfua_machine_audit.json \
+            --fail-on-noncompliance
       - uses: actions/upload-artifact@v4
         if: always()
         with:

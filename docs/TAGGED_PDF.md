@@ -48,3 +48,33 @@ inspection, assistive-technology operation, embedded image rights and the
 art-directed PDF are outside this automated PDF/UA claim. See veraPDF's
 validation profiles and Matterhorn human checkpoints:
 https://docs.verapdf.org/validation/ .
+
+## Source-to-tag semantic-order gate (December 17, 2026)
+
+The pipeline now checks a second independent kind of accessibility evidence,
+**in addition to** the veraPDF machine profile. It traverses the actual PDF
+`/StructTreeRoot`, resolves marked-content identifiers to page glyphs, and
+compares their reading sequence against the editable publication specification.
+It requires one correctly ordered document title; every chapter heading in
+source order; exactly one authored image alternative per chapter, associated
+with the correct chapter; and every authored paragraph and factual note present
+within that chapter's tagged text. The resulting JSON audit includes the PDF
+SHA-256, chapter and figure page numbers, preservation counts, failures, and a
+plainly false `human_screen_reader_review_passed` field. Swapped tag-tree
+chapters, swapped image alternatives, removed evidence notes and untagged files
+are all explicit negative tests.
+
+The workflow exercises this on the **two-image real-host edition** and a
+**14-chapter long-form source-image stress publication** with 196 individually
+checked notes, a multipage tagged PDF and an independent veraPDF/UA-1 audit.
+These are meaningful structural gates, not a claim that 14 synthetically
+repeated images constitute a good editorial publication. The long-form QA
+specification deliberately uses cached, genuinely downloaded source photos;
+it is a regression fixture, not independently written subject research.
+
+This check cannot tell whether a photograph's alternative actually describes
+it, whether reading navigation is intuitive, or how VoiceOver/NVDA/JAWS
+reads a document. The PDF Association distinguishes machine-deterministic
+syntax tests from human-semantic assessments:
+https://pdfa.org/gaad-2026-advancing-accessible-pdf/ .
+Commercial distribution also still requires source rights review.

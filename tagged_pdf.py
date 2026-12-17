@@ -36,8 +36,38 @@ PRINT_CSS = """
     a { text-decoration-thickness: .5pt; }
     .plate { gap: 6mm; }
     .prose { font-size: 10.8pt; }
-    figure img { max-height: 85mm; }
-    figcaption { font-size: 8pt; }
+    figure img { max-height: 65mm !important; }
+    /* Keep portrait documentary plates complete but prevent a tall margin
+       image from creating a mostly blank extra evidence folio. */
+    .plate figure img.portrait { max-height: 45mm !important; }
+
+    figcaption { font-size: 8pt; line-height: 1.35; }
+    /* A section title must not be abandoned before its photograph. */
+    .entry-head { break-inside: avoid; break-after: avoid; }
+    .entry-head h2 { break-after: avoid; }
+    /* Real tagged reading pages use a single flowing text measure: the source
+       photograph floats left, then prose can reclaim its full width. The
+       original two-track grid stranded half the page on short chapters. */
+    .entry .plate { display: block !important; }
+    .entry .plate figure { float: left; width: 38%; margin: 0 8mm 5mm 0; }
+    .entry .plate .prose { max-width: none; }
+    .entry .facts { clear: both; }
+    /* For book-length prose, the reading line extends to full measure once
+       the introductory photograph's float ends. Otherwise each additional
+       page has an empty first column, as our 37-page regression exposed. */
+    .long-entry .plate { display: block !important; }
+    .long-entry figure { float: left; width: 42%; margin: 0 8mm 6mm 0; }
+    .long-entry .prose { max-width: none; font-size: 10.6pt; }
+    /* A long essay may run over several pages; keep its source register as a
+       complete, intentional unit rather than leave two stray facts on a folio. */
+    .long-entry .facts { break-inside: avoid; }
+    /* Actual columns rather than grid tracks: 14 short references belong
+       with their chapter, not orphaned in a second mostly blank page. */
+    .facts ol { display: block !important; columns: 2; column-gap: 8mm; padding-left: 5mm; }
+    .facts li { break-inside: avoid; padding: 0 0 0.8mm 0; font-size: 9.2pt; line-height: 1.25; }
+    .facts { break-inside: auto; margin: 4mm 0 0 !important; padding: 3mm 0 0 !important; }
+    .facts h3 { break-after: avoid; margin-bottom: 3mm; }
+
 }
 """
 

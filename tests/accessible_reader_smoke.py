@@ -79,6 +79,10 @@ with tempfile.TemporaryDirectory(prefix="accessible-proof-") as temporary:
         assert manifest["accessibility"]["semantic_html_companion"] == reader.name
         assert manifest["accessibility"]["tagged_pdf_verified"] is False
         assert manifest["accessibility"]["tagged_reading_pdf_structure_checked"] is True
+        from scripts.semantic_order import audit_reading_order
+        order = audit_reading_order(root / "accessible-editorial-tagged.pdf", spec)
+        assert order["chapter_count"] == 2
+        assert sum(ch["authored_notes_checked"] for ch in order["chapters"]) == 8
         tagged_file = root / "accessible-editorial-tagged.pdf"
         tagged_report = json.loads((root / "tagged_pdf_report.json").read_text())
         assert tagged_report["structurally_tagged"] is True
@@ -98,6 +102,7 @@ with tempfile.TemporaryDirectory(prefix="accessible-proof-") as temporary:
         assert len({im[0] for p in doc for im in p.get_images(full=True)}) == 2
         qa = out / "qa_accessible"
         qa.mkdir(parents=True, exist_ok=True)
+        (qa / "semantic_order_audit.json").write_text(json.dumps(order, indent=2))
         for filename in (proof, reader, tagged_file, root / "tagged_pdf_report.json",
                          root / "accessibility_report.json", root / "manifest.json"):
             shutil.copy2(filename, qa / filename.name)

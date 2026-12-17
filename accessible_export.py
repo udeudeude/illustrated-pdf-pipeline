@@ -218,14 +218,14 @@ def write_accessible_reader(spec, assets, credit_records, pdf_target, output_dir
     ):
         chapter_id = f"chapter-{index}"
         parts.extend([
-            f'<article class="entry" id="{chapter_id}" aria-labelledby="{chapter_id}-title">',
+            f'<article class="entry{" long-entry" if len(str(section.get("body", ""))) > 1200 else ""}" id="{chapter_id}" aria-labelledby="{chapter_id}-title">',
             '<div class="entry-head">',
             f'<p class="folio">Chapter {index:02d} / {_escape(section.get("eyebrow", "Object study"))}</p>',
             f'<h2 id="{chapter_id}-title">{_escape(section["title"])}</h2>',
             "</div>",
             '<div class="plate">',
             '<figure>',
-            f'<img src="{_escape(filename)}" width="{dimensions[0]}" height="{dimensions[1]}" '
+            f'<img class="{"portrait" if dimensions[1] > dimensions[0] else "landscape"}" src="{_escape(filename)}" width="{dimensions[0]}" height="{dimensions[1]}" '
             f'alt="{_escape(section["image"]["alt_text"].strip())}" loading="lazy">',
             '<figcaption>' + _escape(str(meta.get("caption") or "").strip().rstrip(".")) + ". "
             + _escape(str(meta.get("credit") or "").strip().rstrip(".")) + ". "
