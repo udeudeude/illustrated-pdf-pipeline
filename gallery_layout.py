@@ -6,6 +6,7 @@ All excess material flows into two-column reading-room sheets.
 """
 from PIL import Image
 from reportlab.lib.colors import HexColor
+from reportlab.pdfbase import pdfmetrics
 
 def render_gallery_chapter(c, section, path, meta, index, W, H, base,
                            fonts, colors, wrap):
@@ -28,13 +29,31 @@ def render_gallery_chapter(c, section, path, meta, index, W, H, base,
     c.setFillColor(accent); c.setFont(bold,9)
     c.drawString(cx,H-98,f"GALLERY  /  {index+1:02d}")
     y=H-154
-    c.setFillColor(ink);c.setFont(serif,30)
-    head_lines=wrap(title,serif,30,cw)
-    if len(head_lines)>3:
-        raise ValueError("Museum heading exceeds three lines")
+    # Museum labels must NEVER break a word letter-by-letter.
+    # Adapt the optical display size instead of creating orphan glyphs.
+    for title_size in range(30,20,-1):
+        head_lines=[]
+        line=""
+        for word in title.split():
+            if pdfmetrics.stringWidth(word,serif,title_size)>cw:
+                head_lines=[]
+                break
+            proposal=(line+" "+word).strip()
+            if line and pdfmetrics.stringWidth(proposal,serif,title_size)>cw:
+                head_lines.append(line)
+                line=word
+            else:
+                line=proposal
+        if line and (head_lines or pdfmetrics.stringWidth(line,serif,title_size)<=cw):
+            head_lines.append(line)
+        if head_lines and len(head_lines)<=3 and " ".join(head_lines)==title:
+            break
+    else:
+        raise ValueError("Museum display title requires editorial shortening")
+    c.setFillColor(ink);c.setFont(serif,title_size)
     for line in head_lines:
         c.drawString(cx,y,line)
-        y-=36
+        y-=title_size+7
     c.setStrokeColor(accent);c.setLineWidth(.8)
     c.line(cx,y-7,W-48,y-7)
     y-=42
