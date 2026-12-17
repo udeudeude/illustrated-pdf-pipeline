@@ -243,9 +243,30 @@ def publication(spec):
         desired_other=len(body_lines)*18+len(cap_lines)*13+sum(len(x)*14+5 for x in fact_lines)+37
         maxh=max(225,min(365,top-105-desired_other))
         scale=min(maxw/iw,maxh/ih)
+        # A larger image box is not a substitute for native pixels. Constrain
+        # physical print placement rather than claiming that upscaling fixes
+        # effective resolution. This protects ordinary unreviewed sources too.
+        if edition=="print" and press_opts is not None:
+            required_ppi=int(press_opts.get("min_effective_ppi",240))
+            if not 36 <= required_ppi <= 1200:
+                raise ValueError("min_effective_ppi must be between 36 and 1200")
+            scale=min(scale,72.0/required_ppi)
         dw,dh=iw*scale,ih*scale
         if top-dh<215: raise ValueError("Image cannot fit alongside heading")
-        c.drawImage(str(path),48+(maxw-dw)/2,top-dh,width=dw,height=dh)
+        if edition=="print" and maxw-dw>145:
+            # An intentionally asymmetric object plate: a compact editorial
+            # folio occupies the white gutter rather than floating the
+            # reduced image in an otherwise arbitrary empty rectangle.
+            image_x=W-48-dw
+            c.setFillColor(accent);c.setFont(bold,9)
+            c.drawString(48,top-25,f"PLATE {i+1:02d}")
+            c.setFillColor(muted);c.setFont(sans,8)
+            c.drawString(48,top-42,"SOURCE PHOTOGRAPH")
+            c.setStrokeColor(HexColor("#BFBFBF"));c.setLineWidth(.7)
+            c.line(48,top-58,min(image_x-18,159),top-58)
+        else:
+            image_x=48+(maxw-dw)/2
+        c.drawImage(str(path),image_x,top-dh,width=dw,height=dh)
         y=top-dh-21
         y=paragraph(c,meta["caption"],48,y,W-96,sans,9,13,muted,limit=10)-14
         # Flow paragraphs across sheets, requiring at least two lines before a break.
