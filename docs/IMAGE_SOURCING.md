@@ -3,7 +3,7 @@
 Image sourcing is an *editorial decision*, not simply a URL. The publisher evaluates
 up to 12 candidate sources per figure. It rejects corrupt, blank (unless intentionally
 allowed), too-small, unsupported, or unreachable images; it then ranks qualified
-candidates using explicit editorial priority, an optional prior visual-review flag,
+candidates using explicit editorial priority, a digest-pinned prior visual approval,
 pixel dimensions, and an optional preferred aspect ratio.
 
 **This process does not recognize image content or automatically clear copyright.**
@@ -54,17 +54,44 @@ both the file description and copyright claims. `Commons:Imageinfo` returns
 human-authored metadata, not legal clearance.
 
 **Editorial ranking fields:** `editorial_priority` is -5 to +5 (default 0);
-`visually_reviewed` is set `true` only after an editor has examined actual
-downloaded imagery; `preferred_aspect` is width/height; `min_dimension`
+`visually_reviewed: true` is only rewarded when accompanied by
+`reviewed_sha256`, the exact lowercase or uppercase hexadecimal SHA-256 digest
+of the original downloaded image bytes. Set this after comparing the actual
+candidate images in the generated editorial proof. If a website silently
+replaces the image, a stale digest rejects that candidate, rather than
+silently substituting a different picture. A bare boolean receives no approval
+bonus. `review_note` records an editor's reason for preferring a source; `preferred_aspect` is width/height; `min_dimension`
 defaults to 250 pixels; and `allow_flat` allows intentionally uniform artwork.
 The score *cannot* detect wrong subject matter, misleading crops, provenance
 problems, forgery, or compromised references.
 
 **Rights policy:** `review` (default) publishes with prominent RIGHTS REVIEW
 REQUIRED notices for unreviewed sources. `reviewed_only` fails the build unless
-a selected candidate includes both `rights_reviewed: true` and an identified
-`license`. This flag is an editor assertion, not an automatic legal judgment.
+a selected candidate includes `rights_reviewed: true`, an identified
+`license`, and a *matching* `reviewed_sha256` paired with
+`visually_reviewed: true`. This ensures both permission review and visual
+identification refer to the exact downloaded bytes. This flag is an editor assertion, not an automatic legal judgment.
 Wikimedia Commons metadata alone never sets it.
+
+**Editorial proof:** If more than one candidate is supplied, the builder creates
+`output/qa_candidates/section_XX_review.pdf`. This is a landscape sheet with
+large authentic candidate photographs side by side, provisional selection,
+score, image dimensions, credit, license warning, source hyperlinks and
+rejection reasons. The selected section's manifest entry contains
+`review_proof` and `visual_review_verified`. Inspect the proof before
+claiming content relevance. The proof itself may contain uncleared images;
+it is an internal research artifact, not a licensed publication.
+
+**Review sequence:** (1) Run with `rights_policy: "review"` and several
+candidate sources; (2) inspect the proof images and linked original pages;
+(3) check captions, object identity, creator, license requirements and
+restrictions; (4) copy the chosen candidate's `sha256` from
+`candidate_reports` into `reviewed_sha256`, add `visually_reviewed: true`,
+and document `review_note`; (5) only after actual rights clearance, record
+`rights_reviewed: true` and a specific license; (6) rerun with
+`rights_policy: "reviewed_only"` to reject image changes or incomplete
+approvals. This is a human attestation workflow, not computerized semantic
+recognition or a legal finding.
 
 **Evidence:** `output/manifest.json` contains original download URL, source
 landing page, raw-content SHA-256, image dimensions, license name and URL when
@@ -83,6 +110,6 @@ including required notices of modification and share-alike requirements.
 - [Wikimedia attribution guidance](https://attribution.wikimedia.org/attribution-signals/license.html) advises indicating rights status even when attribution is not legally required.
 
 Do not replace substantive image research, visual inspection, or legal review with
-a high mechanical candidate score. Future work: real visual contact sheets of
-all candidates before approving the selected image; source-specific rights
-restrictions and editor sign-off; cross-host live integration fixtures.
+a high mechanical candidate score. Future work: independent human examination of proofs and permissions,
+source-specific rights restrictions, systematic subject-relevance research,
+and richer source/provider integrations beyond the current resolvers.
