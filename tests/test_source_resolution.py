@@ -65,26 +65,26 @@ class ResolutionTests(unittest.TestCase):
 
     def test_publisher_selects_original_and_preserves_pinned_thumbnail(self):
         import hashlib
-        big=raster((640,600))
-        small=big.resize((320,300),Image.Resampling.LANCZOS)
+        big=raster((480,320))
+        small=big.resize((240,160),Image.Resampling.LANCZOS)
         data1,data2=encode(small),encode(big)
-        url='https://shop.example/cdn/shop/products/plate_320x300.png'
+        url='https://shop.example/cdn/shop/products/plate_240x160.png'
         full='https://shop.example/cdn/shop/products/plate.png'
         seen=[]
         def get(u):
             seen.append(u)
             return Response({url:data1,full:data2}[u])
         with tempfile.TemporaryDirectory() as directory:
-            _,meta=choose_image({'url':url},1,get,lambda c:c['url'],directory)
-            self.assertEqual(meta['dimensions'],(640,600))
+            _,meta=choose_image({'url':url,'min_dimension':150},1,get,lambda c:c['url'],directory)
+            self.assertEqual(meta['dimensions'],(480,320))
             self.assertEqual(meta['download'],full)
             self.assertEqual(meta['resolution_source']['status'],'upgraded')
             self.assertEqual(meta['sha256'],hashlib.sha256(data2).hexdigest())
             self.assertIn(full,seen)
             seen.clear()
-            _,pinned=choose_image({'url':url,'reviewed_sha256':hashlib.sha256(data1).hexdigest(),
+            _,pinned=choose_image({'url':url,'min_dimension':150,'reviewed_sha256':hashlib.sha256(data1).hexdigest(),
                     'visually_reviewed':True},2,get,lambda c:c['url'],directory)
-            self.assertEqual(pinned['dimensions'],(320,300))
+            self.assertEqual(pinned['dimensions'],(240,160))
             self.assertEqual(pinned['download'],url)
             self.assertNotIn(full,seen)
             self.assertEqual(pinned['resolution_source']['status'],'hash_pinned_original_preserved')
