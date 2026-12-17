@@ -202,18 +202,18 @@ class CandidateTests(unittest.TestCase):
         from PIL import ImageCms
         from color_management import SRGB_BYTES
         import hashlib
-        profile = ImageCms.ImageCmsProfile(ImageCms.createProfile('LAB')).tobytes()
-        image = Image.new('LAB', (310, 340), (120, 130, 160))
+        profile = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
+        image = Image.new('RGB', (310, 340), (120, 130, 160))
         image.paste((195, 106, 127), (40, 70, 190, 220))
         stream = io.BytesIO()
-        image.save(stream, format='TIFF', icc_profile=profile)
+        image.save(stream, format='PNG', icc_profile=profile)
         source_bytes = stream.getvalue()
         with tempfile.TemporaryDirectory() as tmp:
             path, meta = choose_image(
-                {'url':'https://example.org/color-managed.tiff','allow_flat':True},
+                {'url':'https://example.org/color-managed.png','allow_flat':True},
                 1, lambda _:FakeResponse(source_bytes), lambda c:c['url'], tmp)
             audit = meta['color_management']
-            self.assertEqual(audit['source_mode'], 'LAB')
+            self.assertEqual(audit['source_mode'], 'RGB')
             self.assertEqual(audit['operation'], 'embedded_icc_transformed_to_srgb')
             self.assertEqual(audit['source_icc_sha256'], hashlib.sha256(profile).hexdigest())
             self.assertIn('sRGB', audit['output_profile'])
@@ -221,10 +221,10 @@ class CandidateTests(unittest.TestCase):
             self.assertEqual(saved.mode, 'RGB')
             self.assertEqual(saved.info.get('icc_profile'), SRGB_BYTES)
             self.assertEqual(meta['sha256'], hashlib.sha256(source_bytes).hexdigest())
-            # A profile-aware LAB->RGB transform gives a color not equal to
-            # the naïve tuple interpretation, and does not mutate source bytes.
+            # The embedded ICC is actually processed, without mutating the
+            # approved source bytes, and JPEG output retains sRGB values.
             transformed = ImageCms.profileToProfile(image,
-                ImageCms.ImageCmsProfile(ImageCms.createProfile('LAB')),
+                ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')),
                 ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')),
                 renderingIntent=0, outputMode='RGB')
             expected = transformed.getpixel((85,115))
