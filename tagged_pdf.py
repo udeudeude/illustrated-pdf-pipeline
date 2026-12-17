@@ -117,6 +117,7 @@ def audit_tagged_reading_pdf(path, expected_alternatives, language):
             "distinct_embedded_image_objects": len(image_xrefs),
             "bookmarks": len(doc.get_toc()),
             "pdf_ua_certified": False,
+            "pdf_ua_candidate": True,
             "reading_order_independently_validated": False,
             "status": "local_structure_checks_passed_independent_pdfua_validation_pending",
             "limitations": [
@@ -142,7 +143,7 @@ def write_tagged_reading_pdf(reader_html, destination, authored_alternatives, la
     from weasyprint.urls import FatalURLFetchingError
     try:
         HTML(filename=str(reader_html), url_fetcher=_reader_asset_fetcher(reader_html.parent)
-             ).write_pdf(str(destination), stylesheets=[CSS(string=PRINT_CSS)], pdf_tags=True)
+             ).write_pdf(str(destination), stylesheets=[CSS(string=PRINT_CSS)], pdf_tags=True, pdf_variant="pdf/ua-1")
     except FatalURLFetchingError as exception:
         raise RuntimeError("Tagged PDF contains an unapproved or missing image resource") from exception
     return audit_tagged_reading_pdf(destination, authored_alternatives, language)
