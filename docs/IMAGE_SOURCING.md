@@ -53,6 +53,27 @@ metadata). In `commons` mode, supply the exact `commons_title` and inspect
 both the file description and copyright claims. `Commons:Imageinfo` returns
 human-authored metadata, not legal clearance.
 
+**Higher-resolution source recovery:** Legacy Shopify `/cdn/shop/` image URLs
+often expose a resized `_1024x1024` thumbnail. By default, the publisher
+makes one same-host attempt to retrieve the corresponding original: it must
+have *more actual pixels*, practically the same aspect ratio, and a close
+difference hash to the downloaded thumbnail. If the original fails or
+resembles a different photograph, the thumbnail is retained. This is
+conservative filename resolution, **not semantic identification**, and is
+not attempted across arbitrary hosts. Each candidate's
+`resolution_source` records the attempted original URL, old and new
+dimensions, similarity result, or fallback reason. Set
+`prefer_original_resolution: false` to disable it. A candidate pinned with
+`reviewed_sha256` is **never** automatically upgraded, even when larger
+pixels are available, because the editor approved exactly those bytes.
+Higher resolution does not establish copyright permission.
+
+Reference: [Shopify image URL transformation documentation](https://shopify.dev/docs/api/liquid/filters/image_url)
+says that transformations cannot enlarge beyond the uploaded image's
+native pixels; the [older `img_url` syntax](https://shopify.dev/docs/api/liquid/filters/img_url)
+documents the legacy filename-size convention. Source URLs and version
+strings must still be reviewed against the official hosting page.
+
 **Editorial ranking fields:** `editorial_priority` is -5 to +5 (default 0);
 `visually_reviewed: true` is only rewarded when accompanied by
 `reviewed_sha256`, the exact lowercase or uppercase hexadecimal SHA-256 digest
