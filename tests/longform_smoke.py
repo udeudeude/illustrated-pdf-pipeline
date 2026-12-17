@@ -48,8 +48,13 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
         verify(root/"longform.pdf",spec_path,root/"manifest.json")
         text=" ".join(page.get_text() for page in doc)
         assert text.count("CONTENTS")>=2, "Contents should span two pages"
-        assert text.count("IMAGE CREDITS")>=2, "Credits should continue onto another page"
-        assert text.count("CONTINUED")>=3, "Body, contents, and credits should all continue"
+        assert text.count("IMAGE CREDITS")>=1, "A source-credit page must exist"
+        assert text.count("CONTINUED")>=2, "Long body and contents should continue"
+        assert text.count("FIELD NOTES")>=len(sections), "Overflowed fact lists should be presented as intentional evidence spreads"
+        credits=json.loads((root/"manifest.json").read_text())["credit_records"]
+        assert len(credits)==2, "Repeated photo sources should be credited exactly once each"
+        assert sum(len(c["chapters"]) for c in credits)==len(sections), "Credit source references lost"
+        assert all(len(c["chapters"])==7 for c in credits), "Each source should list all seven referencing chapters"
         assert len(doc)>len(sections)+3, "Long prose did not flow onto extra pages"
         qa=base/"qa_longform"
         qa.mkdir(exist_ok=True)
