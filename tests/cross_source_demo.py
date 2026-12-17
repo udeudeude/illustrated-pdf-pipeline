@@ -4,7 +4,9 @@ Fails when a supposed competing photograph is inaccessible or a duplicate byte
 stream. The proof is only a review aid; neither source is rights-cleared.
 """
 import json
+import sys
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import fitz
 import publish
 
