@@ -104,6 +104,20 @@ for edition in ("screen","print"):
                 assert len({img[0] for p in pdf for img in p.get_images(full=True)})>=2
                 assert len(pdf.get_toc())==2
                 assert sum(len(page.get_links()) for page in pdf)>=4
+                # Real glyph bounds: the caption must not touch its photographic
+                # mount or the reading/context divider, even in print mode.
+                for chapter, section in enumerate(compact["sections"], 1):
+                    page = pdf[chapter]
+                    caption = section["image"]["caption"]
+                    matches = page.search_for(caption)
+                    assert len(matches)==1, ("Missing/duplicated plate caption", chapter)
+                    rect = matches[0]
+                    background_bottom = page.rect.height - (291-8)
+                    divider_top = page.rect.height - 248
+                    assert rect.y0 >= background_bottom+4, (
+                        "Caption grazes image mount", edition, chapter, rect)
+                    assert rect.y1 <= divider_top-4, (
+                        "Caption grazes context rule", edition, chapter, rect)
             folder=out/("qa_experimental_compact_"+edition)
             folder.mkdir(exist_ok=True)
             shutil.copy2(compact_path,folder/"experimental-compact.pdf")
