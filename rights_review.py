@@ -48,7 +48,7 @@ def assess_image_rights(candidate, metadata, digest, visually_verified):
     key = re.sub(r'\s+', ' ', declared).strip().upper()
     if key in ('CC0', 'CC0 1.0'):
         license_kind = 'CC0-1.0'
-        if not _https_url(license_url) or urlsplit(license_url).hostname not in ('creativecommons.org', 'www.creativecommons.org') or not urlsplit(license_url).path.rstrip('/') != '/publicdomain/zero/1.0':
+        if not _https_url(license_url) or urlsplit(license_url).hostname not in ('creativecommons.org', 'www.creativecommons.org') or urlsplit(license_url).path.rstrip('/') != '/publicdomain/zero/1.0':
             errors.append('CC0 declaration needs its canonical Creative Commons license URL')
     else:
         match = _CCL.fullmatch(key)
