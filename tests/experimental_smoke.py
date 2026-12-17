@@ -79,5 +79,37 @@ for edition in ("screen","print"):
             if edition=="print":
                 shutil.copy2(root/"press_preflight.json",proof/"press_preflight.json")
             print("EXPERIMENTAL",edition,"VERIFIED",len(fitz.open(pdf_path)),"pages / 20 verbatim records / real source photos")
+
+            # The actual public-dossier specification has five short factual
+            # records: they must not occupy an otherwise empty extra page.
+            compact=json.loads(Path("examples/experimental-dossier.json").read_text())
+            compact["edition"]=edition
+            compact["output"]="experimental-compact.pdf"
+            if edition=="print":
+                compact["press"]={"bleed_mm":3,"crop_marks":True,"min_effective_ppi":240}
+            compact_spec=root/"compact_spec.json"
+            compact_spec.write_text(json.dumps(compact))
+            publish.publication(compact)
+            compact_path=root/"experimental-compact.pdf"
+            verify(compact_path,compact_spec,root/"manifest.json")
+            with fitz.open(compact_path) as pdf:
+                assert len(pdf)==4, ("Short five-note source register still orphaned",len(pdf))
+                text=" ".join(page.get_text() for page in pdf)
+                assert "The source register" not in text, "There should be no wasted register page"
+                assert text.count("OBJECT NOTES / SOURCE-SUPPLIED")==2
+                for fact in compact["sections"][0]["facts"]:
+                    assert text.count(fact)==1, ("Note missing or repeated",fact)
+                for fact in compact["sections"][1]["facts"]:
+                    assert text.count(fact)==1, ("Note missing or repeated",fact)
+                assert len({img[0] for p in pdf for img in p.get_images(full=True)})>=2
+                assert len(pdf.get_toc())==2
+                assert sum(len(page.get_links()) for page in pdf)>=4
+            folder=out/("qa_experimental_compact_"+edition)
+            folder.mkdir(exist_ok=True)
+            shutil.copy2(compact_path,folder/"experimental-compact.pdf")
+            for img in root.glob("experimental-compact_page_*.png"):
+                shutil.copy2(img,folder/img.name)
+            print("EXPERIMENTAL COMPACT",edition,"VERIFIED four pages / eight complete notes / original photos")
+
         finally:
             publish.ROOT,publish.acquire=prior_root,prior_acquire
