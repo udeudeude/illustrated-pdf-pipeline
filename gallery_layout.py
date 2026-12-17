@@ -1,0 +1,152 @@
+"""Museum/gallery art direction for the configurable publisher.
+
+Uses an asymmetrical, uncropped object plate and a narrow curatorial
+text column rather than the main engine's centered chapter layout.
+All excess material flows into two-column reading-room sheets.
+"""
+from PIL import Image
+from reportlab.lib.colors import HexColor
+
+def render_gallery_chapter(c, section, path, meta, index, W, H, base,
+                           fonts, colors, wrap):
+    sans, bold, serif = fonts
+    ink, accent, muted, paper = colors
+    title = section["title"]
+    base(title)
+    c.bookmarkPage(f"section{index+1}")
+    c.addOutlineEntry(title, f"section{index+1}", level=0)
+    # A museum object plate: no aspect-ratio deformation and no arbitrary crop.
+    px, py, pw, ph = 48, 310, 307, 431
+    c.setFillColor(HexColor("#E4E0D7") if paper.hexval() != "0xffffff" else HexColor("#F3F3F1"))
+    c.rect(px,py,pw,ph,fill=1,stroke=0)
+    im = Image.open(path)
+    iw, ih = im.size
+    ratio = min((pw-28)/iw,(ph-28)/ih)
+    dw, dh = iw*ratio,ih*ratio
+    c.drawImage(str(path),px+(pw-dw)/2,py+(ph-dh)/2,width=dw,height=dh)
+    cx, cw = 380, W-428
+    c.setFillColor(accent); c.setFont(bold,9)
+    c.drawString(cx,H-98,f"GALLERY  /  {index+1:02d}")
+    y=H-154
+    c.setFillColor(ink);c.setFont(serif,30)
+    head_lines=wrap(title,serif,30,cw)
+    if len(head_lines)>3:
+        raise ValueError("Museum heading exceeds three lines")
+    for line in head_lines:
+        c.drawString(cx,y,line)
+        y-=36
+    c.setStrokeColor(accent);c.setLineWidth(.8)
+    c.line(cx,y-7,W-48,y-7)
+    y-=42
+    c.setFillColor(muted);c.setFont(bold,8)
+    c.drawString(cx,y,"OBJECT / CONTEXT")
+    y-=22
+    # The essay occupies a curated narrow column beside the picture.
+    text_lines=wrap(section.get("body",""),serif,11,cw)
+    space=max(0,int((y-312)/16))
+    take=min(len(text_lines),space)
+    if take==len(text_lines)-1 and take>2:
+        take-=1
+    c.setFillColor(ink);c.setFont(serif,11)
+    for line in text_lines[:take]:
+        c.drawString(cx,y,line)
+        y-=16
+    remaining_body=" ".join(text_lines[take:])
+    c.setFillColor(muted);c.setFont(sans,8)
+    caption_lines=wrap(meta.get("caption",""),sans,8.2,pw)
+    if len(caption_lines)>2:
+        raise ValueError("Museum caption too long for plate footer")
+    cy=292
+    for line in caption_lines:
+        c.drawString(48,cy,line)
+        cy-=12
+
+    facts=list(section.get("facts",[]))
+    # If the essay continues, preserve reading order: observations follow it.
+    # Brief complete essays can place their evidence on this first plate.
+    fits=False
+    if not remaining_body and facts:
+        columns=[[],[]]
+        heights=[0,0]
+        for pos,fact in enumerate(facts):
+            lines=wrap(fact,serif,9.5,204)
+            h=16+len(lines)*14+8
+            which=0 if heights[0]<=heights[1] else 1
+            columns[which].append((pos,lines,h))
+            heights[which]+=h
+        fits=max(heights)<=116
+    if fits:
+        c.setStrokeColor(accent);c.line(48,250,W-48,250)
+        c.setFillColor(accent);c.setFont(bold,8)
+        c.drawString(48,235,"OBSERVATIONS")
+        for col in range(2):
+            left=49 if col==0 else 307
+            fy=216
+            for pos,lines,h in columns[col]:
+                c.setFillColor(accent);c.setFont(bold,8)
+                c.drawString(left,fy,f"{pos+1:02d}")
+                c.setFillColor(ink);c.setFont(serif,9.5)
+                for line in lines:
+                    c.drawString(left+27,fy,line)
+                    fy-=14
+                fy-=16
+        facts=[]
+    elif remaining_body or facts:
+        c.setStrokeColor(accent);c.line(48,250,W-48,250)
+        c.setFillColor(ink);c.setFont(serif,19)
+        c.drawString(48,218,"Reading room")
+        c.setFillColor(muted);c.setFont(sans,10)
+        c.drawString(48,195,"Additional interpretation and object notes follow.")
+    c.showPage()
+
+    # Reflow at the wider reading-room width instead of leaving an ever-narrow
+    # column of text on every continuation page. Preserve item boundaries.
+    rest=wrap(remaining_body,serif,11,212) if remaining_body else []
+    items=[]
+    if rest:
+        items.extend(("essay",line) for line in rest)
+    for j,fact in enumerate(facts,1):
+        lines=wrap(fact,serif,10,204)
+        if len(lines)>30: raise ValueError("Museum note exceeds page column")
+        items.append(("note",j,lines))
+    seq=0
+    while items:
+        seq+=1
+        if seq>500:raise ValueError("Excessive museum continuation pages")
+        base(title)
+        c.setFillColor(accent);c.setFont(bold,9)
+        c.drawString(48,H-101,f"GALLERY  /  {index+1:02d}   /   READING ROOM")
+        c.setFillColor(ink);c.setFont(serif,31)
+        c.drawString(48,H-155,"Notes on "+title[:29])
+        c.setStrokeColor(accent);c.line(48,H-175,W-48,H-175)
+        c.setFillColor(muted);c.setFont(sans,9)
+        c.drawString(48,H-195, f"OBJECT {index+1:02d}    /    SHEET {seq:02d}")
+        for col in range(2):
+            x=48 if col==0 else 308
+            y=H-238
+            bottom=95
+            while items:
+                entry=items[0]
+                if entry[0]=="essay":
+                    if y-16<bottom:break
+                    c.setFillColor(ink);c.setFont(serif,11)
+                    c.drawString(x,y,entry[1]);y-=16
+                    items.pop(0)
+                else:
+                    _,num,lines=entry
+                    needed=19+len(lines)*15+13
+                    if y-needed<bottom:
+                        break
+                    c.setFillColor(accent);c.setFont(bold,9)
+                    c.drawString(x,y,f"NOTE {num:02d}")
+                    y-=21
+                    c.setFillColor(ink);c.setFont(serif,10)
+                    for line in lines:
+                        c.drawString(x,y,line);y-=15
+                    y-=13
+                    items.pop(0)
+        if items and not any(True for _ in range(0)):
+            # Guard against an item too large to fit any fresh column.
+            if items[0][0]=="note" and 19+len(items[0][2])*15+13>H-238-95:
+                raise ValueError("Museum note cannot fit a continuation column")
+        c.showPage()
