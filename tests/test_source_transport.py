@@ -68,6 +68,16 @@ class TransportTests(unittest.TestCase):
         self.assertFalse(session.calls[0][1]["allow_redirects"])
         self.assertTrue(session.calls[0][1]["stream"])
 
+    def test_real_requests_response_remains_json_and_text_compatible(self):
+        response = requests.Response()
+        response.status_code = 200
+        response.headers["Content-Type"] = "application/json"
+        response.iter_content = lambda chunk_size: iter([b'{"ok":true,"n":2}'])
+        response.close = lambda: None
+        out = get_https(FakeSession([response]), "https://api.example.org/data")
+        self.assertEqual(out.json(), {"ok": True, "n": 2})
+        self.assertIn('"n":2', out.text)
+
     def test_relative_redirect_works_and_is_checked(self):
         first = FakeResponse(status=302, headers={"Location": "/full.jpg"})
         second = FakeResponse(parts=[b"photo"])
