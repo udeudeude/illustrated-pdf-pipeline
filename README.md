@@ -7,7 +7,9 @@ A configurable, source-audited illustrated PDF publisher. GitHub Actions retriev
 Use **Actions → Configurable illustrated publishing → Run workflow**. Set the `spec` input to a repository-relative JSON file:
 
 - `examples/radio-star-fountain.json` for the standard editorial edition.
-- `examples/museum-radio-star-fountain.json` for an **asymmetrical gallery edition**, featuring uncropped object plates and separate curatorial notes.
+- `examples/museum-radio-star-fountain.json` for an asymmetrical gallery edition.
+- `examples/scientific-records.json` for a figure-led technical edition.
+- `examples/reference-atlas.json` for a reference atlas with source-linked uncropped plates, numbered record cards, and integrated short-entry summaries.
 
 Or from a network-enabled environment:
 
@@ -24,7 +26,7 @@ The original hard-coded `build.py` remains as a historical image-acquisition smo
 - JSON specifications for text, sections, image sources, captions, credit and design preferences.
 - Direct HTTPS, Open Graph and Wikimedia Commons sources; candidate evaluation and explicit selection diagnostics.
 - Decoded image validation, hashes of original bytes, JPEG normalization, attribution metadata and unknown-rights warnings.
-- Separate `editorial`, `field-guide`, and genuinely different `museum` chapter composition; screen and printer-friendly palettes.
+- Separate `editorial`, `field-guide`, `museum`, `scientific`, and `reference` chapter styles, with distinct visual hierarchy and print variants.
 - Gallery display titles with whole-word wrapping, uncropped art plates, two-column continuation sheets, and grouped object notes.
 - Contents links, PDF bookmarks, aggregated credit references, navigable sources, and rendered page PNGs.
 - Repeated-source, long-document and museum-layout integration tests (including real online images).
@@ -36,7 +38,7 @@ The publishing run produces `output/*.pdf`, `output/manifest.json`, and page ima
 - Image ranking **does not understand the subject**; an editor must inspect candidates.
 - Commons metadata is evidence for attribution, **not legal clearance**. Unknown rights are flagged; a declaration of review cannot substitute for permission.
 - Searchable selectable text and bookmarks are implemented. This is **not yet** a verified tagged PDF or PDF/UA pipeline.
-- The simple print edition is not press-ready: bleed, profile management and standards-based preflight remain outstanding.
+- A print preflight and trim/bleed proof are available. Source photographs are normalized into sRGB, but printer-specific color, true full-bleed graphics and PDF/X certification remain outstanding.
 - Visual quality requires examining the actual rendered pages. Automated success proves mechanical properties, not beauty.
 
 Track the numbered effort and unresolved issues in [docs/SPRINT_24.md](docs/SPRINT_24.md). See [docs/IMAGE_SOURCING.md](docs/IMAGE_SOURCING.md) for source-selection options.
