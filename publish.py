@@ -11,6 +11,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from image_choices import choose_image
+from source_transport import get_https
 from gallery_layout import render_gallery_chapter
 from scientific_layout import render_scientific_chapter
 from reference_layout import render_reference_chapter
@@ -24,18 +25,8 @@ ROOT.mkdir(exist_ok=True)
 S=requests.Session()
 S.headers["User-Agent"]="IllustratedPDFPipeline/1.0 (educational publication; github.com/udeudeude/illustrated-pdf-pipeline)"
 def get(url):
-    if not url.startswith("https://"): raise ValueError("Only HTTPS sources accepted")
-    error=None
-    for attempt in range(4):
-        try:
-            r=S.get(url,timeout=40)
-            r.raise_for_status()
-            if len(r.content)>25_000_000: raise ValueError("Image exceeds 25MB")
-            return r
-        except requests.RequestException as e:
-            error=e
-            time.sleep(attempt+1)
-    raise RuntimeError(f"Download failed: {url}: {error}")
+    """Download only bounded public HTTPS content, validating redirects."""
+    return get_https(S, url)
 def source_url(item):
     mode=item.get("resolve","direct")
     if mode=="direct": return item["url"]
