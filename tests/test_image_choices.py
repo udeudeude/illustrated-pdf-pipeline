@@ -104,7 +104,7 @@ class CandidateTests(unittest.TestCase):
     def test_candidate_proof_contains_distinct_real_images_and_sources(self):
         import fitz
         responses={'https://one.example/photo':png(500,560),
-                   'https://two.example/photo':png(610,460)}
+                   'https://two.example/photo':png(660,620)}
         with tempfile.TemporaryDirectory() as tmp:
             _, meta = choose_image({'caption':'Comparison',
                 'candidates':[
