@@ -14,6 +14,7 @@ from image_choices import choose_image
 from gallery_layout import render_gallery_chapter
 from scientific_layout import render_scientific_chapter
 from reference_layout import render_reference_chapter
+from experimental_layout import render_experimental_chapter
 from image_composition import draw_image
 from accessible_export import (validate_reader_spec, declare_pdf_language,
                                pdf_accessibility_audit, write_accessible_reader)
@@ -123,7 +124,7 @@ def publication(spec):
         if edition!="print": raise ValueError("Print proof requires edition=print")
         if not isinstance(press_opts,dict): raise ValueError("press must be an object")
     design=spec.get("design","editorial")
-    if design not in ("editorial","field-guide","museum","scientific","reference"): raise ValueError("Unknown design")
+    if design not in ("editorial","field-guide","museum","scientific","reference","experimental"): raise ValueError("Unknown design")
     W,H=595.28,841.89
     paper=HexColor("#F5F0E6") if edition=="screen" else HexColor("#FFFFFF")
     ink=HexColor("#1E252B")
@@ -142,6 +143,11 @@ def publication(spec):
         ink=HexColor("#24382F")
         accent=HexColor("#426B52") if edition=="screen" else HexColor("#33483B")
         muted=HexColor("#59695D")
+    if design=="experimental":
+        paper=HexColor("#F5EEE4") if edition=="screen" else HexColor("#FFFFFF")
+        ink=HexColor("#282630")
+        accent=HexColor("#923C31") if edition=="screen" else HexColor("#4A4343")
+        muted=HexColor("#6C625D")
     sans,bold,serif=font_setup()
     filename=Path(spec.get("output","publication.pdf")).name
     target=ROOT/filename
@@ -254,6 +260,22 @@ def publication(spec):
                 c.drawString(bx,114,f"ENTRY {j+1:02d}  /  "+sections[j]["title"].upper()[:22])
             c.setFillColor(muted);c.setFont(sans,8)
             c.drawString(59,96,"ORIGINAL PHOTOGRAPHS  /  DOCUMENTED SOURCES")
+        if is_first and 2<=len(sections)<=3 and design=="experimental":
+            # An asymmetrical exhibition-directory cover, not the generic
+            # centered diptych. Source photographs remain fully visible.
+            c.setFillColor(HexColor("#27262C") if edition=="screen" else HexColor("#F0ECE8"))
+            c.rect(48,84,W-96,274,fill=1,stroke=0)
+            c.setFillColor(accent);c.rect(48,84,8,274,fill=1,stroke=0)
+            for j,(bx,bw,bh) in enumerate(((69,263,221),(363,164,173))):
+                cover_photo(j,(bx,120,bw,bh))
+                c.setFillColor(HexColor("#FFF4E8") if edition=="screen" else ink)
+                c.setFont(bold,8)
+                c.drawString(bx,103,f"NO. {j+1:02d}  /  "+sections[j]["title"].upper()[:19])
+            c.setFillColor(HexColor("#FFF4E8") if edition=="screen" else accent)
+            c.setFont(bold,8.5)
+            c.drawString(363,308,"OBJECTS / IMAGES")
+            c.setStrokeColor(HexColor("#D7B1A1") if edition=="screen" else accent)
+            c.line(352,108,352,336)
         c.showPage()
     for i,(section,(path,meta)) in enumerate(zip(sections,assets)):
         if design=="museum":
@@ -269,6 +291,11 @@ def publication(spec):
             render_reference_chapter(c,section,path,meta,i,W,H,base,
                                      (sans,bold,serif),(ink,accent,muted,paper),
                                      wrap,edition=edition,press_opts=press_opts)
+            continue
+        if design=="experimental":
+            render_experimental_chapter(c,section,path,meta,i,W,H,base,
+                                        (sans,bold,serif),(ink,accent,muted,paper),
+                                        wrap,edition=edition,press_opts=press_opts)
             continue
         def continued():
             c.showPage()
