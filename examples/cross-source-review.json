@@ -22,12 +22,12 @@
             "editorial_priority": 1
           },
           {
-            "url": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
-            "resolve": "og:image",
+            "url": "https://content.instructables.com/F2W/ED3P/KOACYPDL/F2WED3PKOACYPDL.png",
+            "resolve": "direct",
             "source": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
             "credit": "HackerBoxes / Instructables",
-            "caption": "HackerBox 0066 Radio Star official build guide photograph",
-            "review_note": "Independent hosting platform; visually confirm same kit, distinct image, and reproduction rights."
+            "caption": "Radio Star FM receiver circuit kit components in the official build guide",
+            "review_note": "Component close-up from the official Instructables guide; distinguish from the promotional whole-kit photograph."
           }
         ]
       },
