@@ -170,7 +170,7 @@ def render_reference_chapter(c,section,path,meta,index,W,H,base,fonts,colors,wra
     inline_facts=False
     # Short entries deserve a single complete catalogue leaf, not a
     # nearly empty separate index page. Retain all evidence verbatim.
-    if not remaining and len(body_lines)<=8 and 0<len(facts)<=3:
+    if not remaining and len(body_lines)<=4 and 0<len(facts)<=3:
         quick=[wrap(str(item),sans,9.5,438) for item in facts]
         heights=[max(27,15*len(lines)+10) for lines in quick]
         if all(lines for lines in quick) and sum(heights)<=105:
