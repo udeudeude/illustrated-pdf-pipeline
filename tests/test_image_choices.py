@@ -175,5 +175,27 @@ class CandidateTests(unittest.TestCase):
 
 
 
+    def test_rescaled_same_photo_flagged_despite_different_bytes(self):
+        original=png(700,600)
+        resized=Image.open(io.BytesIO(original)).resize((420,360),
+                    Image.Resampling.LANCZOS)
+        buf=io.BytesIO()
+        resized.save(buf,format='JPEG',quality=87)
+        other=buf.getvalue()
+        self.assertNotEqual(original,other)
+        with tempfile.TemporaryDirectory() as tmp:
+            _,meta=choose_image({'candidates':[
+                {'url':'https://large'},
+                {'url':'https://resized'}]},
+                1,lambda url:FakeResponse(original if url.endswith('large') else other),
+                lambda c:c['url'],tmp)
+            self.assertEqual(meta['candidate_reports'][1]['perceptual_duplicate_of'],1)
+            self.assertLessEqual(meta['candidate_reports'][1]['perceptual_distance_bits'],4)
+            import fitz
+            text=fitz.open(Path(tmp)/meta['review_proof'])[0].get_text()
+            self.assertIn('POSSIBLE SAME PHOTO',text)
+
+
+
 if __name__=='__main__':
     unittest.main()
