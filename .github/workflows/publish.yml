@@ -63,12 +63,7 @@ jobs:
           python publish.py examples/commons-query-discovery.json
           python scripts/verify_publication.py output/commons-query-discovery.pdf examples/commons-query-discovery.json output/manifest.json
           test -s output/qa_candidates/section_02_review.pdf
-          python - <<'PY'
-          import json
-          from pathlib import Path
-          p=json.loads(Path('output/manifest.json').read_text())
-          print('Commons discovery provenance:',json.dumps(p.get('images',p.get('assets',[])))[:700])
-          PY
+          python scripts/verify_commons_discovery.py output/manifest.json output/commons-query-discovery.pdf output/qa_candidates/section_02_review.pdf
       - name: Independent PDF/UA-1 machine audit (human review still required)
         run: |
           test -s output/qa_accessible/accessible-editorial-tagged.pdf

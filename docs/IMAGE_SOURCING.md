@@ -213,6 +213,9 @@ Open Graph HTML, Commons metadata, original-photo recovery, and failover:
 
 Offline tests exercise redirect controls, streamed oversize bodies, transient
 failure recovery, and real Response JSON compatibility. GitHub Actions
-publishing verifies real online source hosts. The transport **does not**
-provide DNS pinning or fully prevent DNS rebinding and malicious proxies.
-A stronger trust boundary requires runner egress restrictions.
+publishing verifies real online source hosts. The transport **does** validate all resolved public IPv4/IPv6 addresses
+and connects to the approved numeric address with the original TLS hostname.
+It disables environmental proxies and rejects mixed private/public answers;
+these protections were introduced in the DNS-rebinding hardening milestone.
+It is still not a substitute for isolated runner egress rules, and third-party
+websites remain untrusted.

@@ -128,6 +128,19 @@ class CommonsDiscoveryTests(unittest.TestCase):
                 choose_image({"discover":{"provider":"commons","query":"Duchamp Fountain"}},
                              1,self.source,lambda c:None,folder,"reviewed_only")
 
+    def test_accessible_reader_rejects_unreviewed_discovery_alt_mismatch(self):
+        from unittest.mock import patch
+        from publish import publication
+        meta={"candidate_reports":[{"status":"selected","discovery_rank":1}],
+              "source_discovery":{"provider":"commons"},
+              "visual_review_verified":False}
+        spec={"title":"Unverified reading edition", "accessible_reader":True,
+              "sections":[{"title":"Plate","body":"An object.",
+                "image":{"alt_text":"An authored description of an unchecked image."}}]}
+        with patch("publish.acquire",return_value=(Path("/unused.jpg"),meta)):
+            with self.assertRaisesRegex(ValueError,"search-discovered photograph"):
+                publication(spec)
+
     def test_bad_search_query_and_empty_provider_are_rejected(self):
         for spec in [{"provider":"commons","query":"no","limit":4},
                      {"provider":"commons","query":"Duchamp Fountain","limit":99},
