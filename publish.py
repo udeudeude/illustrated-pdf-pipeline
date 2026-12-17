@@ -119,7 +119,7 @@ def publication(spec):
         c.drawRightString(W-48,31,f"{page:02d}")
     # The contents uses chapter numbers, not guessed physical page numbers.
     # Later chapters can start on different sheets when earlier text flows.
-    max_toc=12
+    max_toc=10
     for start in range(0,len(sections),max_toc):
         base("contents")
         is_first=(start==0)
@@ -145,6 +145,22 @@ def publication(spec):
             c.linkRect("",f"section{i+1}",Rect=(48,cy-7,W-48,cy+19),relative=0,thickness=0)
             cy-=35
         if cy<68: raise ValueError("Contents page overfull; shorten title/subtitle")
+        # When a short editorial has two or three subjects, make the opening
+        # page a genuine illustrated cover rather than an almost blank TOC.
+        # Both source photographs remain uncropped and proportionally scaled.
+        if is_first and 2<=len(sections)<=3 and design=="editorial" and edition=="screen":
+            panel_x,panel_y,panel_w,panel_h=48,86,W-96,265
+            c.setFillColor(ink);c.rect(panel_x,panel_y,panel_w,panel_h,fill=1,stroke=0)
+            for j,(box_x,box_w) in enumerate(((61,275),(355,175))):
+                photo_path=assets[j][0]
+                photo=Image.open(photo_path)
+                iw,ih=photo.size
+                scale=min(box_w/iw,219/ih)
+                dw,dh=iw*scale,ih*scale
+                c.drawImage(str(photo_path),box_x+(box_w-dw)/2,115+(219-dh)/2,width=dw,height=dh)
+            c.setFillColor(paper);c.setFont(sans,8)
+            c.drawString(61,99,sections[0]["title"].upper()[:35])
+            c.drawString(355,99,sections[1]["title"].upper()[:22])
         c.showPage()
     for i,(section,(path,meta)) in enumerate(zip(sections,assets)):
         def continued():
