@@ -12,6 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from image_choices import choose_image
 from gallery_layout import render_gallery_chapter
+from publication_preflight import save_report
 
 ROOT=Path("output")
 ROOT.mkdir(exist_ok=True)
@@ -418,6 +419,21 @@ def publication(spec):
     for i,p in enumerate(pdf):
         p.get_pixmap(matrix=fitz.Matrix(1.5,1.5),alpha=False).save(str(ROOT/f"{target.stem}_page_{i+1:02d}.png"))
     manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets],"credit_records":credit_records,"unique_credits":len(credit_records)}
+    preflight_options = spec.get("preflight", {})
+    if not isinstance(preflight_options, dict):
+        raise ValueError("preflight must be an object")
+    report = save_report(
+        target, ROOT / (target.stem + "_preflight.json"),
+        minimum_image_dpi=preflight_options.get("minimum_image_dpi", 300),
+        enforce=preflight_options.get("enforce_minimum_image_dpi", False) is True)
+    manifest["preflight"] = {
+        "report": target.stem + "_preflight.json",
+        "lowest_effective_dpi": report["lowest_effective_dpi"],
+        "low_resolution_placements": len(report["low_resolution_placements"]),
+        "warnings": report["warnings"],
+        "pdf_x_certified": False,
+        "accessibility_certified": False,
+    }
     (ROOT/"manifest.json").write_text(json.dumps(manifest,indent=2))
     print("VERIFIED",target,"pages",len(pdf),"images",len(distinct))
 if __name__=="__main__":
