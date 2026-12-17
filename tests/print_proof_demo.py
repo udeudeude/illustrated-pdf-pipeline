@@ -43,6 +43,13 @@ with tempfile.TemporaryDirectory(prefix="illustrated-print-") as directory:
         assert any(x['type']=='untagged_pdf' for x in report['issues'])
         assert report['pdf_x_compliant'] is False
         assert report['color_profile_conversion']=='not_performed'
+        assert len(report['raster_color_management'])==2
+        assert all(row['audit']['output_profile']=='sRGB IEC61966-2.1'
+                   for row in report['raster_color_management'])
+        assert all(row['audit']['operation'] in
+                   ('embedded_icc_transformed_to_srgb','untagged_rgb_assumed_srgb')
+                   for row in report['raster_color_management'])
+        assert report['pdf_x_compliant'] is False, "Source-photo normalization is not PDF/X"
         assert report['image_placements']
         low_resolution=[finding for finding in report['issues']
                         if finding['type']=='low_image_resolution']
