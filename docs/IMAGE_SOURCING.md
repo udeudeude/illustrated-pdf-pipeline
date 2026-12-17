@@ -179,10 +179,31 @@ WebP or TIFF file-title results are shortlisted. The remaining candidates may be
 hand-picked via `"candidates":[...]`; curated candidates retain first positions,
 and repeated exact Commons file titles are deduplicated.
 
+**Curated source outage and fail-closed preview:** If `candidates` supplies one or
+more explicitly nominated sources, the publisher normally **refuses to
+replace them silently** with a text-search hit, even when every curated
+download fails with HTTP 429 or a higher-scoring search image appears.
+The error preserves the original failure rather than miscaptioning an
+unrelated photograph. Only a consciously authored research-only specification
+may set `"allow_unreviewed_discovery_selection":true` to see a provisional
+search result, which remains subject to full visual/rights review and to the
+strict release policy. The live example deliberately lists **two independently
+checked representations of Alfred Stieglitz's original 1917 photograph**,
+because a Commons upload endpoint can return a temporary HTTP 429 on one file.
+Both retain separately identified Commons source pages and creators. This
+is source *redundancy with visual identity review*, not a license to substitute
+any vaguely related title.
+
 **No semantic image recognition is performed.** Full-text or title matches can
 depict the wrong object or a later replica. Search photographs are provisional
 until a human opens the generated review proof, checks each file's subject,
 accuracy, creator and license, and pins a selected image using `reviewed_sha256`.
+Invalid `discover` specifications (unknown provider, malformed query or invalid
+limit) always raise an error, even if curated images are available; only
+genuine transport/provider failures permit the documented fallback. Its
+manifest audit preserves the failed query and error without pretending that
+search results existed.
+
 If discovery fails while curated candidates exist, the publisher retains the
 curated options and records `source_discovery.status: "unavailable"`; with no
 fallback it fails closed. The strict `reviewed_only` policy rejects unreviewed

@@ -33,12 +33,15 @@ def commons_search(spec, get, capacity):
         "srnamespace":6,"srsearch":query.strip(),"srwhat":"text",
         "srlimit":request_limit,"srprop":""
     })
-    response = get(url).json()
+    try:
+        response = get(url).json()
+    except (ValueError, TypeError) as exc:
+        raise RuntimeError("Commons search returned undecodable JSON") from exc
     if not isinstance(response, dict) or not isinstance(response.get("query"), dict):
-        raise ValueError("Commons search returned malformed JSON")
+        raise RuntimeError("Commons search returned malformed JSON")
     rows = response["query"].get("search")
     if not isinstance(rows, list):
-        raise ValueError("Commons search returned no result list")
+        raise RuntimeError("Commons search returned no result list")
     candidates, seen = [], set()
     for row in rows:
         if not isinstance(row, dict):
