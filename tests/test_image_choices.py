@@ -197,5 +197,63 @@ class CandidateTests(unittest.TestCase):
 
 
 
+
+    def test_embedded_icc_is_applied_and_output_jpeg_is_srgb_tagged(self):
+        from PIL import ImageCms
+        from color_management import SRGB_BYTES
+        import hashlib
+        profile = ImageCms.ImageCmsProfile(ImageCms.createProfile('LAB')).tobytes()
+        image = Image.new('LAB', (310, 340), (120, 130, 160))
+        image.putpixel((40, 70), (195, 106, 127))
+        stream = io.BytesIO()
+        image.save(stream, format='TIFF', icc_profile=profile)
+        source_bytes = stream.getvalue()
+        with tempfile.TemporaryDirectory() as tmp:
+            path, meta = choose_image(
+                {'url':'https://example.org/color-managed.tiff','allow_flat':True},
+                1, lambda _:FakeResponse(source_bytes), lambda c:c['url'], tmp)
+            audit = meta['color_management']
+            self.assertEqual(audit['source_mode'], 'LAB')
+            self.assertEqual(audit['operation'], 'embedded_icc_transformed_to_srgb')
+            self.assertEqual(audit['source_icc_sha256'], hashlib.sha256(profile).hexdigest())
+            self.assertIn('sRGB', audit['output_profile'])
+            saved = Image.open(path)
+            self.assertEqual(saved.mode, 'RGB')
+            self.assertEqual(saved.info.get('icc_profile'), SRGB_BYTES)
+            self.assertEqual(meta['sha256'], hashlib.sha256(source_bytes).hexdigest())
+            # A profile-aware LAB->RGB transform gives a color not equal to
+            # the naïve tuple interpretation, and does not mutate source bytes.
+            transformed = ImageCms.profileToProfile(image,
+                ImageCms.ImageCmsProfile(ImageCms.createProfile('LAB')),
+                ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')),
+                renderingIntent=0, outputMode='RGB')
+            expected = transformed.getpixel((40,70))
+            observed = saved.getpixel((40,70))
+            self.assertLess(max(abs(a-b) for a,b in zip(observed,expected)), 14)
+
+    def test_untagged_cmyk_and_invalid_icc_are_rejected_with_fallback(self):
+        cmyk = Image.new('CMYK', (320, 320), (10, 45, 80, 4))
+        cmyk_data = io.BytesIO()
+        cmyk.save(cmyk_data, format='TIFF')
+        rgb = Image.new('RGB',(320,320), (110, 130, 200))
+        bad_data = io.BytesIO()
+        rgb.save(bad_data,format='PNG',icc_profile=b'not a real ICC profile')
+        good_data = png(350,370)
+        responses = {'https://cmyk':cmyk_data.getvalue(),
+                     'https://broken':bad_data.getvalue(),
+                     'https://good':good_data}
+        with tempfile.TemporaryDirectory() as tmp:
+            _, meta = choose_image({'candidates':[
+                {'url':'https://cmyk','allow_flat':True},
+                {'url':'https://broken','allow_flat':True},
+                {'url':'https://good'}]},
+                1,lambda url:FakeResponse(responses[url]),lambda c:c['url'],tmp)
+            self.assertEqual(meta['selected_candidate'],3)
+            self.assertIn('Untagged CMYK',meta['candidate_reports'][0]['reason'])
+            self.assertIn('ICC',meta['candidate_reports'][1]['reason'])
+            self.assertEqual(meta['color_management']['operation'],'untagged_rgb_assumed_srgb')
+            self.assertTrue((Path(tmp)/meta['review_proof']).exists())
+
+
 if __name__=='__main__':
     unittest.main()
