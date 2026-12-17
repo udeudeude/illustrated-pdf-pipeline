@@ -28,6 +28,16 @@ Run `python publish.py examples/print-radio-star-fountain.json`. Outputs:
 
 The runner includes an independent test using the real previously acquired publication images: `output/qa_print/`. Tests verify trimmed dimensions, bleed, retained links, real image objects and searchable text. An earlier live sample exposed a large HackerBox photograph placed at only **194.3 pixels per inch** against a 240-pixel target. The publisher now (a) conservatively attempts to recover an actual higher-resolution original when the source is a resized Shopify thumbnail and no reviewed hash is pinned, and (b) limits the **physical chapter-plate size** to the selected print-resolution threshold. The independent print integration checks that *every placed raster* meets the specified threshold. The software never upscales pixels to manufacture a passing resolution figure; an undersized source can legitimately produce a smaller image. Editorial review must reject postage-stamp compositions and obtain better source material where necessary.
 
+## Color-managed source photographs (cycle 08)
+
+The image selection stage now reads the actual source ICC profile when present, uses Pillow/LittleCMS to convert pixels to **sRGB**, and saves an **ICC-tagged sRGB JPEG** for insertion into the PDF. This prevents the previous silent conversion of Adobe RGB, profiled CMYK, or other non-sRGB source photographs with `Image.convert("RGB")` while ignoring their profile. It performs *photo ingestion* color management, not commercial press conversion.
+
+Each image candidate's evaluation and `output/manifest.json` record the source color mode, source profile name and SHA-256 fingerprint, operation performed, and output profile. The original downloaded bytes retain their original SHA-256 and digest-pinned editorial approvals. `output/press_preflight.json` also records this color provenance per chapter, identifies untagged source images, and explicitly continues to state that **press profile conversion was not performed**.
+
+Untagged RGB/gray images are **assumed** to be sRGB and visibly identified as such. Untagged CMYK, malformed ICC profiles, or profiles that the installed color engine cannot transform are rejected with a diagnostic; the candidate selection system may use another candidate. There is no invented color accuracy claim for untagged sources.
+
+A correct press job still needs the intended printer and paper's ICC output condition, fully color-managed vector objects and raster assets, plus an independent PDF/X validator. Setting an output intent alone does *not* convert object colors: see [Adobe's output intent documentation](https://helpx.adobe.com/acrobat/desktop/print-documents/manage-color-and-print-quality/output-intents-pdfs-acrobat-pro.html) (February 26, 2026) and [ISO 15930-7:2010 PDF/X-4](https://www.iso.org/standard/55843.html) (confirmed 2026).
+
 ## Design and limitations
 
 1. **Effective resolution** is calculated from actual embedded raster dimensions and placed page rectangles, not source filenames or declared image metadata. One image may pass as a thumbnail and fail as a large figure. Rotation or clipped images can make simple rectangle measurements conservative.
@@ -48,4 +58,4 @@ The runner includes an independent test using the real previously acquired publi
 
 ## Next production tasks
 
-Add exact press-output-intent selection with the printer's consent and profile; create truly bleeded (edge-designed) artwork rather than an enlarged page; run external print preflight; test color-managed raster ingestion and accessibility tagging. Do not represent this proof as any of those completed tasks.
+Add exact press-output-intent selection with the printer's consent and profile; convert vector and other color objects to the agreed printing condition; create truly bleeded (edge-designed) artwork rather than an enlarged page; run external print preflight and test assistive-reader tagging. Source raster ingestion now performs audited ICC-to-sRGB conversion, but that is not a press-output transform. Do not represent this proof as any of those completed tasks.
