@@ -138,6 +138,19 @@ def publication(spec):
         c.setFillColor(muted);c.setFont(sans,8)
         c.drawString(48,31,spec["title"][:65])
         c.drawRightString(W-48,31,f"{page:02d}")
+    def cover_photo(index, frame):
+        """Opt-in decorative cover crops; documentary plates stay complete."""
+        image_spec=sections[index].get("image",{})
+        fit=image_spec.get("cover_fit","contain")
+        focal=image_spec.get("cover_focal",[.5,.5])
+        min_ppi=(int(press_opts.get("min_effective_ppi",240))
+                 if fit=="cover" and edition=="print" and press_opts else None)
+        geometry=draw_image(c,assets[index][0],frame,fit,focal,min_ppi)
+        if geometry["editorially_cropped"]:
+            assets[index][1].setdefault("image_modifications",[]).append(
+                f"Cover panel {index+1:02d}: editorial crop at focal "
+                f"{geometry['focal']}; original source retained.")
+
     # The contents uses chapter numbers, not guessed physical page numbers.
     # Later chapters can start on different sheets when earlier text flows.
     max_toc=10
@@ -175,12 +188,7 @@ def publication(spec):
             panel_x,panel_y,panel_w,panel_h=48,86,W-96,265
             c.setFillColor(ink);c.rect(panel_x,panel_y,panel_w,panel_h,fill=1,stroke=0)
             for j,(box_x,box_w) in enumerate(((61,275),(355,175))):
-                photo_path=assets[j][0]
-                photo=Image.open(photo_path)
-                iw,ih=photo.size
-                scale=min(box_w/iw,219/ih)
-                dw,dh=iw*scale,ih*scale
-                c.drawImage(str(photo_path),box_x+(box_w-dw)/2,115+(219-dh)/2,width=dw,height=dh)
+                cover_photo(j,(box_x,115,box_w,219))
             c.setFillColor(paper);c.setFont(sans,8)
             c.drawString(61,99,sections[0]["title"].upper()[:35])
             c.drawString(355,99,sections[1]["title"].upper()[:22])
@@ -190,13 +198,7 @@ def publication(spec):
             c.setStrokeColor(HexColor("#C1C1C1"));c.setLineWidth(.7)
             c.line(48,352,W-48,352)
             for j,(box_x,box_w) in enumerate(((53,274),(357,185))):
-                image_path=assets[j][0]
-                im=Image.open(image_path)
-                iw,ih=im.size
-                ratio=min(box_w/iw,220/ih)
-                dw,dh=iw*ratio,ih*ratio
-                c.drawImage(str(image_path),box_x+(box_w-dw)/2,
-                            111+(220-dh)/2,width=dw,height=dh)
+                cover_photo(j,(box_x,111,box_w,220))
                 c.setFillColor(ink);c.setFont(sans,8)
                 c.drawString(box_x,96,f"PLATE {j+1:02d}  /  "+sections[j]["title"].upper()[:26])
             c.setStrokeColor(HexColor("#C1C1C1"))
@@ -208,13 +210,7 @@ def publication(spec):
             c.setFillColor(HexColor("#E8E3DB"))
             c.rect(x0,y0,W-96,272,fill=1,stroke=0)
             for j,(box_x,box_w) in enumerate(((63,293),(374,154))):
-                photo_path=assets[j][0]
-                im=Image.open(photo_path)
-                iw,ih=im.size
-                k=min(box_w/iw,218/ih)
-                dw,dh=iw*k,ih*k
-                c.drawImage(str(photo_path),box_x+(box_w-dw)/2,
-                            114+(218-dh)/2,width=dw,height=dh)
+                cover_photo(j,(box_x,114,box_w,218))
             c.setFont(bold,8);c.setFillColor(ink)
             c.drawString(63,98,"PLATE 01  /  "+sections[0]["title"].upper()[:31])
             c.drawString(374,98,"PLATE 02  /  "+sections[1]["title"].upper()[:14])
