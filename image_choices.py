@@ -1,0 +1,186 @@
+"""Deterministic image-candidate evaluation with verifiable file and rights provenance.
+
+No computer vision or rights clearance is implied by a mechanical score. The
+publisher records which candidate was selected and why, so a human editor can
+inspect and veto the choice before distribution.
+"""
+import hashlib
+import math
+from io import BytesIO
+from pathlib import Path
+from urllib.parse import urlencode
+
+from bs4 import BeautifulSoup
+from PIL import Image, ImageOps, ImageStat
+
+MAX_CANDIDATES = 12
+
+
+def _clean_html(value):
+    if isinstance(value, dict):
+        value = value.get('value', '')
+    if isinstance(value, list):
+        return ', '.join(_clean_html(x) for x in value)
+    text = str(value or '')
+    if '<' not in text:
+        return text.strip()
+    return BeautifulSoup(text, 'html.parser').get_text(' ', strip=True)
+
+
+def _metadata(info):
+    src = info.get('extmetadata', {})
+    fields = ('LicenseShortName', 'LicenseUrl', 'Artist', 'Credit',
+              'AttributionRequired', 'UsageTerms', 'Restrictions', 'Copyrighted')
+    return {key: _clean_html(src[key]) for key in fields if key in src}
+
+
+def _normalize(url):
+    if url.startswith('//'):
+        url = 'https:' + url
+    if url.startswith('http://'):
+        url = 'https://' + url[7:]
+    if not url.startswith('https://'):
+        raise ValueError('Image URL is not HTTPS')
+    return url
+
+
+def _commons(candidate, get):
+    title = candidate['commons_title']
+    query = urlencode({
+        'action': 'query', 'format': 'json', 'prop': 'imageinfo',
+        'iiprop': 'url|size|extmetadata', 'iiurlwidth': 1600,
+        'iiextmetadatafilter': '|'.join((
+            'LicenseShortName', 'LicenseUrl', 'Artist', 'Credit',
+            'AttributionRequired', 'UsageTerms', 'Restrictions', 'Copyrighted')),
+        'titles': title,
+    })
+    data = get('https://commons.wikimedia.org/w/api.php?' + query).json()
+    pages = list(data.get('query', {}).get('pages', {}).values())
+    if not pages or 'imageinfo' not in pages[0]:
+        raise ValueError('Commons file has no imageinfo: ' + title)
+    details = pages[0]['imageinfo'][0]
+    return _normalize(details.get('thumburl') or details['url']), _metadata(details)
+
+
+def _candidate_image(candidate, get, source_url):
+    if candidate.get('resolve') == 'commons':
+        return _commons(candidate, get)
+    return _normalize(source_url(candidate)), {}
+
+
+def _decode(data, allow_flat=False):
+    if len(data) < 256:
+        raise ValueError('Candidate image is suspiciously small')
+    image = Image.open(BytesIO(data))
+    original_format = image.format
+    image.verify()
+    image = ImageOps.exif_transpose(Image.open(BytesIO(data)))
+    if original_format not in ('JPEG', 'PNG', 'WEBP', 'TIFF'):
+        raise ValueError('Unsupported raster format')
+    if image.width * image.height > 65_000_000:
+        raise ValueError('Image pixel count exceeds safe bound')
+    if 'A' in image.getbands() or image.info.get('transparency') is not None:
+        rgba = image.convert('RGBA')
+        background = Image.new('RGBA', rgba.size, (255, 255, 255, 255))
+        background.alpha_composite(rgba)
+        image = background.convert('RGB')
+    else:
+        image = image.convert('RGB')
+    # Reject blank 1x1 tracking pixels and large single-color placeholders.
+    # Editors can override for genuinely minimal monochrome artworks.
+    sample = image.resize((64, 64))
+    variability = max(ImageStat.Stat(sample).stddev)
+    if variability < 1.25 and not allow_flat:
+        raise ValueError('Flat-color or empty image; allow_flat for intentional art')
+    return image
+
+
+def _quality(candidate, image):
+    w, h = image.size
+    priority = candidate.get('editorial_priority', 0)
+    if not isinstance(priority, (int, float)) or not -5 <= priority <= 5:
+        raise ValueError('editorial_priority must be a number between -5 and 5')
+    # Explicitly vetted relevance trumps raw pixel count. No claim is made
+    # that this metric understands or identifies the depicted subject.
+    score = float(priority) * 12 + (30 if candidate.get('visually_reviewed') is True else 0)
+    score += 25 * min(min(w, h), 1600) / 1600
+    aspect = candidate.get('preferred_aspect')
+    if aspect is not None:
+        aspect = float(aspect)
+        if aspect <= 0:
+            raise ValueError('preferred_aspect must be positive')
+        score -= min(20, 14 * abs(math.log(w / h / aspect)))
+    return round(score, 3)
+
+
+def choose_image(item, index, get, source_url, output_dir, rights_policy='review'):
+    """Return (JPEG path, manifest item) or fail closed with candidate diagnostics.
+
+    item may be a single source (legacy format) or a list of candidate sources.
+    Unknown copyright is never equated with permission. With reviewed_only,
+    at least one candidate must have explicit rights_reviewed + license.
+    """
+    if rights_policy not in ('review', 'reviewed_only'):
+        raise ValueError('Unsupported rights policy')
+    options = item.get('candidates')
+    if options is None:
+        options = [item]
+    if not isinstance(options, list) or not 1 <= len(options) <= MAX_CANDIDATES:
+        raise ValueError('Require between 1 and 12 candidate images')
+    shared = {k: v for k, v in item.items() if k != 'candidates'}
+    diagnostics = []
+    qualified = []
+    for pos, alternate in enumerate(options, 1):
+        candidate = dict(shared)
+        if not isinstance(alternate, dict):
+            diagnostics.append({'candidate': pos, 'status': 'rejected', 'reason': 'Candidate must be an object'})
+            continue
+        candidate.update(alternate)
+        desc = {'candidate': pos, 'status': 'rejected',
+                'source': candidate.get('source', candidate.get('url', ''))}
+        try:
+            url, metadata = _candidate_image(candidate, get, source_url)
+            license_name = candidate.get('license') or metadata.get('LicenseShortName', '')
+            license_url = candidate.get('license_url') or metadata.get('LicenseUrl', '')
+            rights_reviewed = candidate.get('rights_reviewed') is True
+            if rights_policy == 'reviewed_only' and not (rights_reviewed and license_name):
+                raise ValueError('Rights policy requires a reviewed license')
+            raw = get(url).content
+            decoded = _decode(raw, bool(candidate.get('allow_flat')))
+            if min(decoded.size) < int(candidate.get('min_dimension', 250)):
+                raise ValueError('Dimensions below required minimum')
+            score = _quality(candidate, decoded)
+            desc.update(status='qualified', score=score,
+                        width=decoded.width, height=decoded.height,
+                        license=license_name, rights_reviewed=rights_reviewed)
+            qualified.append((score, -pos, decoded, raw, candidate, url, metadata, desc))
+        except (ValueError, KeyError, OSError, RuntimeError) as error:
+            desc['reason'] = str(error)[:180]
+        diagnostics.append(desc)
+    if not qualified:
+        raise RuntimeError('No suitable image candidates: ' + '; '.join(
+            f"{r['candidate']}: {r.get('reason', 'rejected')}" for r in diagnostics))
+    best = max(qualified, key=lambda e: (e[0], e[1]))
+    score, neg_pos, image, raw, candidate, url, metadata, selected = best
+    selected['status'] = 'selected'
+    for report in diagnostics:
+        if report is not selected and report['status'] == 'qualified':
+            report['status'] = 'not_selected'
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    path = output_dir / f'image_{index:02d}.jpg'
+    image.save(path, quality=92, optimize=True)
+    license_name = candidate.get('license') or metadata.get('LicenseShortName', '')
+    source = candidate.get('source') or candidate.get('url', '')
+    return path, {
+        'source': source, 'download': url,
+        'credit': candidate.get('credit') or metadata.get('Artist') or metadata.get('Credit') or '',
+        'caption': candidate.get('caption', ''), 'dimensions': image.size,
+        'sha256': hashlib.sha256(raw).hexdigest(),
+        'license': license_name, 'license_url': candidate.get('license_url') or metadata.get('LicenseUrl', ''),
+        'rights_reviewed': candidate.get('rights_reviewed') is True,
+        'rights_review_required': candidate.get('rights_reviewed') is not True,
+        'source_metadata': metadata,
+        'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
+        'selection_method': 'explicit review, priority, pixel dimensions, aspect fit; no semantic image recognition',
+    }
