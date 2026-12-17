@@ -54,7 +54,7 @@ def acquire(item,index):
     if min(image.size)<250: raise RuntimeError("Image resolution insufficient")
     path=ROOT/f"image_{index:02d}.jpg"
     image.save(path,quality=92,optimize=True)
-    return path,{"source":item.get("source",item["url"]),"download":url,"credit":item.get("credit",""),"caption":item.get("caption",""),"dimensions":image.size,"sha256":hashlib.sha256(raw).hexdigest()}
+    return path,{"source":item.get("source",item["url"]),"download":url,"credit":item.get("credit",""),"caption":item.get("caption",""),"dimensions":image.size,"sha256":hashlib.sha256(raw).hexdigest(),"license":item.get("license","")}
 def aggregate_credits(assets, sections):
     """One bibliographic image record per distinct downloaded image, retaining every attribution."""
     entries={}
@@ -234,9 +234,9 @@ def publication(spec):
         total_fact_height=sum(len(lines)*14+5 for lines in fact_lines)
         if fact_lines and y-total_fact_height<82:
             c.showPage()
-            clean_facts=[wrap(fact,serif,11.5,(W-116)/2-34)
+            clean_facts=[wrap(fact,serif,10.0,(W-116)/2-34)
                          for fact in section.get("facts",[])]
-            heights=[max(54,len(lines)*17+24) for lines in clean_facts]
+            heights=[max(54,len(lines)*16+20) for lines in clean_facts]
             if max(heights)>420: raise ValueError("One factual item exceeds a column")
             # Balance the number of notes across all sheets, rather than filling
             # one column and abandoning the next sheet with one isolated item.
@@ -288,9 +288,9 @@ def publication(spec):
                         lines=clean_facts[pos]
                         c.setFillColor(accent);c.setFont(bold,8.5)
                         c.drawString(x,ty,f"{pos+1:02d}")
-                        c.setFillColor(ink);c.setFont(serif,11.5)
+                        c.setFillColor(ink);c.setFont(serif,10.0)
                         for row,line in enumerate(lines):
-                            c.drawString(x+33,ty-17*row,line)
+                            c.drawString(x+33,ty-16*row,line)
                         ty-=heights[pos]
                 draw_register(0,range(start,split))
                 draw_register(1,range(split,end))
