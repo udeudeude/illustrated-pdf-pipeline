@@ -50,6 +50,8 @@ for variant in ("screen","print"):
             text=" ".join(p.get_text() for p in doc)
             assert "ILLUSTRATED REFERENCE" in text and "FIELD INDEX" in text
             assert "SOURCE / OPEN ORIGINAL" in text
+            assert "QUICK REFERENCE" in text, "Brief source records should be integrated"
+            assert sum("REFERENCE READING" in p.get_text() for p in doc)<=2, "Orphaned prose continuation returned"
             assert len(doc.get_toc())==2
             assert "ENTRY 01" in doc[0].get_text(), "Reference image cover missing"
             assert sum(bool(p.get_images(full=True)) for p in doc)>=2
