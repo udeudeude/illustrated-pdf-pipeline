@@ -72,6 +72,13 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
         assert order["pages"]>=15, "Long-form PDF is not exercising multipage structure"
         assert order["pages"]<=32, "Tagged reading edition regressed into excessive page fragmentation"
         with fitz.open(tagged) as reading:
+            for page in reading:
+                for image in page.get_images(full=True):
+                    natural_width, natural_height = image[2], image[3]
+                    maximum_mm = 45 if natural_height > natural_width else 65
+                    for rect in page.get_image_rects(image[0]):
+                        assert rect.height <= maximum_mm*72/25.4 + 2, (
+                            f"Tagged image exceeds declared portrait/landscape reading limit: {rect.height:.1f} pt")
             orphan_pages=[i+1 for i,page in enumerate(reading)
                           if len(page.get_text().strip())<80 and not page.get_images(full=True)]
         assert not orphan_pages, f"Empty/heading-only tagged pages: {orphan_pages}"
