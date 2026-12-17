@@ -166,13 +166,24 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                 raise ValueError('reviewed_sha256 must be a 64-character hexadecimal digest')
             if approved and digest.lower() != approved.lower():
                 raise ValueError('Source bytes changed since editorial image review')
-            visual_verified = bool(approved and candidate.get('visually_reviewed') is True)
-            if rights_policy == 'reviewed_only' and not (rights_reviewed and license_name and visual_verified):
-                raise ValueError('Rights policy requires a reviewed license and image digest')
-            candidate['_visual_review_verified'] = visual_verified
             decoded, preparation = _decode(raw, bool(candidate.get('allow_flat')), candidate.get('crop'))
             if min(decoded.size) < int(candidate.get('min_dimension', 250)):
                 raise ValueError('Dimensions below required minimum')
+            # The raw-source hash does not certify a changed crop. An altered
+            # focal point can remove the subject even when raw bytes are stable.
+            prepared_digest = hashlib.sha256(
+                decoded.tobytes() + f"|{decoded.width}x{decoded.height}|RGB".encode()
+            ).hexdigest()
+            preparation_pin = candidate.get('reviewed_preparation_sha256', '')
+            if preparation_pin and preparation_pin.lower() != prepared_digest:
+                raise ValueError('Prepared pixels changed since crop/color review')
+            preparation_verified = (not preparation['crop_applied'] or
+                                    preparation_pin == prepared_digest)
+            visual_verified = bool(approved and candidate.get('visually_reviewed') is True
+                                   and preparation_verified)
+            if rights_policy == 'reviewed_only' and not (rights_reviewed and license_name and visual_verified):
+                raise ValueError('Rights policy requires reviewed source, final crop and license')
+            candidate['_visual_review_verified'] = visual_verified
             score = _quality(candidate, decoded)
             perceptual_hash = _dhash(decoded)
             similar = [(prior, (perceptual_hash ^ signature).bit_count())
@@ -185,6 +196,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                         perceptual_distance_bits=(nearest[1] if nearest else None),
                         width=decoded.width, height=decoded.height,
                         preparation=preparation,
+                        prepared_sha256=prepared_digest,
                         license=license_name, rights_reviewed=rights_reviewed,
                         visual_review_verified=visual_verified)
             proof_images[pos] = decoded
@@ -229,6 +241,8 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'review_proof': review_proof,
         'source_metadata': metadata,
         'image_preparation': selected['preparation'],
+        'prepared_sha256': selected['prepared_sha256'],
+        'reviewed_preparation_sha256': candidate.get('reviewed_preparation_sha256', ''),
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
         'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; perceptual duplicate warning only, no semantic image recognition',
     }
