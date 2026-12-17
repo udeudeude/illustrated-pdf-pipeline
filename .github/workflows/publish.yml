@@ -10,6 +10,8 @@ on:
   push:
     paths:
       - publish.py
+      - gallery_layout.py
+      - image_choices.py
       - examples/**
       - scripts/**
       - tests/**
@@ -35,6 +37,7 @@ jobs:
           OUTPUT_NAME="$(python -c 'import json,os,pathlib; print(pathlib.Path(json.load(open(os.environ["SPEC"])).get("output","publication.pdf")).name)')"
           python scripts/verify_publication.py "output/$OUTPUT_NAME" "$SPEC" output/manifest.json
           python tests/longform_smoke.py
+          python tests/museum_smoke.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
