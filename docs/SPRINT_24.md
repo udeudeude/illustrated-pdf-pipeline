@@ -29,7 +29,7 @@ Exactly **24 scheduled executions**, beginning December 17, 2026, then stop (aut
 
 | Cycle | Scheduled run (local ET) | Changes / source commits / workflow runs | Real page review and acceptance evidence |
 |---|---|---|---|
-| 01 | 2026-12-17 00:04 ET, active | Initial run at 5026aebd7; configurable build 49972109756 failed on page facts overflow, fixed example smoke run 49972114388 succeeded. | Pending verified new build/render/critique |
+| 01 | 2026-12-17 00:04 ET (one scheduled execution) | Commits: [b005e68](https://github.com/udeudeude/illustrated-pdf-pipeline/commit/b005e680505c16eb52f17e86224310af3366d2c5) pagination, [f828b93](https://github.com/udeudeude/illustrated-pdf-pipeline/commit/f828b93d4b467b896fc4587d4d8a3a6ae2b4b1e4) verifier, [8ba430f](https://github.com/udeudeude/illustrated-pdf-pipeline/commit/8ba430f1445e3800a280d4615f96220633ec0fcd) spec dispatch, [6674ee5](https://github.com/udeudeude/illustrated-pdf-pipeline/commit/6674ee5924120ac31047cea80a4a1fa91c29be72) illustrated cover, [d71e762](https://github.com/udeudeude/illustrated-pdf-pipeline/commit/d71e76234d13f4dad724ab3b4323c40ed1154a70) repeated image check, [da3bfe6](https://github.com/udeudeude/illustrated-pdf-pipeline/commit/da3bfe62043f2579c5d306717e3b0bf630c1b37f) longform integration test, [7b76b4e](https://github.com/udeudeude/illustrated-pdf-pipeline/commit/7b76b4e2d0f070169d7c3f778343613d68a5d900) TOC balance. | [49981279743](https://github.com/udeudeude/illustrated-pdf-pipeline/actions/runs/49981279743) passed: genuine 4-page publication with 2 embedded images, 2 links and 2 bookmarks; 34-page offline longform fixture, 14 imaged chapters, 14 bookmarks and 14 links, 7/7 balanced TOC. Real visual inspection: sample cover + all 4 sample pages (initial and amended cover), longform TOC pages 1-2, chapter pages 3-4, facts continuation 8, credit pages 33-34. No gross overflow in text bounds. Not aesthetically final: formulaic body spreads, large blank space on fact continuations, duplicate image credits. |
 | 02 | Not yet executed | - | - |
 | 03 | Not yet executed | - | - |
 | 04 | Not yet executed | - | - |
@@ -59,6 +59,19 @@ Exactly **24 scheduled executions**, beginning December 17, 2026, then stop (aut
 - Prior configurable run [49972109756](https://github.com/udeudeude/illustrated-pdf-pipeline/actions/runs/49972109756) failed at `publish.py:141` with `ValueError: Facts overflow page`, after image acquisition. The older fixed proof-of-concept run [49972114388](https://github.com/udeudeude/illustrated-pdf-pipeline/actions/runs/49972114388) passed, but does not validate the configurable engine.
 - Immediate substantive goal: eliminate one-page-content assumption through proper page continuation, verify embedded photographs, inspect all rendered pages, fix any visible failures. Keep editorial quality as separate criterion.
 - Deferred work: all other acceptance gates in the table, prioritized by user-visible impact. Do not mark a gate complete merely because a code path exists.
+
+## Cycle 01 critical assessment and acceptance detail
+
+**Confirmed:** The original fatal `Facts overflow page` error from [49972109756](https://github.com/udeudeude/illustrated-pdf-pipeline/actions/runs/49972109756) has been replaced by genuine flowing continuations. Real online images from HackerBoxes and Wikimedia Commons were retrieved, decoded, embedded and verified on the current engine. Image bytes and source URLs appear in `manifest.json`. Workflow dispatch now accepts an example specification path. Long-form tests exercise deliberate text and list page breaks, sections, duplicate source images, contents overflow and credit overflow, and save the sample PDF plus all rendered pages as artifacts.
+
+**Aesthetic critique based on actual inspected pages:**
+- Successful improvement: the initially vacant lower half of the sample cover is now a restrained dark diptych of the two real photographs, with the contents still readable. The final 14-section TOC now balances 7 and 7 entries rather than leaving a visually abandoned four-entry second page.
+- Serious remaining defect: text-only continuations use one wide column and often occupy only the upper third of the page, for example the 11-bullet continuation of chapter 02. Long-form layout remains visually generic.
+- Technical limits: some accessibility features, optical typography, print bleed/profiles, source-rights metadata, intelligent image selection, and semantic source verification remain unimplemented. Do not mark those gates complete.
+- Image credit duplication: reused photographs generate repeated bibliography entries rather than aggregated attributions; fix.
+- Nothing has yet been independently checked against historical printing presses, assistive readers, or physical devices.
+
+**Next highest-value development (cycle 02):** rethink long-form information architecture to reduce sparse continuation pages, aggregate duplicate sources, and add materially different museum/scientific/experimental layouts, while preserving the known-good sample and 34-page regression test. Then improve image candidate selection and license verification.
 
 ## Cycle 24 finish requirement
 
