@@ -56,9 +56,13 @@ def aggregate_credits(assets, sections):
         digest=meta["sha256"]
         if digest not in entries:
             entries[digest]={"sha256":digest,"caption":meta["caption"],"chapters":[],
-                             "credits":[],"sources":[],"licenses":[],"license_urls":[],"rights_review_required":False}
+                             "credits":[],"sources":[],"licenses":[],"license_urls":[],
+                             "modifications":[],"rights_review_required":False}
         item=entries[digest]
         item["chapters"].append({"number":index,"title":sections[index-1]["title"]})
+        for modification in meta.get("image_modifications",[]):
+            if modification not in item["modifications"]:
+                item["modifications"].append(modification)
         item["rights_review_required"] = (item["rights_review_required"]
                                           or meta.get("rights_review_required", True))
         for field,key in (("credit","credits"),("source","sources"),("license","licenses"),("license_url","license_urls")):
@@ -398,6 +402,9 @@ def publication(spec):
                          else "REVIEWED IN SPEC / ")+license_text
             body_y=paragraph(c,rights_line,48,body_y,left_width,
                              sans,8,11,ink,limit=4)-5
+            if record["modifications"]:
+                body_y=paragraph(c,"EDITORIAL CROP / original image retained",
+                                 48,body_y,left_width,bold,8,11,accent,limit=2)-4
             for url in record["sources"]+record.get("license_urls",[]):
                 if not url.startswith("https://"): continue
                 top=body_y
@@ -433,7 +440,8 @@ def publication(spec):
                 license_line+=" / RIGHTS REVIEW REQUIRED"
             rights=wrap(license_line,sans,8,W-96)
             sources=[line for url in record["sources"] for line in wrap(url,sans,7.5,W-96)]
-            needed=len(captions)*15+len(bylines)*14+len(usages)*12+len(rights)*12+len(sources)*12+56
+            mods=wrap(" / ".join(record["modifications"]),sans,8,W-96)
+            needed=len(captions)*15+len(bylines)*14+len(usages)*12+len(rights)*12+len(sources)*12+len(mods)*12+56
             if y-needed<75:
                 c.showPage();base("credits")
                 c.setFillColor(ink);c.setFont(bold,24)
@@ -443,6 +451,9 @@ def publication(spec):
             y=paragraph(c,byline,48,y,W-96,sans,9,14,muted,limit=20)-4
             y=paragraph(c,usage,48,y,W-96,sans,8.5,12,accent,limit=20)-6
             y=paragraph(c,license_line,48,y,W-96,sans,8,12,muted,limit=20)-5
+            if mods:
+                y=paragraph(c," / ".join(record["modifications"]),
+                            48,y,W-96,sans,8,12,accent,limit=20)-5
             for url in record["sources"]:
                 top=y
                 y=paragraph(c,url,48,y,W-96,sans,7.5,12,muted,limit=40)-7
