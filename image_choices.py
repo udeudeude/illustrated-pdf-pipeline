@@ -13,6 +13,7 @@ from urllib.parse import urlencode
 from bs4 import BeautifulSoup
 from PIL import Image, ImageOps, ImageStat
 from source_resolution import upgrade_raster
+from color_management import normalize_raster, SRGB_BYTES
 
 MAX_CANDIDATES = 12
 
@@ -80,13 +81,7 @@ def _decode(data, allow_flat=False):
         raise ValueError('Unsupported raster format')
     if image.width * image.height > 65_000_000:
         raise ValueError('Image pixel count exceeds safe bound')
-    if 'A' in image.getbands() or image.info.get('transparency') is not None:
-        rgba = image.convert('RGBA')
-        background = Image.new('RGBA', rgba.size, (255, 255, 255, 255))
-        background.alpha_composite(rgba)
-        image = background.convert('RGB')
-    else:
-        image = image.convert('RGB')
+    image, color_audit = normalize_raster(image)
     # Reject blank 1x1 tracking pixels and large single-color placeholders.
     # Editors can override for genuinely minimal monochrome artworks.
     sample = image.resize((64, 64))
@@ -200,6 +195,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                         perceptual_distance_bits=(nearest[1] if nearest else None),
                         width=decoded.width, height=decoded.height,
                         resolution_source=resolution_audit,
+                        color_management=decoded.info.get('color_management', {}),
                         license=license_name, rights_reviewed=rights_reviewed,
                         visual_review_verified=visual_verified)
             proof_images[pos] = decoded
@@ -221,7 +217,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     path = output_dir / f'image_{index:02d}.jpg'
-    image.save(path, quality=92, optimize=True)
+    image.save(path, quality=92, optimize=True, icc_profile=SRGB_BYTES)
     review_proof = ''
     if len(options) > 1:
         from candidate_proof import render_candidate_proof
@@ -245,5 +241,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'source_metadata': metadata,
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
         'resolution_source': selected.get('resolution_source', {}),
+        'color_management': selected.get('color_management', {}),
+        'color_management_scope': 'source photos to sRGB only; no press-profile vector conversion',
         'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; perceptual duplicate warning only, no semantic image recognition',
     }
