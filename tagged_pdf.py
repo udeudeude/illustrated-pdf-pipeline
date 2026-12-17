@@ -41,6 +41,13 @@ PRINT_CSS = """
     /* A section title must not be abandoned before its photograph. */
     .entry-head { break-inside: avoid; break-after: avoid; }
     .entry-head h2 { break-after: avoid; }
+    /* Real tagged reading pages use a single flowing text measure: the source
+       photograph floats left, then prose can reclaim its full width. The
+       original two-track grid stranded half the page on short chapters. */
+    .entry .plate { display: block !important; }
+    .entry .plate figure { float: left; width: 38%; margin: 0 8mm 5mm 0; }
+    .entry .plate .prose { max-width: none; }
+    .entry .facts { clear: both; }
     /* For book-length prose, the reading line extends to full measure once
        the introductory photograph's float ends. Otherwise each additional
        page has an empty first column, as our 37-page regression exposed. */
