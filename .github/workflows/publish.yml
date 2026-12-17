@@ -12,6 +12,7 @@ on:
       - publish.py
       - examples/**
       - scripts/**
+      - tests/**
       - requirements.txt
       - .github/workflows/publish.yml
 jobs:
