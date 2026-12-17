@@ -43,24 +43,30 @@ PRINT_CSS = """
 
 
 def _reader_asset_fetcher(reader_dir):
-    """Fail closed on remote or path-escaping assets during HTML-to-PDF conversion.
+    """Return a WeasyPrint 70 fetcher limited to prepared local photographs.
 
-    WeasyPrint may otherwise fetch external styles or pictures referenced by
-    HTML. This renderer needs only prepared local JPEGs.
+    No caller-controlled URI can reach the filesystem outside reader-assets,
+    or a network host. Fail closed instead of silently omitting unsafe assets.
     """
-    allowed_root = (Path(reader_dir) / "reader-assets").resolve()
-    def fetch(url, *args, **kwargs):
-        parts = urlsplit(url)
-        if parts.scheme != "file" or parts.netloc not in ("", "localhost"):
-            raise ValueError("Tagged PDF may use only local reader photo files")
-        asset = Path(unquote(parts.path)).resolve()
-        if not asset.is_relative_to(allowed_root) or asset.suffix.lower() != ".jpg":
-            raise ValueError("Reader asset outside the approved image directory")
-        if not asset.is_file():
-            raise ValueError("Tagged PDF source photograph not found")
-        return {"string": asset.read_bytes(), "mime_type": "image/jpeg", "redirected_url": url}
-    return fetch
+    from weasyprint.urls import URLFetcher, URLFetcherResponse, FatalURLFetchingError
 
+    class ApprovedImages(URLFetcher):
+        def __init__(self, root):
+            super().__init__(allowed_protocols={"file"}, fail_on_errors=True)
+            self.allowed_root = (Path(root) / "reader-assets").resolve()
+
+        def fetch(self, url, headers=None):
+            parts = urlsplit(url)
+            if parts.scheme != "file" or parts.netloc not in ("", "localhost"):
+                raise FatalURLFetchingError("Network resources forbidden in tagged PDF")
+            asset = Path(unquote(parts.path)).resolve()
+            if not asset.is_relative_to(self.allowed_root) or asset.suffix.lower() != ".jpg":
+                raise FatalURLFetchingError("Reader asset outside approved photo directory")
+            if not asset.is_file():
+                raise FatalURLFetchingError("Tagged PDF photograph is missing")
+            return URLFetcherResponse(url, asset.read_bytes(), {"Content-Type": "image/jpeg"})
+
+    return ApprovedImages(reader_dir)
 
 def audit_tagged_reading_pdf(path, expected_alternatives, language):
     """Check actual structure elements, figure alternatives and source images."""
@@ -133,6 +139,10 @@ def write_tagged_reading_pdf(reader_html, destination, authored_alternatives, la
     ):
         raise ValueError("Every meaningful figure needs authored image alternative text")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    HTML(filename=str(reader_html), url_fetcher=_reader_asset_fetcher(reader_html.parent)
-         ).write_pdf(str(destination), stylesheets=[CSS(string=PRINT_CSS)], pdf_tags=True)
+    from weasyprint.urls import FatalURLFetchingError
+    try:
+        HTML(filename=str(reader_html), url_fetcher=_reader_asset_fetcher(reader_html.parent)
+             ).write_pdf(str(destination), stylesheets=[CSS(string=PRINT_CSS)], pdf_tags=True)
+    except FatalURLFetchingError as exception:
+        raise RuntimeError("Tagged PDF contains an unapproved or missing image resource") from exception
     return audit_tagged_reading_pdf(destination, authored_alternatives, language)
