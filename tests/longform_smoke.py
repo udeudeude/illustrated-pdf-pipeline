@@ -75,7 +75,7 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
         shutil.copy2(root/"longform.pdf",qa/"longform.pdf")
         shutil.copy2(tagged,qa/"longform-tagged.pdf")
         shutil.copy2(spec_path,qa/"source-spec.json")
-        (qa/"semantic_order_audit.json").write_text(json.dumps(order,indent=2)+"\\n")
+        (qa/"semantic_order_audit.json").write_text(json.dumps(order,indent=2))
         with fitz.open(tagged) as reading:
             for number,page in enumerate(reading,1):
                 image=page.get_pixmap(matrix=fitz.Matrix(1.05,1.05),alpha=False)
