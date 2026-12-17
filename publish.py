@@ -120,7 +120,9 @@ def publication(spec):
     # The contents uses chapter numbers, not guessed physical page numbers.
     # Later chapters can start on different sheets when earlier text flows.
     max_toc=10
-    for start in range(0,len(sections),max_toc):
+    contents_pages=(len(sections)+max_toc-1)//max_toc
+    per_contents_page=(len(sections)+contents_pages-1)//contents_pages
+    for start in range(0,len(sections),per_contents_page):
         base("contents")
         is_first=(start==0)
         if is_first:
@@ -136,7 +138,7 @@ def publication(spec):
             c.setFillColor(ink);c.setFont(bold,24)
             c.drawString(48,H-129,"CONTENTS / CONTINUED")
             cy=H-182
-        for i in range(start,min(start+max_toc,len(sections))):
+        for i in range(start,min(start+per_contents_page,len(sections))):
             item=sections[i]
             c.setFont(serif,17);c.setFillColor(ink)
             c.drawString(55,cy,item["title"][:48])
