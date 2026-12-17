@@ -70,7 +70,7 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
         assert order["chapter_count"]==14
         assert sum(row["authored_notes_checked"] for row in order["chapters"])==196
         assert order["pages"]>=15, "Long-form PDF is not exercising multipage structure"
-        assert order["pages"]<=32, "Tagged reading edition regressed into excessive page fragmentation"
+        assert order["pages"]<=20, "Tagged reading edition regressed into excessive page fragmentation"
         with fitz.open(tagged) as reading:
             for page in reading:
                 for image in page.get_images(full=True):
@@ -82,6 +82,11 @@ with tempfile.TemporaryDirectory(prefix="illustrated-longform-") as directory:
             orphan_pages=[i+1 for i,page in enumerate(reading)
                           if len(page.get_text().strip())<80 and not page.get_images(full=True)]
         assert not orphan_pages, f"Empty/heading-only tagged pages: {orphan_pages}"
+        with fitz.open(tagged) as reading:
+            stranded=[i+1 for i,page in enumerate(reading)
+                      if 0<page.get_text().count("Evidence item")<=4
+                      and "Chapter " not in page.get_text()]
+        assert not stranded, f"Sparse orphan evidence folios: {stranded}"
         qa=base/"qa_longform"
         qa.mkdir(exist_ok=True)
         shutil.copy2(root/"longform.pdf",qa/"longform.pdf")
