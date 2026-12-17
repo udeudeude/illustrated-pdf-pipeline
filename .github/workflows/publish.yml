@@ -54,6 +54,8 @@ jobs:
           python tests/print_proof_demo.py
           python tests/cross_source_demo.py
           python tests/focal_composition_demo.py
+          python publish.py examples/experimental-dossier.json
+          python scripts/verify_publication.py output/experimental-dossier.pdf examples/experimental-dossier.json output/manifest.json
       - uses: actions/upload-artifact@v4
         if: always()
         with:
