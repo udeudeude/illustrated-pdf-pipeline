@@ -182,7 +182,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             visual_verified = bool(approved and candidate.get('visually_reviewed') is True
                                    and preparation_verified)
             if rights_policy == 'reviewed_only' and not (rights_reviewed and license_name and visual_verified):
-                raise ValueError('Rights policy requires reviewed source, final crop and license')
+                raise ValueError('Rights policy requires a reviewed license, source digest and final crop')
             candidate['_visual_review_verified'] = visual_verified
             score = _quality(candidate, decoded)
             perceptual_hash = _dhash(decoded)
