@@ -101,5 +101,79 @@ class CandidateTests(unittest.TestCase):
                              (255,255,255))
 
 
+    def test_candidate_proof_contains_distinct_real_images_and_sources(self):
+        import fitz
+        responses={'https://one.example/photo':png(500,560),
+                   'https://two.example/photo':png(610,460)}
+        with tempfile.TemporaryDirectory() as tmp:
+            _, meta = choose_image({'caption':'Comparison',
+                'candidates':[
+                    {'url':'https://one.example/photo','source':'https://one.example/photo',
+                     'credit':'Archive One','review_note':'Inspect background'},
+                    {'url':'https://two.example/photo','source':'https://two.example/photo',
+                     'credit':'Archive Two','review_note':'Inspect composition'}]},
+                1,lambda url:FakeResponse(responses[url]),lambda c:c['url'],tmp)
+            self.assertEqual(meta['selected_candidate'],2)
+            self.assertEqual(len(meta['candidate_reports']),2)
+            path=Path(tmp)/meta['review_proof']
+            self.assertTrue(path.is_file(),path)
+            doc=fitz.open(path)
+            self.assertEqual(len(doc),1)
+            self.assertGreaterEqual(len(doc[0].get_images(full=True)),2)
+            self.assertGreaterEqual(len(doc[0].get_links()),2)
+            report_text=doc[0].get_text()
+            self.assertIn('SOURCE COMPARISON',report_text)
+            self.assertIn('PROVISIONAL CHOICE',report_text)
+            self.assertIn('Archive One',report_text)
+            self.assertIn('Archive Two',report_text)
+
+    def test_reviewed_image_requires_unchanged_digest(self):
+        import hashlib
+        a=png(470,470)
+        digest=hashlib.sha256(a).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            _,meta=choose_image({'url':'https://stable','visually_reviewed':True,
+                'reviewed_sha256':digest,'rights_reviewed':True,
+                'license':'CC BY 4.0'},
+                1,lambda url:FakeResponse(a),lambda c:c['url'],tmp,'reviewed_only')
+            self.assertTrue(meta['visual_review_verified'])
+            self.assertEqual(meta['reviewed_sha256'],digest)
+            with self.assertRaisesRegex(RuntimeError,'Source bytes changed'):
+                choose_image({'url':'https://changed','visually_reviewed':True,
+                    'reviewed_sha256':digest,'rights_reviewed':True,'license':'CC BY 4.0'},
+                    2,lambda url:FakeResponse(png(480,450)),
+                    lambda c:c['url'],tmp,'reviewed_only')
+
+    def test_boolean_review_without_digest_cannot_claim_verified_image(self):
+        a=png(450,500)
+        with tempfile.TemporaryDirectory() as tmp:
+            _,meta=choose_image({'url':'https://unverified',
+               'visually_reviewed':True,'rights_reviewed':True,'license':'CC BY 4.0'},
+               1,lambda url:FakeResponse(a),lambda c:c['url'],tmp)
+            self.assertFalse(meta['visual_review_verified'])
+            with self.assertRaisesRegex(RuntimeError,'reviewed license and image digest'):
+                choose_image({'url':'https://unverified',
+                  'visually_reviewed':True,'rights_reviewed':True,'license':'CC BY 4.0'},
+                  2,lambda url:FakeResponse(a),lambda c:c['url'],tmp,'reviewed_only')
+
+    def test_stale_pinned_candidate_falls_back_and_proof_records_reason(self):
+        import hashlib
+        good=png(450,500)
+        changed=png(490,490)
+        old_digest=hashlib.sha256(good).hexdigest()
+        with tempfile.TemporaryDirectory() as tmp:
+            _,meta=choose_image({'candidates':[
+                  {'url':'https://stale','visually_reviewed':True,
+                   'reviewed_sha256':old_digest},
+                  {'url':'https://fresh'}]},
+                  1,lambda url:FakeResponse(changed),
+                  lambda c:c['url'],tmp)
+            self.assertEqual(meta['selected_candidate'],2)
+            self.assertEqual(meta['candidate_reports'][0]['status'],'rejected')
+            self.assertIn('Source bytes changed',meta['candidate_reports'][0]['reason'])
+            self.assertTrue((Path(tmp)/meta['review_proof']).is_file())
+
+
+
 if __name__=='__main__':
     unittest.main()
