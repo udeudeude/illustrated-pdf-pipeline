@@ -33,6 +33,8 @@ with tempfile.TemporaryDirectory(prefix="illustrated-print-") as directory:
         src,proof=fitz.open(target),fitz.open(press)
         assert src.page_count==proof.page_count==4
         assert len(src.get_toc())==len(proof.get_toc())==2
+        assert len(src[0].get_images(full=True))==2, "Print cover lost its two photographic plates"
+        assert len(proof[0].get_images(full=True))==2, "Imposition lost cover photographs"
         assert sum(len(p.get_links()) for p in src)==sum(len(p.get_links()) for p in proof)
         assert len(proof[0].get_links())==2, "Contents links lost on press conversion"
         assert all(p.bleedbox.width>p.trimbox.width for p in proof)
