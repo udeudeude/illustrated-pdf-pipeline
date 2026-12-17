@@ -30,6 +30,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Produce and verify publication
         run: |
+          python -m unittest discover -s tests -p "test_*.py" -v
           python publish.py "$SPEC"
           OUTPUT_NAME="$(python -c 'import json,os,pathlib; print(pathlib.Path(json.load(open(os.environ["SPEC"])).get("output","publication.pdf")).name)')"
           python scripts/verify_publication.py "output/$OUTPUT_NAME" "$SPEC" output/manifest.json
