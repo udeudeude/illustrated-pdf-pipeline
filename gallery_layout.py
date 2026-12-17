@@ -134,13 +134,16 @@ def render_gallery_chapter(c, section, path, meta, index, W, H, base,
         if seq>500:raise ValueError("Excessive museum continuation pages")
         base(title)
         c.setFillColor(accent);c.setFont(bold,9)
-        c.drawString(48,H-101,f"GALLERY  /  {index+1:02d}   /   READING ROOM")
+        mode="READING ROOM" if items[0][0]=="essay" else "OBJECT REGISTER"
+        c.drawString(48,H-101,f"GALLERY  /  {index+1:02d}   /   {mode}")
         c.setFillColor(ink);c.setFont(serif,31)
         c.drawString(48,H-155,"Notes on "+title[:29])
         c.setStrokeColor(accent);c.line(48,H-175,W-48,H-175)
         c.setFillColor(muted);c.setFont(sans,9)
         c.drawString(48,H-195, f"OBJECT {index+1:02d}    /    SHEET {seq:02d}")
         before=len(items)
+        page_had_essay=False
+        defer_notes=False
         for col in range(2):
             x=48 if col==0 else 308
             y=H-238
@@ -152,7 +155,12 @@ def render_gallery_chapter(c, section, path, meta, index, W, H, base,
                     c.setFillColor(ink);c.setFont(serif,11)
                     c.drawString(x,y,entry[1]);y-=16
                     items.pop(0)
+                    page_had_essay=True
                 else:
+                    if page_had_essay:
+                        # No isolated evidence item tacked onto the end of an essay.
+                        defer_notes=True
+                        break
                     _,num,lines=entry
                     needed=19+len(lines)*15+13
                     if y-needed<bottom:
@@ -165,6 +173,8 @@ def render_gallery_chapter(c, section, path, meta, index, W, H, base,
                         c.drawString(x,y,line);y-=15
                     y-=13
                     items.pop(0)
+            if defer_notes:
+                break
         if len(items)==before:
             raise ValueError("Museum content cannot fit a continuation sheet")
         c.showPage()
