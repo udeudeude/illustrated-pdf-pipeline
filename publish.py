@@ -12,6 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from image_choices import choose_image
 from gallery_layout import render_gallery_chapter
+from scientific_layout import render_scientific_chapter
 from image_composition import draw_image
 
 ROOT=Path("output")
@@ -118,7 +119,7 @@ def publication(spec):
         if edition!="print": raise ValueError("Print proof requires edition=print")
         if not isinstance(press_opts,dict): raise ValueError("press must be an object")
     design=spec.get("design","editorial")
-    if design not in ("editorial","field-guide","museum"): raise ValueError("Unknown design")
+    if design not in ("editorial","field-guide","museum","scientific"): raise ValueError("Unknown design")
     W,H=595.28,841.89
     paper=HexColor("#F5F0E6") if edition=="screen" else HexColor("#FFFFFF")
     ink=HexColor("#1E252B")
@@ -214,11 +215,28 @@ def publication(spec):
             c.setFont(bold,8);c.setFillColor(ink)
             c.drawString(63,98,"PLATE 01  /  "+sections[0]["title"].upper()[:31])
             c.drawString(374,98,"PLATE 02  /  "+sections[1]["title"].upper()[:14])
+        if is_first and 2<=len(sections)<=3 and design=="scientific":
+            # A research-figure index, not an unillustrated cover or a museum
+            # object diptych. Documentary images stay fully visible by default.
+            c.setStrokeColor(HexColor("#CBD4D8"));c.setLineWidth(.75)
+            c.line(48,369,W-48,369)
+            c.setFillColor(HexColor("#F2F5F5") if edition=="screen" else HexColor("#FAFAFA"))
+            c.rect(48,85,W-96,271,fill=1,stroke=0)
+            for j in range(2):
+                bx=58+j*249
+                cover_photo(j,(bx,122,229,213))
+                c.setFont(bold,8);c.setFillColor(ink)
+                c.drawString(bx,105,f"FIGURE {j+1:02d}   /   "+sections[j]["title"].upper()[:23])
         c.showPage()
     for i,(section,(path,meta)) in enumerate(zip(sections,assets)):
         if design=="museum":
             render_gallery_chapter(c,section,path,meta,i,W,H,base,
                                    (sans,bold,serif),(ink,accent,muted,paper),wrap)
+            continue
+        if design=="scientific":
+            render_scientific_chapter(c,section,path,meta,i,W,H,base,
+                                      (sans,bold,serif),(ink,accent,muted,paper),
+                                      wrap,edition=edition,press_opts=press_opts)
             continue
         def continued():
             c.showPage()
