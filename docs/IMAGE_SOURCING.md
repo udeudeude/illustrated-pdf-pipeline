@@ -139,3 +139,25 @@ Do not replace substantive image research, visual inspection, or legal review wi
 a high mechanical candidate score. Future work: independent human examination of proofs and permissions,
 source-specific rights restrictions, systematic subject-relevance research,
 and richer source/provider integrations beyond the current resolvers.
+
+## Transport safety and resource bounds (sprint hardening)
+
+Source retrieval now uses source_transport.get_https for direct images,
+Open Graph HTML, Commons metadata, original-photo recovery, and failover:
+
+- Require a qualified HTTPS hostname with no embedded credentials; deny local
+  hostnames, non-global IP literals, nonstandard ports, and HTTP downgrades.
+- Inspect every redirect target, follow at most five redirects, and reject
+  loops. Private redirect targets fail before another network request.
+- Stream and cap all response bodies at **25,000,000 decoded bytes**, even
+  when Content-Length is absent; reject impossible declared lengths early.
+- Retry network exceptions and transient HTTP 429/500/502/503/504 failures.
+  Permanent HTTP failures fail immediately rather than being retried.
+- Retain the normal JSON/text interface needed by Commons and Open Graph.
+  Continue retaining source content hashes and image-verification evidence.
+
+Offline tests exercise redirect controls, streamed oversize bodies, transient
+failure recovery, and real Response JSON compatibility. GitHub Actions
+publishing verifies real online source hosts. The transport **does not**
+provide DNS pinning or fully prevent DNS rebinding and malicious proxies.
+A stronger trust boundary requires runner egress restrictions.
