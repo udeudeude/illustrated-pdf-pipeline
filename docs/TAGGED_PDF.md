@@ -22,3 +22,27 @@ Run `python -m unittest discover -s tests -p 'test_*.py' -v`, followed by `pytho
 ## Remaining acceptance
 
 Run an independent PDF/UA validation profile and assistive-technology reading-order evaluation; correct any violations before describing this edition as PDF/UA compliant. The original ReportLab edition is still untagged and should not be marketed as accessible PDF.
+
+## Independent standards-based check (sprint turn 11)
+
+The tagged reading edition is now *generated as a PDF/UA-1 candidate* using
+WeasyPrint 70's `pdf_variant="pdf/ua-1"`. This supplies variant-specific
+metadata and authoring checks, **not** a guarantee of conformance.
+
+The configurable GitHub Actions job also runs the **independent veraPDF
+1.30.4** PDF/UA-1 machine profile against the exact two-photograph reading
+edition from `tests/accessible_reader_smoke.py`. It stores both the raw
+`output/qa_accessible/verapdf_ua1.xml` and a digest-bound, parsed
+`output/qa_accessible/pdfua_machine_audit.json`. The parser detects missing
+reports, wrong profiles, absent validation jobs, tool failures and
+contradictions between validator exit status and returned XML. An actual
+nonconformant PDF is recorded with each failing rule instead of being disguised
+as an unavailable validator. A violation currently does not fail the whole
+publication build: follow-up work must repair observed failures, after which
+strict enforcement can be enabled with `--fail-on-noncompliance`.
+
+A machine-pass is **not** a certificate. Human reading-order, visual
+inspection, assistive-technology operation, embedded image rights and the
+art-directed PDF are outside this automated PDF/UA claim. See veraPDF's
+validation profiles and Matterhorn human checkpoints:
+https://docs.verapdf.org/validation/ .
