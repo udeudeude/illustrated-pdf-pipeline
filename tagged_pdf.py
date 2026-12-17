@@ -38,6 +38,21 @@ PRINT_CSS = """
     .prose { font-size: 10.8pt; }
     figure img { max-height: 85mm; }
     figcaption { font-size: 8pt; }
+    /* A section title must not be abandoned before its photograph. */
+    .entry-head { break-inside: avoid; break-after: avoid; }
+    .entry-head h2 { break-after: avoid; }
+    /* For book-length prose, the reading line extends to full measure once
+       the introductory photograph's float ends. Otherwise each additional
+       page has an empty first column, as our 37-page regression exposed. */
+    .long-entry .plate { display: block !important; }
+    .long-entry figure { float: left; width: 42%; margin: 0 8mm 6mm 0; }
+    .long-entry .prose { max-width: none; font-size: 10.6pt; }
+    /* Actual columns rather than grid tracks: 14 short references belong
+       with their chapter, not orphaned in a second mostly blank page. */
+    .facts ol { display: block !important; columns: 2; column-gap: 8mm; padding-left: 5mm; }
+    .facts li { break-inside: avoid; padding: 0 0 2mm 0; font-size: 9.2pt; }
+    .facts { break-inside: avoid; }
+
 }
 """
 
