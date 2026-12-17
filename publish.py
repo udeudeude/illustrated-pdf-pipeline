@@ -179,6 +179,23 @@ def publication(spec):
             c.setFillColor(paper);c.setFont(sans,8)
             c.drawString(61,99,sections[0]["title"].upper()[:35])
             c.drawString(355,99,sections[1]["title"].upper()[:22])
+        if is_first and 2<=len(sections)<=3 and design=="editorial" and edition=="print":
+            # A paper-conscious photographic opening, not a vacant TOC or
+            # the dark full-ink screen diptych. Both plates stay uncropped.
+            c.setStrokeColor(HexColor("#C1C1C1"));c.setLineWidth(.7)
+            c.line(48,352,W-48,352)
+            for j,(box_x,box_w) in enumerate(((53,274),(357,185))):
+                image_path=assets[j][0]
+                im=Image.open(image_path)
+                iw,ih=im.size
+                ratio=min(box_w/iw,220/ih)
+                dw,dh=iw*ratio,ih*ratio
+                c.drawImage(str(image_path),box_x+(box_w-dw)/2,
+                            111+(220-dh)/2,width=dw,height=dh)
+                c.setFillColor(ink);c.setFont(sans,8)
+                c.drawString(box_x,96,f"PLATE {j+1:02d}  /  "+sections[j]["title"].upper()[:26])
+            c.setStrokeColor(HexColor("#C1C1C1"))
+            c.line(48,87,W-48,87)
         if is_first and 2<=len(sections)<=3 and design=="museum" and edition=="screen":
             # Pale, asymmetrical gallery preview instead of the editorial
             # edition's dark diptych. Nothing is cropped or stretched.
