@@ -10,6 +10,7 @@ Use **Actions → Configurable illustrated publishing → Run workflow**. Set th
 - `examples/museum-radio-star-fountain.json` for an asymmetrical gallery edition.
 - `examples/scientific-records.json` for a figure-led technical edition.
 - `examples/reference-atlas.json` for a reference atlas with source-linked uncropped plates, numbered record cards, and integrated short-entry summaries.
+- `examples/accessible-editorial.json` for an offline semantic HTML reading companion with authored photograph alternatives, alongside the PDF.
 
 Or from a network-enabled environment:
 
@@ -29,6 +30,7 @@ The original hard-coded `build.py` remains as a historical image-acquisition smo
 - Separate `editorial`, `field-guide`, `museum`, `scientific`, and `reference` chapter styles, with distinct visual hierarchy and print variants.
 - Gallery display titles with whole-word wrapping, uncropped art plates, two-column continuation sheets, and grouped object notes.
 - Contents links, PDF bookmarks, aggregated credit references, navigable sources, and rendered page PNGs.
+- Optional accessible HTML reader with local source photographs, explicit alternative descriptions, headings, notes, source and licensing warnings; a PDF accessibility audit distinguishes a language declaration from real PDF/UA tagging. See [accessibility guidance](docs/ACCESSIBILITY.md).
 - Repeated-source, long-document and museum-layout integration tests (including real online images).
 
 The publishing run produces `output/*.pdf`, `output/manifest.json`, and page images. Its downloadable artifact also includes gallery and long-form quality-assurance editions.
