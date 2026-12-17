@@ -14,6 +14,7 @@ from bs4 import BeautifulSoup
 from PIL import Image, ImageOps, ImageStat
 from source_resolution import upgrade_raster
 from color_management import normalize_raster, SRGB_BYTES
+from rights_review import assess_image_rights
 
 MAX_CANDIDATES = 12
 
@@ -199,8 +200,6 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             if approved and digest.lower() != approved.lower():
                 raise ValueError('Source bytes changed since editorial image review')
             visual_verified = bool(approved and candidate.get('visually_reviewed') is True)
-            if rights_policy == 'reviewed_only' and not (rights_reviewed and license_name and visual_verified):
-                raise ValueError('Rights policy requires a reviewed license and image digest')
             candidate['_visual_review_verified'] = visual_verified
             decoded = _decode(raw, bool(candidate.get('allow_flat')))
             if approved:
@@ -212,6 +211,10 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                 digest = hashlib.sha256(raw).hexdigest()
             else:
                 resolution_audit = {'status': 'disabled_by_spec'}
+            rights_audit = assess_image_rights(candidate, metadata, digest, visual_verified)
+            if rights_policy == 'reviewed_only' and not rights_audit['evidence_record_complete']:
+                raise ValueError('Rights policy requires a reviewed license and image digest with '
+                                 'consistent evidence: ' + '; '.join(rights_audit['errors'])[:250])
             if min(decoded.size) < int(candidate.get('min_dimension', 250)):
                 raise ValueError('Dimensions below required minimum')
             score = _quality(candidate, decoded)
@@ -227,7 +230,9 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                         width=decoded.width, height=decoded.height,
                         resolution_source=resolution_audit,
                         color_management=decoded.info.get('color_management', {}),
-                        license=license_name, rights_reviewed=rights_reviewed,
+                        license=license_name,
+                        rights_reviewed=rights_audit['evidence_record_complete'],
+                        rights_evidence=rights_audit,
                         visual_review_verified=visual_verified)
             proof_images[pos] = decoded
             proof_info[pos].update(source=candidate.get('source') or candidate.get('url') or url,
@@ -264,8 +269,10 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'caption': candidate.get('caption', ''), 'dimensions': image.size,
         'sha256': hashlib.sha256(raw).hexdigest(),
         'license': license_name, 'license_url': candidate.get('license_url') or metadata.get('LicenseUrl', ''),
-        'rights_reviewed': candidate.get('rights_reviewed') is True,
-        'rights_review_required': candidate.get('rights_reviewed') is not True,
+        'rights_reviewed': selected['rights_evidence']['evidence_record_complete'],
+        'rights_review_asserted': candidate.get('rights_reviewed') is True,
+        'rights_review_required': not selected['rights_evidence']['evidence_record_complete'],
+        'rights_evidence': selected['rights_evidence'],
         'visual_review_verified': candidate.get('_visual_review_verified') is True,
         'reviewed_sha256': candidate.get('reviewed_sha256', ''),
         'review_proof': review_proof,

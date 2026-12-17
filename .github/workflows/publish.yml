@@ -17,6 +17,7 @@ on:
       - experimental_layout.py
       - image_composition.py
       - image_choices.py
+      - rights_review.py
       - source_transport.py
       - color_management.py
       - prepress.py

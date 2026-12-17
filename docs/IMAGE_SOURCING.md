@@ -99,6 +99,34 @@ a selected candidate includes `rights_reviewed: true`, an identified
 identification refer to the exact downloaded bytes. This flag is an editor assertion, not an automatic legal judgment.
 Wikimedia Commons metadata alone never sets it.
 
+**Rights evidence hardening (sprint milestone 15):** The original strict gate
+accepted any nonempty `license` string, even `unknown` or `All rights reserved`,
+once the editor set `rights_reviewed: true`. That is no longer sufficient.
+The `reviewed_only` gate now demands *all* of:
+
+1. An exact-byte `reviewed_sha256`, `visually_reviewed: true`,
+   `rights_reviewed: true`, a substantive `review_note`, an identifiable
+   `credit`, and a public HTTPS `source` page.
+2. A supported, coherent license declaration: `CC0 1.0`, `CC BY 4.0`,
+   `CC BY-SA 4.0` with the matching canonical Creative Commons license URL;
+   or `Public domain` plus `rights_evidence_url` and a substantive
+   `public_domain_basis`; or `rights-holder permission` with
+   `rights_evidence_url`, `permission_grantor`, and `permission_scope`
+   of `print_and_digital` or `all_media`. Restricted, unknown and ambiguous
+   licenses fail rather than being considered release-ready.
+3. No contradiction between the explicitly declared license and available
+   machine-readable source license metadata.
+
+Each image records `rights_evidence` with explicit errors, cautions, its
+actual source-byte digest, and `legal_clearance_certified: false`.
+The manifest's `rights_review_summary` lists pending chapters and
+evidence-complete counts. Importantly, an evidence-complete record is **only
+an internally consistent human declaration**, never proof that the declaring
+editor actually possesses rights, that source metadata is true, or that share-alike
+and attribution obligations were fulfilled. Licenses not in the conservative
+allowlist require a different manual approval procedure. By default `review`
+still builds proofs with clearly visible unresolved rights warnings.
+
 **Editorial proof:** If more than one candidate is supplied, the builder creates
 `output/qa_candidates/section_XX_review.pdf`. This is a landscape sheet with
 large authentic candidate photographs side by side, provisional selection,
