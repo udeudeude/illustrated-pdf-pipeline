@@ -8,7 +8,7 @@ import hashlib
 import math
 from io import BytesIO
 from pathlib import Path
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit, parse_qsl, urlunsplit
 
 from bs4 import BeautifulSoup
 from PIL import Image, ImageOps, ImageStat
@@ -61,7 +61,21 @@ def _commons(candidate, get):
     if not pages or 'imageinfo' not in pages[0]:
         raise ValueError('Commons file has no imageinfo: ' + title)
     details = pages[0]['imageinfo'][0]
-    return _normalize(details.get('thumburl') or details['url']), _metadata(details)
+    # Wikimedia may append referral/tracking arguments to otherwise stable
+    # upload URLs. Preserve transformation parameters such as width; only
+    # discard explicit UTM tracking. Retain the original as a verified fallback
+    # if a transient thumbnail CDN route fails.
+    def clean(link):
+        parsed = urlsplit(_normalize(link))
+        kept = [(k,v) for k,v in parse_qsl(parsed.query,keep_blank_values=True)
+                if not k.lower().startswith('utm_')]
+        return urlunsplit((parsed.scheme,parsed.netloc,parsed.path,
+                           urlencode(kept),parsed.fragment))
+    primary = clean(details.get('thumburl') or details['url'])
+    alternate = clean(details['url'])
+    metadata = _metadata(details)
+    metadata['_fallback_download_urls'] = ([alternate] if alternate != primary else [])
+    return primary, metadata
 
 
 def _candidate_image(candidate, get, source_url):
@@ -159,7 +173,24 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             license_name = candidate.get('license') or metadata.get('LicenseShortName', '')
             license_url = candidate.get('license_url') or metadata.get('LicenseUrl', '')
             rights_reviewed = candidate.get('rights_reviewed') is True
-            raw = get(url).content
+            downloads = [url] + metadata.pop('_fallback_download_urls', [])
+            errors = []
+            raw = None
+            for possible_url in downloads:
+                try:
+                    raw = get(possible_url).content
+                    url = possible_url
+                    break
+                except (RuntimeError, ValueError, OSError) as problem:
+                    errors.append(str(problem)[:110])
+            if raw is None:
+                raise RuntimeError('All original-host image URLs failed: '+
+                                   '; '.join(errors)[:300])
+            if len(errors):
+                desc['download_fallback'] = {
+                    'previous_errors': errors,
+                    'successful_url': url,
+                    'verified_bytes': True}
             digest = hashlib.sha256(raw).hexdigest()
             approved = candidate.get('reviewed_sha256', '')
             if approved and (not isinstance(approved, str) or len(approved) != 64 or
