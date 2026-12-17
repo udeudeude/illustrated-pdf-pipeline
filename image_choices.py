@@ -200,7 +200,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             if approved and digest.lower() != approved.lower():
                 raise ValueError('Source bytes changed since editorial image review')
             visual_verified = bool(approved and candidate.get('visually_reviewed') is True)
-             candidate['_visual_review_verified'] = visual_verified
+            candidate['_visual_review_verified'] = visual_verified
             decoded = _decode(raw, bool(candidate.get('allow_flat')))
             if approved:
                 resolution_audit = {'status': 'hash_pinned_original_preserved'}
