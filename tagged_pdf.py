@@ -48,7 +48,7 @@ def _reader_asset_fetcher(reader_dir):
     WeasyPrint may otherwise fetch external styles or pictures referenced by
     HTML. This renderer needs only prepared local JPEGs.
     """
-    from weasyprint.urls import default_url_fetcher
+    from weasyprint import default_url_fetcher
 
     allowed_root = (Path(reader_dir) / "reader-assets").resolve()
     def fetch(url, *args, **kwargs):
@@ -91,8 +91,6 @@ def audit_tagged_reading_pdf(path, expected_alternatives, language):
         if headings < len(expected_alternatives) + 2:
             raise RuntimeError("Tagged PDF has too few semantic headings")
         image_xrefs = {im[0] for page in doc for im in page.get_images(full=True)}
-        if len(image_xrefs) < len(set(expected_alternatives)) and not image_xrefs:
-            raise RuntimeError("Tagged reading PDF is missing source photographs")
         if len(image_xrefs) < 1:
             raise RuntimeError("Tagged reading PDF contains no source image bytes")
         if not all(any(s.strip() for s in page.get_text().splitlines()) for page in doc):
