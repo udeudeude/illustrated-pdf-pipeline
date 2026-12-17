@@ -36,6 +36,15 @@
             "commons_title": "File:Marcel Duchamp, 1917, Fountain, photograph by Alfred Stieglitz.jpg",
             "editorial_priority": 5,
             "alt_text": "Black and white photograph of an inverted urinal exhibited against a textured backdrop."
+          },
+          {
+            "resolve": "commons",
+            "commons_title": "File:Duchamp Fountaine.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:Duchamp_Fountaine.jpg",
+            "caption": "Marcel Duchamp, Fountain (1917), historic reproduction of Alfred Stieglitz's photograph.",
+            "credit": "Alfred Stieglitz / Wikimedia Commons",
+            "editorial_priority": 4,
+            "alt_text": "Historic black-and-white reproduction of Stieglitz's photograph showing the signed urinal."
           }
         ],
         "discover": {

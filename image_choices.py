@@ -153,6 +153,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     if not isinstance(options, list) or len(options) > MAX_CANDIDATES:
         raise ValueError('Require at most 12 curated candidate images')
     options = list(options)
+    curated_count = len(options)
     discovery_audit = None
     if 'discover' in item:
         try:
@@ -274,6 +275,13 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             f"{r['candidate']}: {r.get('reason', 'rejected')}" for r in diagnostics))
     best = max(qualified, key=lambda e: (e[0], e[1]))
     score, neg_pos, image, raw, candidate, url, metadata, selected = best
+    if curated_count and 'discovery_rank' in candidate and not item.get(
+            'allow_unreviewed_discovery_selection', False):
+        raise RuntimeError(
+            'All curator-preferred images were unavailable or outranked by '
+            'an unreviewed search result; refusing silent substitution. '
+            'Review and explicitly nominate the discovered photograph, '
+            'or set allow_unreviewed_discovery_selection for research-only proofs.')
     selected['status'] = 'selected'
     for report in diagnostics:
         if report is not selected and report['status'] == 'qualified':

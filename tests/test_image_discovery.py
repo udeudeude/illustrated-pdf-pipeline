@@ -128,6 +128,23 @@ class CommonsDiscoveryTests(unittest.TestCase):
                 choose_image({"discover":{"provider":"commons","query":"Duchamp Fountain"}},
                              1,self.source,lambda c:None,folder,"reviewed_only")
 
+    def test_unreviewed_discovery_cannot_silently_replace_failed_curated_source(self):
+        def missing_curated(url):
+            if url=="https://curated.example/photograph.png":
+                raise RuntimeError("HTTP 429 from curated image host")
+            return self.source(url)
+        with tempfile.TemporaryDirectory() as folder:
+            spec={"candidates":[{"url":"https://curated.example/photograph.png",
+                                 "editorial_priority":5}],
+                  "discover":{"provider":"commons","query":"Duchamp Fountain","limit":2}}
+            with self.assertRaisesRegex(RuntimeError,"refusing silent substitution"):
+                choose_image(spec,1,missing_curated,lambda c:c["url"],folder)
+            spec["allow_unreviewed_discovery_selection"]=True
+            _,meta=choose_image(spec,1,missing_curated,lambda c:c["url"],folder)
+            self.assertEqual(meta["selected_candidate"],2)
+            self.assertTrue(meta["candidate_reports"][1]["discovery_rank"]==1)
+            self.assertTrue(meta["rights_review_required"])
+
     def test_accessible_reader_rejects_unreviewed_discovery_alt_mismatch(self):
         from unittest.mock import patch
         from publish import publication

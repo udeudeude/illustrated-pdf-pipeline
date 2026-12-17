@@ -19,9 +19,15 @@ def verify(manifest_path, pdf_path, proof_path):
         raise AssertionError("Search ranking was falsely declared semantic verification")
     if discovery.get("added_after_deduplication", 0) < 1:
         raise AssertionError("No alternate image source was discovered")
-    if chosen["selected_candidate"] != 1 or not chosen["source"].endswith(
-            "Fountain,_photograph_by_Alfred_Stieglitz.jpg"):
-        raise AssertionError("Unreviewed search displaced the explicitly curated photograph")
+    if chosen["selected_candidate"] not in (1,2) or chosen["candidate_reports"][
+            chosen["selected_candidate"]-1].get("discovery_rank"):
+        raise AssertionError("Unreviewed search displaced both curator-specified photographs")
+    approved_sources = (
+        "Fountain,_photograph_by_Alfred_Stieglitz.jpg",
+        "File:Duchamp_Fountaine.jpg"
+    )
+    if not any(chosen["source"].endswith(suffix) for suffix in approved_sources):
+        raise AssertionError("Selected image was not an expressly nominated Stieglitz photograph")
     if not chosen["rights_review_required"] or chosen.get("visual_review_verified"):
         raise AssertionError("An unreviewed image was incorrectly marked approved")
     reports = chosen["candidate_reports"]

@@ -179,6 +179,21 @@ WebP or TIFF file-title results are shortlisted. The remaining candidates may be
 hand-picked via `"candidates":[...]`; curated candidates retain first positions,
 and repeated exact Commons file titles are deduplicated.
 
+**Curated source outage and fail-closed preview:** If `candidates` supplies one or
+more explicitly nominated sources, the publisher normally **refuses to
+replace them silently** with a text-search hit, even when every curated
+download fails with HTTP 429 or a higher-scoring search image appears.
+The error preserves the original failure rather than miscaptioning an
+unrelated photograph. Only a consciously authored research-only specification
+may set `"allow_unreviewed_discovery_selection":true` to see a provisional
+search result, which remains subject to full visual/rights review and to the
+strict release policy. The live example deliberately lists **two independently
+checked representations of Alfred Stieglitz's original 1917 photograph**,
+because a Commons upload endpoint can return a temporary HTTP 429 on one file.
+Both retain separately identified Commons source pages and creators. This
+is source *redundancy with visual identity review*, not a license to substitute
+any vaguely related title.
+
 **No semantic image recognition is performed.** Full-text or title matches can
 depict the wrong object or a later replica. Search photographs are provisional
 until a human opens the generated review proof, checks each file's subject,
