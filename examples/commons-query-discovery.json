@@ -1,0 +1,53 @@
+{
+  "title": "Radio Star / Fountain",
+  "subtitle": "A source-search proof with human-curated final illustration",
+  "design": "editorial",
+  "edition": "screen",
+  "output": "commons-query-discovery.pdf",
+  "sections": [
+    {
+      "title": "Radio Star",
+      "eyebrow": "ELECTRONICS / OBJECT STUDY",
+      "body": "Radio Star is a hands-on electronics kit with an FM receiver, a loudspeaker and antenna experiments. Its product photograph is drawn directly from the publisher's site.",
+      "image": {
+        "url": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "resolve": "og:image",
+        "source": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "caption": "HackerBox 0066, Radio Star; official kit product photograph.",
+        "credit": "HackerBoxes",
+        "alt_text": "Electronics kit components laid out in a product photograph."
+      },
+      "facts": [
+        "Physical kit with radio and antenna experiments",
+        "Photograph supplied by the manufacturer's website"
+      ]
+    },
+    {
+      "title": "Fountain",
+      "eyebrow": "ART HISTORY / SOURCE RESEARCH",
+      "body": "Marcel Duchamp's 1917 work Fountain is known in part through Alfred Stieglitz's photograph. The chapter uses an expressly nominated Commons source; a live Wikimedia Commons query supplies alternative photographs for comparison in a separate review proof. Search ranking is not treated as subject recognition.",
+      "image": {
+        "caption": "Marcel Duchamp, Fountain (1917), photographed by Alfred Stieglitz.",
+        "credit": "Alfred Stieglitz / Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Marcel_Duchamp,_1917,_Fountain,_photograph_by_Alfred_Stieglitz.jpg",
+        "candidates": [
+          {
+            "resolve": "commons",
+            "commons_title": "File:Marcel Duchamp, 1917, Fountain, photograph by Alfred Stieglitz.jpg",
+            "editorial_priority": 5,
+            "alt_text": "Black and white photograph of an inverted urinal exhibited against a textured backdrop."
+          }
+        ],
+        "discover": {
+          "provider": "commons",
+          "query": "Marcel Duchamp Fountain Stieglitz",
+          "limit": 3
+        }
+      },
+      "facts": [
+        "Original object no longer survives",
+        "Alternative source search results are research candidates, not verified depictions"
+      ]
+    }
+  ]
+}

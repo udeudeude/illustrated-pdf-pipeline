@@ -18,6 +18,7 @@ on:
       - experimental_layout.py
       - image_composition.py
       - image_choices.py
+      - image_discovery.py
       - rights_review.py
       - source_transport.py
       - color_management.py
@@ -59,6 +60,10 @@ jobs:
           python tests/focal_composition_demo.py
           python publish.py examples/experimental-dossier.json
           python scripts/verify_publication.py output/experimental-dossier.pdf examples/experimental-dossier.json output/manifest.json
+          python publish.py examples/commons-query-discovery.json
+          python scripts/verify_publication.py output/commons-query-discovery.pdf examples/commons-query-discovery.json output/manifest.json
+          test -s output/qa_candidates/section_02_review.pdf
+          python scripts/verify_commons_discovery.py output/manifest.json output/commons-query-discovery.pdf output/qa_candidates/section_02_review.pdf
       - name: Independent PDF/UA-1 machine audit (human review still required)
         run: |
           test -s output/qa_accessible/accessible-editorial-tagged.pdf

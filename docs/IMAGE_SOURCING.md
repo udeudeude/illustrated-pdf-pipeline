@@ -168,6 +168,33 @@ a high mechanical candidate score. Future work: independent human examination of
 source-specific rights restrictions, systematic subject-relevance research,
 and richer source/provider integrations beyond the current resolvers.
 
+
+## Bounded Commons search discovery (sprint)
+
+A section may supply `"discover":{"provider":"commons","query":"Marcel Duchamp Fountain Stieglitz","limit":3}`.
+The publisher calls the official Commons MediaWiki file-search interface and turns up
+to six search hits into candidates, with each original file page, Commons imageinfo
+metadata, original bytes, digest, and comparison sheet preserved. Only PNG, JPEG,
+WebP or TIFF file-title results are shortlisted. The remaining candidates may be
+hand-picked via `"candidates":[...]`; curated candidates retain first positions,
+and repeated exact Commons file titles are deduplicated.
+
+**No semantic image recognition is performed.** Full-text or title matches can
+depict the wrong object or a later replica. Search photographs are provisional
+until a human opens the generated review proof, checks each file's subject,
+accuracy, creator and license, and pins a selected image using `reviewed_sha256`.
+If discovery fails while curated candidates exist, the publisher retains the
+curated options and records `source_discovery.status: "unavailable"`; with no
+fallback it fails closed. The strict `reviewed_only` policy rejects unreviewed
+discovery hits. The manifest includes the query, search URL, proposed file
+titles, de-duplicated count, fallback errors and `semantic_match_verified:false`.
+
+Live example: `examples/commons-query-discovery.json` intentionally gives its
+historical photograph a high curated editorial priority while searching for
+possible alternatives. The **selected photograph is not determined by a
+Commons text-match alone**. Treat the alternative comparison pages as internal
+research proofs, not permission to distribute or factual identity verification.
+
 ## Transport safety and resource bounds (sprint hardening)
 
 Source retrieval now uses source_transport.get_https for direct images,
@@ -186,6 +213,9 @@ Open Graph HTML, Commons metadata, original-photo recovery, and failover:
 
 Offline tests exercise redirect controls, streamed oversize bodies, transient
 failure recovery, and real Response JSON compatibility. GitHub Actions
-publishing verifies real online source hosts. The transport **does not**
-provide DNS pinning or fully prevent DNS rebinding and malicious proxies.
-A stronger trust boundary requires runner egress restrictions.
+publishing verifies real online source hosts. The transport **does** validate all resolved public IPv4/IPv6 addresses
+and connects to the approved numeric address with the original TLS hostname.
+It disables environmental proxies and rejects mixed private/public answers;
+these protections were introduced in the DNS-rebinding hardening milestone.
+It is still not a substitute for isolated runner egress rules, and third-party
+websites remain untrusted.

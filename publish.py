@@ -109,6 +109,15 @@ def publication(spec):
     if not sections: raise ValueError("At least one section required")
     assets=[acquire(s["image"],i+1,spec.get("rights_policy","review"))
             for i,s in enumerate(sections)]
+    if spec.get("accessible_reader"):
+        for chapter,(_, meta) in enumerate(assets,1):
+            chosen = next((c for c in meta.get("candidate_reports",[])
+                           if c.get("status")=="selected"), {})
+            if chosen.get("discovery_rank") and not meta.get("visual_review_verified"):
+                raise ValueError(
+                    f"Chapter {chapter}: search-discovered photograph has no byte-pinned "
+                    "visual approval. Name a reviewed source explicitly before supplying "
+                    "human-authored alternative text for an accessible edition.")
     edition=spec.get("edition","screen")
     if edition not in ("screen","print"): raise ValueError("Unknown edition")
     press_opts=spec.get("press")
