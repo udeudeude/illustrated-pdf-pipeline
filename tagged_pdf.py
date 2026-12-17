@@ -36,8 +36,8 @@ PRINT_CSS = """
     a { text-decoration-thickness: .5pt; }
     .plate { gap: 6mm; }
     .prose { font-size: 10.8pt; }
-    figure img { max-height: 85mm; }
-    figcaption { font-size: 8pt; }
+    figure img { max-height: 65mm; }
+    figcaption { font-size: 8pt; line-height: 1.35; }
     /* A section title must not be abandoned before its photograph. */
     .entry-head { break-inside: avoid; break-after: avoid; }
     .entry-head h2 { break-after: avoid; }
@@ -50,7 +50,7 @@ PRINT_CSS = """
     /* Actual columns rather than grid tracks: 14 short references belong
        with their chapter, not orphaned in a second mostly blank page. */
     .facts ol { display: block !important; columns: 2; column-gap: 8mm; padding-left: 5mm; }
-    .facts li { break-inside: avoid; padding: 0 0 2mm 0; font-size: 9.2pt; }
+    .facts li { break-inside: avoid; padding: 0 0 0.8mm 0; font-size: 9.2pt; line-height: 1.25; }
     .facts { break-inside: auto; margin: 4mm 0 0 !important; padding: 3mm 0 0 !important; }
     .facts h3 { break-after: avoid; margin-bottom: 3mm; }
 
