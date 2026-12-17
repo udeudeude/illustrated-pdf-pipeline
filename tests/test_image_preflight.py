@@ -66,6 +66,39 @@ class ImagePreparationTests(unittest.TestCase):
                 prepare_raster(image, bad)
 
 
+    def test_cropped_image_requires_review_of_final_pixels(self):
+        from image_choices import choose_image
+        import hashlib
+        image = Image.new("RGB", (500, 400))
+        for x in range(500):
+            for y in range(400):
+                image.putpixel((x,y), (x % 256, y % 256, (x+y) % 256))
+        buf = io.BytesIO()
+        image.save(buf, format="PNG")
+        raw = buf.getvalue()
+        sha = hashlib.sha256(raw).hexdigest()
+        class Response:
+            content = raw
+        get = lambda url: Response()
+        source = lambda candidate: candidate["url"]
+        crop = {"aspect": 1, "focus": [0.8, 0.5]}
+        with tempfile.TemporaryDirectory() as folder:
+            image_spec = {"url":"https://example.test/picture", "crop":crop,
+                          "visually_reviewed":True, "reviewed_sha256":sha,
+                          "rights_reviewed":True, "license":"CC0"}
+            _, preliminary = choose_image(image_spec,1,get,source,folder)
+            self.assertFalse(preliminary["visual_review_verified"])
+            prepared_sha = preliminary["prepared_sha256"]
+            image_spec["reviewed_preparation_sha256"] = prepared_sha
+            _, approved = choose_image(image_spec,2,get,source,folder,"reviewed_only")
+            self.assertTrue(approved["visual_review_verified"])
+            self.assertEqual(approved["prepared_sha256"], prepared_sha)
+            image_spec["crop"] = {"aspect":1, "focus":[0.1,0.5]}
+            with self.assertRaisesRegex(RuntimeError,"Prepared pixels changed"):
+                choose_image(image_spec,3,get,source,folder,"reviewed_only")
+
+
+
 class PreflightTests(unittest.TestCase):
     def make_pdf(self, folder, pixels=100, width_pts=400):
         path=Path(folder)/"fixture.pdf"
