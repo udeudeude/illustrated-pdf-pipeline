@@ -60,7 +60,11 @@ def render_candidate_proof(path, reports, images, metadata, selected, title):
     c = canvas.Canvas(str(path), pagesize=(W,H), pageCompression=1)
     c.setTitle("Image candidate editorial proof | " + str(title))
     c.setAuthor("Illustrated PDF Pipeline")
-    count = len(reports)
+    # Lead with photographic evidence. Rejected URLs remain documented but
+    # never displace a real photograph with a half-page blank placeholder.
+    ordered = ([r for r in reports if int(r["candidate"]) in images] +
+               [r for r in reports if int(r["candidate"]) not in images])
+    count = len(ordered)
     for start in range(0, count, 2):
         page_no = start // 2 + 1
         pages = (count + 1) // 2
@@ -74,7 +78,7 @@ def render_candidate_proof(path, reports, images, metadata, selected, title):
         c.drawRightString(W-39,H-79,"EDITORIAL PROOF  /  NOT PUBLICATION CLEARANCE")
         c.setFont("Helvetica",8)
         c.drawRightString(W-39,30,f"SHEET {page_no:02d} / {pages:02d}")
-        for col, report in enumerate(reports[start:start+2]):
+        for col, report in enumerate(ordered[start:start+2]):
             index = int(report["candidate"])
             x = 39 + col*390
             y = 81
@@ -98,8 +102,21 @@ def render_candidate_proof(path, reports, images, metadata, selected, title):
                 c.drawImage(ImageReader(image),px+(pw-dw)/2,py+(ph-dh)/2,
                             width=dw,height=dh,mask="auto")
             else:
-                c.setFillColor(MUTED);c.setFont("Helvetica",12)
-                c.drawCentredString(px+pw/2,py+ph/2,"Image unavailable or rejected")
+                # A source rejection is a diagnostic record, not a photograph.
+                # Make that distinction visible in the editorial hierarchy.
+                c.setFillColor(HexColor("#F6EFE9"))
+                c.roundRect(px,py,pw,ph,4,fill=1,stroke=0)
+                c.setFillColor(ACCENT);c.setFont("Helvetica-Bold",12)
+                c.drawString(px+20,py+ph-43,"SOURCE EXCLUDED")
+                c.setFillColor(MUTED);c.setFont("Helvetica",9)
+                for row, line in enumerate(_wrap_label(
+                        report.get("reason") or "Image not usable",
+                        "Helvetica",9,pw-40,3)):
+                    c.drawString(px+20,py+ph-67-15*row,line)
+                c.setStrokeColor(HexColor("#D6C5BA"))
+                c.line(px+20,py+27,px+pw-20,py+27)
+                c.setFillColor(MUTED);c.setFont("Helvetica",8)
+                c.drawString(px+20,py+13,"Original source retained in audit below")
             m = metadata.get(index,{})
             c.setFillColor(INK);c.setFont("Helvetica-Bold",9.5)
             for n,line in enumerate(_wrap_label(m.get("caption") or title,
