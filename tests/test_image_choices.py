@@ -377,7 +377,15 @@ class CandidateTests(unittest.TestCase):
             self.assertIn('Candidate pixels differ',meta['candidate_reports'][0]['reason'])
             self.assertTrue(meta['candidate_reports'][1]['reference_dhash_matched'])
             self.assertEqual(meta['reference_dhash_distance_bits'],0)
-            self.assertTrue((Path(tmp)/meta['review_proof']).exists())
+            proof_path = Path(tmp)/meta['review_proof']
+            self.assertTrue(proof_path.exists())
+            # Rejected but safe raster pixels appear in a clearly labeled
+            # research proof, never in the selected publication JPEG.
+            import fitz
+            with fitz.open(proof_path) as proof:
+                self.assertEqual(len(proof),1)
+                self.assertEqual(len(proof[0].get_images(full=True)),2)
+                self.assertIn('REJECTED / VISUAL MISMATCH',proof[0].get_text())
 
     def test_visual_reference_inputs_fail_before_network(self):
         called = []
