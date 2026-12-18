@@ -89,7 +89,10 @@ def render_candidate_proof(path, reports, images, metadata, selected, title,
             c.roundRect(x,y,boxw,boxh,7,fill=1,stroke=0)
             c.setStrokeColor(HexColor("#C8CBC9"))
             c.line(x+16,y+boxh-47,x+boxw-16,y+boxh-47)
-            status = ("REJECTED / HASH MISMATCH"
+            status = ("MATTE MATCH / UNVERIFIED"
+                      if index == selected and
+                      report.get("reference_match_variant") == "uniform_matte_trim"
+                      else "REJECTED / HASH MISMATCH"
                       if report["status"] == "rejected" and
                       report.get("reference_dhash_matched") is False else
                       "EDITOR-REQUIRED / UNVERIFIED" if index == selected and required_source
@@ -147,6 +150,8 @@ def render_candidate_proof(path, reports, images, metadata, selected, title,
             c.drawString(x+16,y+57,_short(report.get("license") or "LICENSE NOT VERIFIED",70))
             c.setFillColor(ACCENT)
             note = report.get("reason") or m.get("note") or "Inspect subject relevance and rights before release."
+            if report.get("reference_match_variant") == "uniform_matte_trim":
+                note = "Only hash comparison discounts uniform matte; actual pixels unchanged."
             duplicate = report.get("perceptual_duplicate_of")
             if duplicate:
                 note = f"POSSIBLE SAME PHOTO AS {duplicate:02d} / " + note
