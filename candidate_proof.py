@@ -47,13 +47,15 @@ def _wrap_label(value, font, size, width, max_lines=2):
     return lines[:max_lines]
 
 
-def render_candidate_proof(path, reports, images, metadata, selected, title):
+def render_candidate_proof(path, reports, images, metadata, selected, title,
+                           required_source=None):
     """Write an A4-landscape proof with two large image cards per page.
 
     reports: candidate evaluation records in source order
     images: index -> decoded PIL image for candidates successfully retrieved
     metadata: index -> origin/creator/note; all strings are provenance only
     selected: 1-based index of the engine's provisional image choice.
+    required_source: optional exact editorial source URL, NOT a verification claim.
     """
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -87,7 +89,8 @@ def render_candidate_proof(path, reports, images, metadata, selected, title):
             c.roundRect(x,y,boxw,boxh,7,fill=1,stroke=0)
             c.setStrokeColor(HexColor("#C8CBC9"))
             c.line(x+16,y+boxh-47,x+boxw-16,y+boxh-47)
-            status = ("PROVISIONAL CHOICE" if index == selected else
+            status = ("EDITOR-REQUIRED / UNVERIFIED" if index == selected and required_source
+                      else "PROVISIONAL CHOICE" if index == selected else
                       "ALTERNATE" if report["status"] != "rejected" else "REJECTED")
             c.setFillColor(ACCENT if index == selected else MUTED)
             c.setFont("Helvetica-Bold",10)
@@ -143,7 +146,7 @@ def render_candidate_proof(path, reports, images, metadata, selected, title):
             if src.startswith("https://"):
                 c.linkURL(src,(x+14,y+12,x+boxw-14,y+29),relative=0)
         c.setFillColor(MUTED);c.setFont("Helvetica",8)
-        c.drawString(40,47,"Provisional mechanical ranking is NOT visual subject verification or copyright clearance.")
+        c.drawString(40,47,"Source selection is NOT visual subject verification or copyright clearance.")
         c.showPage()
     c.save()
     return str(path)
