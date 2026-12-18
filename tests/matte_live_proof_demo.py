@@ -69,6 +69,7 @@ if ORIGINAL.exists():
             {"url":"https://qa.invalid/source-original.jpg",
              "source":SOURCE,
              "editorial_priority":0,
+             "comparison_control":True,
              "prefer_original_resolution":False,
              "caption":"Original online-source pixels, before adding a synthetic border",
              "credit":"Dorothea Lange / Library of Congress",
@@ -90,8 +91,9 @@ if ORIGINAL.exists():
         if pdf.page_count != 1 or len(pdf[0].get_images(full=True)) < 2:
             raise AssertionError("Missing one of the real-photo proof images")
         visible_text = pdf[0].get_text()
-        if "MATTE MATCH / UNVERIFIED" not in visible_text or \
-                "QA SIMULATION" not in visible_text:
+        if ("MATTE MATCH / UNVERIFIED" not in visible_text or
+                "REFERENCE CONTROL / UNVERIFIED" not in visible_text or
+                "QA SIMULATION" not in visible_text):
             raise AssertionError("Comparison does not disclose simulated matte")
         pdf[0].get_pixmap(matrix=fitz.Matrix(1.5, 1.5)).save(
             OUTPUT / "matte_reference_page_01.png")
