@@ -234,7 +234,7 @@ class ArchiveSearchTests(unittest.TestCase):
             render_candidate_proof(path, reports, images, info, 1,
                                    "Lange archive", required_source=self.A)
             with fitz.open(path) as proof:
-                text = proof[0].get_text()
+                text = " ".join(proof[0].get_text().split())
                 for fragment in ("Destitute pea pickers in California",
                                  "Mother of seven children",
                                  "Age thirty-two. Nipomo, California",
