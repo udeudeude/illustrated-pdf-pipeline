@@ -105,6 +105,7 @@ class ArchiveSearchTests(unittest.TestCase):
                 links = [link.get("uri") for page in proof for link in page.get_links()]
                 self.assertEqual(len(links), 2)
                 self.assertEqual(set(links), {self.A, self.B})
+                self.assertIn("UNVERIFIED", proof[0].get_text())
 
     def test_archival_search_does_not_inherit_misleading_parent_creator_or_caption(self):
         with tempfile.TemporaryDirectory() as folder:
