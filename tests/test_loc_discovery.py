@@ -230,5 +230,70 @@ class ArchiveSearchTests(unittest.TestCase):
             self.assertEqual(meta["source_discovery"]["added_after_deduplication"], 1)
 
 
+    def test_required_catalog_source_beats_larger_mechanical_alternative(self):
+        # B has more pixels, but the editor explicitly requested catalog item A.
+        with tempfile.TemporaryDirectory() as folder:
+            _, automatic = choose_image(
+                {"discover": {"provider": "loc", "query": "historic bridges"}},
+                1, self.getter, lambda c: c["url"], folder)
+            self.assertEqual(automatic["source"], self.B)
+            _, selected = choose_image(
+                {"discover": {"provider": "loc", "query": "historic bridges"},
+                 "required_source": self.A},
+                2, self.getter, lambda c: c["url"], folder)
+            self.assertEqual(selected["selected_candidate"], 1)
+            self.assertEqual(selected["source"], self.A)
+            self.assertEqual(selected["required_source"], self.A)
+            self.assertTrue(selected["source_identity_match"])
+            self.assertFalse(selected["source_identity_is_visual_verification"])
+            self.assertFalse(selected["visual_review_verified"])
+            self.assertEqual(selected["candidate_reports"][0]["selection_basis"],
+                             "required_source_match")
+            self.assertIn("not automatically verified", selected["selection_method"])
+            with fitz.open(Path(folder) / selected["review_proof"]) as proof:
+                self.assertIn("EDITOR-REQUIRED / UNVERIFIED", proof[0].get_text())
+                self.assertEqual({uri.get("uri") for page in proof
+                                  for uri in page.get_links()}, {self.A, self.B})
+                self.assertEqual(len({im[0] for page in proof
+                                      for im in page.get_images(full=True)}), 2)
+
+    def test_required_source_missing_does_not_fall_back_to_other_photograph(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(RuntimeError,
+                                        "Required editorial source unavailable"):
+                choose_image(
+                    {"discover": {"provider": "loc", "query": "historic bridges"},
+                     "required_source": "https://www.loc.gov/item/never-returned/"},
+                    1, self.getter, lambda c: c["url"], folder)
+
+    def test_required_source_download_failure_fails_closed(self):
+        def with_missing_original(url):
+            if url == "https://cdn.loc.gov/bridge.jpg":
+                raise RuntimeError("archive derivative inaccessible")
+            return self.getter(url)
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(RuntimeError,
+                                        "refusing an alternate image"):
+                choose_image(
+                    {"discover": {"provider": "loc", "query": "historic bridges"},
+                     "required_source": self.A},
+                    1, with_missing_original, lambda c: c["url"], folder)
+
+    def test_required_source_url_rejected_before_remote_work(self):
+        bad = ["http://www.loc.gov/item/2017654321/",
+               "https://user@www.loc.gov/item/2017654321/",
+               "https://www.loc.gov:bad/item/2017654321/",
+               "https://www.loc.gov/item/2017654321/#fake",
+               " https://www.loc.gov/item/2017654321/", 52]
+        for source in bad:
+            with self.subTest(source=source):
+                with self.assertRaisesRegex(ValueError, "required_source"):
+                    choose_image({"required_source": source,
+                                  "discover": {"provider": "loc",
+                                               "query": "historic bridges"}},
+                                 1, lambda _: self.fail("should reject before network"),
+                                 lambda c: c["url"], "/tmp/unused")
+
+
 if __name__ == "__main__":
     unittest.main()
