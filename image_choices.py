@@ -313,7 +313,9 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         from candidate_proof import render_candidate_proof
         proof_path = output_dir / 'qa_candidates' / f'section_{index:02d}_review.pdf'
         render_candidate_proof(proof_path, diagnostics, proof_images, proof_info,
-                               -neg_pos, candidate.get('caption') or f'Section {index}')
+                               -neg_pos, item.get('proof_title') or
+                               item.get('caption') or candidate.get('caption') or
+                               f'Section {index}')
         review_proof = str(proof_path.relative_to(output_dir))
     license_name = candidate.get('license') or metadata.get('LicenseShortName', '')
     source = candidate.get('source') or candidate.get('url', '')
