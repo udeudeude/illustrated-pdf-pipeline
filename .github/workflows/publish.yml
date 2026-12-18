@@ -29,6 +29,11 @@ on:
       - tests/**
       - requirements.txt
       - .github/workflows/publish.yml
+# A superseded branch commit must not run an entire expensive publishing suite
+# alongside its replacement. The final exact-head run still executes fully.
+concurrency:
+  group: illustrated-publish-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   publish:
     runs-on: ubuntu-latest
