@@ -61,22 +61,24 @@ class BlackInkEditionTests(unittest.TestCase):
             spec=self.prepare(folder)
             out=Path(folder)/"edition.pdf"
             audit=publish(spec,out)
-            self.assertEqual(audit["pages"],4)
+            self.assertEqual(audit["pages"],3)
             self.assertEqual(audit["images"],2)
             self.assertEqual(audit["image_modes"],["DeviceGray","DeviceGray"])
             self.assertEqual(audit["inks"],["black"])
-            self.assertEqual(audit["links"],2)
+            self.assertEqual(audit["links"],0)
+            self.assertTrue((Path(folder)/"edition-image-sources.txt").is_file())
             with fitz.open(out) as doc:
-                self.assertEqual(len(doc.get_toc()),3)
+                self.assertEqual(len(doc.get_toc()),2)
                 self.assertTrue(all(tuple(round(v) for v in p.rect[2:])
                                     ==(612,792) for p in doc))
                 self.assertIn("A landscape study",doc[2].get_text())
                 letterspaced = doc[2].get_text().replace(" ", "")
                 self.assertIn("SOURCEPHOTOGRAPH",letterspaced)
                 self.assertNotIn("ARCHIVALPHOTOGRAPH",letterspaced)
-                self.assertEqual({x["uri"] for x in doc[-1].get_links()},
-                                 {"https://example.org/archive/photo1",
-                                  "https://example.org/archive/photo2"})
+                self.assertFalse(any("Where the images came from" in p.get_text() for p in doc))
+                source_text=(Path(folder)/"edition-image-sources.txt").read_text()
+                self.assertIn("https://example.org/archive/photo1",source_text)
+                self.assertIn("https://example.org/archive/photo2",source_text)
                 images={x[0] for p in doc for x in p.get_images(full=True)}
                 self.assertEqual(len(images),2)
                 for xref in images:
@@ -88,6 +90,19 @@ class BlackInkEditionTests(unittest.TestCase):
                             val=d.get(key)
                             if isinstance(val, (tuple,list)) and len(val)>=3:
                                 self.assertLess(max(val)-min(val),0.01)
+
+    def test_explicit_source_page_remains_available_only_on_request(self):
+        with tempfile.TemporaryDirectory() as folder:
+            spec_path = self.prepare(folder)
+            spec = json.loads(spec_path.read_text())
+            spec["include_source_page"] = True
+            spec_path.write_text(json.dumps(spec))
+            out = Path(folder)/"requested-register.pdf"
+            audit = publish(spec_path,out)
+            self.assertEqual(audit["pages"],4)
+            with fitz.open(out) as pdf:
+                self.assertIn("Where the images came from", pdf[-1].get_text())
+                self.assertEqual(len(pdf.get_toc()),3)
 
     def test_too_small_source_fails_without_artificial_upscaling(self):
         with tempfile.TemporaryDirectory() as folder:

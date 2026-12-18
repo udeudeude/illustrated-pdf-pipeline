@@ -90,14 +90,15 @@ with tempfile.TemporaryDirectory(prefix="accessible-proof-") as temporary:
         assert tagged_report["pdf_ua_certified"] is False
         with fitz.open(tagged_file) as tagged_doc:
             assert len(tagged_doc) >= 3
-            assert len(tagged_doc.get_toc()) >= 3
+            assert len(tagged_doc.get_toc()) >= 2
+            assert not any("Image sources and rights" in p.get_text() for p in tagged_doc)
             assert len({img[0] for page in tagged_doc for img in page.get_images(full=True)}) >= 2
         assert audit["language"] == "en-US"
         assert audit["accessible_html_companion"] is True
         assert audit["tagged_structure_tree"] is False
         assert audit["pdf_ua_certified"] is False
         doc = fitz.open(proof)
-        assert doc.page_count == 4
+        assert doc.page_count == 3
         assert len(doc.get_toc()) == 2
         assert len({im[0] for p in doc for im in p.get_images(full=True)}) == 2
         qa = out / "qa_accessible"

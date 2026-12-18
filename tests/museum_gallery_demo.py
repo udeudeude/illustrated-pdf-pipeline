@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory(prefix="illustrated-gallery-") as temporary:
         publish.publication(spec)
         doc=fitz.open(root/"gallery-edition.pdf")
         verify(root/"gallery-edition.pdf",specfile,root/"manifest.json")
-        assert len(doc)==4, f"Short gallery editorial should fit four pages, got {len(doc)}"
+        assert len(doc)==3, f"Short gallery editorial should fit three content pages, got {len(doc)}"
         assert len(doc.get_toc())==2
         titles=[doc[entry[2]-1].get_text() for entry in doc.get_toc()]
         assert "Radio Star" in titles[0]

@@ -38,8 +38,8 @@ def verify(manifest_path, pdf_path, comparison_path):
         photos = {x[0] for page in publication for x in page.get_images(full=True)}
         proof_photos = {x[0] for page in proof for x in page.get_images(full=True)}
         urls = [link.get("uri") for page in proof for link in page.get_links()]
-        if len(publication) != 4:
-            raise AssertionError("Short museum proof has sparse continuation pages; revise editorial composition")
+        if len(publication) != 3:
+            raise AssertionError("Two-chapter museum proof must have three content pages, with no source appendix")
         if len(photos) < 2 or len(proof_photos) < 2 or len(urls) < 2:
             raise AssertionError("Publication or comparison is missing genuine photo objects/links")
         return {"publication_pages":len(publication),

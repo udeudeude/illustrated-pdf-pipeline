@@ -11,6 +11,7 @@ from reportlab.lib.colors import HexColor
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from image_choices import choose_image
+from image_sources_txt import write_image_sources
 from source_transport import get_https
 from gallery_layout import render_gallery_chapter
 from scientific_layout import render_scientific_chapter
@@ -471,95 +472,104 @@ def publication(spec):
     # along with the chapters where the image appears; never silently discard
     # provenance when a repeated photograph has variant metadata.
     credit_records=aggregate_credits(assets,sections)
+    sources_file = ROOT / (target.stem + "-image-sources.txt")
+    write_image_sources(sources_file, spec["title"], [
+        {**meta, "title": section["title"]}
+        for section, (_, meta) in zip(sections, assets)])
+    include_source_page = spec.get("include_source_page", False)
+    if not isinstance(include_source_page, bool):
+        raise ValueError("include_source_page must be a boolean")
     # For short editorial publications, sources deserve their own illustrated
     # visual register. A source photograph is shown beside each rights record,
     # rather than hiding attribution in tiny footnotes and acres of whitespace.
-    if len(credit_records) <= 2:
-        base("credits")
-        c.setFillColor(ink);c.setFont(bold,30)
-        c.drawString(48,H-142,"IMAGE SOURCES")
-        c.setFillColor(muted);c.setFont(sans,9)
-        c.drawString(48,H-166,
-                     f"{len(credit_records)} DISTINCT IMAGES / PROVENANCE AND RIGHTS REVIEW")
-        asset_lookup={meta["sha256"]:path for path,meta in assets}
-        cy=H-222
-        for i,record in enumerate(credit_records,1):
-            c.setStrokeColor(HexColor("#C7C5BC"));c.setLineWidth(.7)
-            c.line(48,cy+17,W-48,cy+17)
-            c.setFillColor(accent);c.setFont(bold,9)
-            c.drawString(48,cy,f"SOURCE {i:02d}")
-            left_width=340
-            body_y=paragraph(c,record["caption"],48,cy-26,left_width,
-                             serif,14,18,ink,limit=4)-11
-            byline=" / ".join(record["credits"]) or "Creator not documented"
-            body_y=paragraph(c,byline,48,body_y,left_width,sans,9,14,muted,limit=4)-7
-            chapter_nums=", ".join(f"{ch['number']:02d}" for ch in record["chapters"])
-            body_y=paragraph(c,"USED IN CHAPTERS "+chapter_nums,48,body_y,
-                             left_width,bold,8.5,12,accent,limit=3)-9
-            license_text=", ".join(record["licenses"]) or "License not documented"
-            rights_line=("REVIEW REQUIRED / " if record["rights_review_required"]
-                         else "REVIEWED IN SPEC / ")+license_text
-            body_y=paragraph(c,rights_line,48,body_y,left_width,
-                             sans,8,11,ink,limit=4)-5
-            if record["modifications"]:
-                body_y=paragraph(c,"EDITORIAL CROP / original image retained",
-                                 48,body_y,left_width,bold,8,11,accent,limit=2)-4
-            for url in record["sources"]+record.get("license_urls",[]):
-                if not url.startswith("https://"): continue
-                top=body_y
-                body_y=paragraph(c,url,48,body_y,left_width,sans,7,10,muted,limit=5)-5
-                c.linkURL(url,(48,body_y+4,48+left_width,top+6),
-                          relative=0,thickness=0)
-            image_file=asset_lookup[record["sha256"]]
-            img=Image.open(image_file)
-            iw,ih=img.size
-            factor=min(118/iw,152/ih)
-            dw,dh=iw*factor,ih*factor
-            c.drawImage(str(image_file),W-48-118+(118-dw)/2,
-                        cy-148+(152-dh)/2,width=dw,height=dh)
-            cy-=226
-    else:
-        base("credits")
-        c.setFillColor(ink);c.setFont(bold,30)
-        c.drawString(48,H-142,"IMAGE CREDITS")
-        c.setFillColor(muted);c.setFont(sans,9)
-        c.drawString(48,H-165,f"{len(credit_records)} DISTINCT SOURCE IMAGES")
-        y=H-206
-        for i,record in enumerate(credit_records,1):
-            chapter_nums=", ".join(f"{ch['number']:02d}" for ch in record["chapters"])
-            title=f"{i:02d}  {record['caption']}"
-            captions=wrap(title,bold,10,W-96)
-            byline="  /  ".join(record["credits"]) or "Uncredited source"
-            bylines=wrap(byline,sans,9,W-96)
-            usage="SECTIONS "+chapter_nums
-            usages=wrap(usage,sans,8.5,W-96)
-            license_line=(("License metadata: "+", ".join(record["licenses"])) if record["licenses"]
-                          else "License: not documented")
-            if record.get("rights_review_required",True):
-                license_line+=" / RIGHTS REVIEW REQUIRED"
-            rights=wrap(license_line,sans,8,W-96)
-            sources=[line for url in record["sources"] for line in wrap(url,sans,7.5,W-96)]
-            mods=wrap(" / ".join(record["modifications"]),sans,8,W-96)
-            needed=len(captions)*15+len(bylines)*14+len(usages)*12+len(rights)*12+len(sources)*12+len(mods)*12+56
-            if y-needed<75:
-                c.showPage();base("credits")
-                c.setFillColor(ink);c.setFont(bold,24)
-                c.drawString(48,H-130,"IMAGE CREDITS / CONTINUED")
-                y=H-174
-            y=paragraph(c,title,48,y,W-96,bold,10,15,ink,limit=20)-7
-            y=paragraph(c,byline,48,y,W-96,sans,9,14,muted,limit=20)-4
-            y=paragraph(c,usage,48,y,W-96,sans,8.5,12,accent,limit=20)-6
-            y=paragraph(c,license_line,48,y,W-96,sans,8,12,muted,limit=20)-5
-            if mods:
-                y=paragraph(c," / ".join(record["modifications"]),
-                            48,y,W-96,sans,8,12,accent,limit=20)-5
-            for url in record["sources"]:
-                top=y
-                y=paragraph(c,url,48,y,W-96,sans,7.5,12,muted,limit=40)-7
-                if url.startswith("https://"):
-                    c.linkURL(url,(48,y+5,W-48,top+7),relative=0,thickness=0)
-            y-=20
-    c.showPage();c.save()
+    if include_source_page:
+        if len(credit_records) <= 2:
+            base("credits")
+            c.setFillColor(ink);c.setFont(bold,30)
+            c.drawString(48,H-142,"IMAGE SOURCES")
+            c.setFillColor(muted);c.setFont(sans,9)
+            c.drawString(48,H-166,
+                         f"{len(credit_records)} DISTINCT IMAGES / PROVENANCE AND RIGHTS REVIEW")
+            asset_lookup={meta["sha256"]:path for path,meta in assets}
+            cy=H-222
+            for i,record in enumerate(credit_records,1):
+                c.setStrokeColor(HexColor("#C7C5BC"));c.setLineWidth(.7)
+                c.line(48,cy+17,W-48,cy+17)
+                c.setFillColor(accent);c.setFont(bold,9)
+                c.drawString(48,cy,f"SOURCE {i:02d}")
+                left_width=340
+                body_y=paragraph(c,record["caption"],48,cy-26,left_width,
+                                 serif,14,18,ink,limit=4)-11
+                byline=" / ".join(record["credits"]) or "Creator not documented"
+                body_y=paragraph(c,byline,48,body_y,left_width,sans,9,14,muted,limit=4)-7
+                chapter_nums=", ".join(f"{ch['number']:02d}" for ch in record["chapters"])
+                body_y=paragraph(c,"USED IN CHAPTERS "+chapter_nums,48,body_y,
+                                 left_width,bold,8.5,12,accent,limit=3)-9
+                license_text=", ".join(record["licenses"]) or "License not documented"
+                rights_line=("REVIEW REQUIRED / " if record["rights_review_required"]
+                             else "REVIEWED IN SPEC / ")+license_text
+                body_y=paragraph(c,rights_line,48,body_y,left_width,
+                                 sans,8,11,ink,limit=4)-5
+                if record["modifications"]:
+                    body_y=paragraph(c,"EDITORIAL CROP / original image retained",
+                                     48,body_y,left_width,bold,8,11,accent,limit=2)-4
+                for url in record["sources"]+record.get("license_urls",[]):
+                    if not url.startswith("https://"): continue
+                    top=body_y
+                    body_y=paragraph(c,url,48,body_y,left_width,sans,7,10,muted,limit=5)-5
+                    c.linkURL(url,(48,body_y+4,48+left_width,top+6),
+                              relative=0,thickness=0)
+                image_file=asset_lookup[record["sha256"]]
+                img=Image.open(image_file)
+                iw,ih=img.size
+                factor=min(118/iw,152/ih)
+                dw,dh=iw*factor,ih*factor
+                c.drawImage(str(image_file),W-48-118+(118-dw)/2,
+                            cy-148+(152-dh)/2,width=dw,height=dh)
+                cy-=226
+        else:
+            base("credits")
+            c.setFillColor(ink);c.setFont(bold,30)
+            c.drawString(48,H-142,"IMAGE CREDITS")
+            c.setFillColor(muted);c.setFont(sans,9)
+            c.drawString(48,H-165,f"{len(credit_records)} DISTINCT SOURCE IMAGES")
+            y=H-206
+            for i,record in enumerate(credit_records,1):
+                chapter_nums=", ".join(f"{ch['number']:02d}" for ch in record["chapters"])
+                title=f"{i:02d}  {record['caption']}"
+                captions=wrap(title,bold,10,W-96)
+                byline="  /  ".join(record["credits"]) or "Uncredited source"
+                bylines=wrap(byline,sans,9,W-96)
+                usage="SECTIONS "+chapter_nums
+                usages=wrap(usage,sans,8.5,W-96)
+                license_line=(("License metadata: "+", ".join(record["licenses"])) if record["licenses"]
+                              else "License: not documented")
+                if record.get("rights_review_required",True):
+                    license_line+=" / RIGHTS REVIEW REQUIRED"
+                rights=wrap(license_line,sans,8,W-96)
+                sources=[line for url in record["sources"] for line in wrap(url,sans,7.5,W-96)]
+                mods=wrap(" / ".join(record["modifications"]),sans,8,W-96)
+                needed=len(captions)*15+len(bylines)*14+len(usages)*12+len(rights)*12+len(sources)*12+len(mods)*12+56
+                if y-needed<75:
+                    c.showPage();base("credits")
+                    c.setFillColor(ink);c.setFont(bold,24)
+                    c.drawString(48,H-130,"IMAGE CREDITS / CONTINUED")
+                    y=H-174
+                y=paragraph(c,title,48,y,W-96,bold,10,15,ink,limit=20)-7
+                y=paragraph(c,byline,48,y,W-96,sans,9,14,muted,limit=20)-4
+                y=paragraph(c,usage,48,y,W-96,sans,8.5,12,accent,limit=20)-6
+                y=paragraph(c,license_line,48,y,W-96,sans,8,12,muted,limit=20)-5
+                if mods:
+                    y=paragraph(c," / ".join(record["modifications"]),
+                                48,y,W-96,sans,8,12,accent,limit=20)-5
+                for url in record["sources"]:
+                    top=y
+                    y=paragraph(c,url,48,y,W-96,sans,7.5,12,muted,limit=40)-7
+                    if url.startswith("https://"):
+                        c.linkURL(url,(48,y+5,W-48,top+7),relative=0,thickness=0)
+                y-=20
+        c.showPage()
+    c.save()
     # Natural language is declared but is not a substitute for PDF tagging.
     declare_pdf_language(target,language)
 
@@ -580,7 +590,7 @@ def publication(spec):
         tagged_result=write_tagged_reading_pdf(
             reader, tagged_target,
             [section["image"]["alt_text"].strip() for section in sections],
-            language)
+            language, include_source_page=include_source_page)
         (ROOT/"tagged_pdf_report.json").write_text(
             json.dumps(tagged_result,indent=2),encoding="utf-8")
         with fitz.open(str(tagged_target)) as tagged_document:
@@ -589,7 +599,7 @@ def publication(spec):
                     str(ROOT/f"{tagged_target.stem}_page_{index:02d}.png"))
     audit=pdf_accessibility_audit(target,reader_available=reader is not None)
     (ROOT/"accessibility_report.json").write_text(json.dumps(audit,indent=2))
-    manifest={"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets],"credit_records":credit_records,"unique_credits":len(credit_records)}
+    manifest={"image_sources_txt":sources_file.name,"include_source_page":include_source_page,"title":spec["title"],"pages":len(pdf),"embedded_images":len(distinct),"unique_source_images":unique_sources,"image_pages":photographed_pages,"required_images":len(assets),"edition":edition,"design":design,"images":[meta for _,meta in assets],"credit_records":credit_records,"unique_credits":len(credit_records)}
     manifest["accessibility"]={
         "pdf_audit":"accessibility_report.json",
         "tagged_pdf_verified":False,

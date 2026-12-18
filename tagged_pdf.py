@@ -98,7 +98,7 @@ def _reader_asset_fetcher(reader_dir):
 
     return ApprovedImages(reader_dir)
 
-def audit_tagged_reading_pdf(path, expected_alternatives, language):
+def audit_tagged_reading_pdf(path, expected_alternatives, language, include_source_page=False):
     """Check actual structure elements, figure alternatives and source images."""
     with fitz.open(str(path)) as doc:
         if not doc.page_count:
@@ -128,8 +128,11 @@ def audit_tagged_reading_pdf(path, expected_alternatives, language):
             raise RuntimeError("One or more PDF figures lack alternative descriptions")
         if sorted(alternatives) != sorted(expected_alternatives):
             raise RuntimeError("PDF figure alternatives differ from authored source descriptions")
-        if headings < len(expected_alternatives) + 2:
+        if headings < len(expected_alternatives) + 1 + int(include_source_page):
             raise RuntimeError("Tagged PDF has too few semantic headings")
+        if not include_source_page and any(
+                "Image sources and rights" in page.get_text() for page in doc):
+            raise RuntimeError("Unrequested image-source appendix in tagged reading PDF")
         image_xrefs = {im[0] for page in doc for im in page.get_images(full=True)}
         if len(image_xrefs) < 1:
             raise RuntimeError("Tagged reading PDF contains no source image bytes")
@@ -158,7 +161,7 @@ def audit_tagged_reading_pdf(path, expected_alternatives, language):
         }
 
 
-def write_tagged_reading_pdf(reader_html, destination, authored_alternatives, language):
+def write_tagged_reading_pdf(reader_html, destination, authored_alternatives, language, include_source_page=False):
     """Write a second accessible-structure PDF using only offline approved assets."""
     from weasyprint import CSS, HTML
     reader_html = Path(reader_html).resolve()
@@ -173,7 +176,12 @@ def write_tagged_reading_pdf(reader_html, destination, authored_alternatives, la
     from weasyprint.urls import FatalURLFetchingError
     try:
         HTML(filename=str(reader_html), url_fetcher=_reader_asset_fetcher(reader_html.parent)
-             ).write_pdf(str(destination), stylesheets=[CSS(string=PRINT_CSS)], pdf_tags=True, pdf_variant="pdf/ua-1")
+             ).write_pdf(str(destination), stylesheets=[
+                 CSS(string=PRINT_CSS),
+                 CSS(string="" if include_source_page else
+                     "@media print { .sources { display: none !important; } }")
+             ], pdf_tags=True, pdf_variant="pdf/ua-1")
     except FatalURLFetchingError as exception:
         raise RuntimeError("Tagged PDF contains an unapproved or missing image resource") from exception
-    return audit_tagged_reading_pdf(destination, authored_alternatives, language)
+    return audit_tagged_reading_pdf(destination, authored_alternatives, language,
+                                    include_source_page=include_source_page)

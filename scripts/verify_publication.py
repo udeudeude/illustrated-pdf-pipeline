@@ -12,7 +12,7 @@ def main(pdf_path, spec_path, manifest_path):
     spec=json.loads(Path(spec_path).read_text())
     manifest=json.loads(Path(manifest_path).read_text())
     doc=fitz.open(pdf_path)
-    assert len(doc)>=(len(spec["sections"])+2), "Too few publication pages"
+    assert len(doc)>=(len(spec["sections"])+1+int(spec.get("include_source_page",False))), "Too few publication pages"
     assert manifest["pages"]==len(doc), "Manifest page count mismatch"
     # Independently cross-check the declared language and structural claims.
     # Searchable text is useful but is not a PDF/UA substitute.
@@ -64,7 +64,16 @@ def main(pdf_path, spec_path, manifest_path):
         assert not pending, "Unreviewed image in strict release"
     assert doc.metadata["title"]==spec["title"], "PDF title metadata mismatch"
     text=compact(" ".join(page.get_text() for page in doc))
-    assert "IMAGE CREDITS" in text or "IMAGE SOURCES" in text, "Credits missing"
+    source_name = manifest.get("image_sources_txt")
+    assert source_name and source_name.endswith("-image-sources.txt"), "Missing source text sidecar path"
+    sidecar = Path(manifest_path).parent / source_name
+    assert sidecar.is_file(), "Source text sidecar was not created"
+    sources_text = sidecar.read_text(encoding="utf-8")
+    assert all((item.get("source") or "") in sources_text for item in manifest["images"]), "Provenance missing from text sidecar"
+    if spec.get("include_source_page", False):
+        assert "IMAGE CREDITS" in text or "IMAGE SOURCES" in text, "Explicitly requested credit page missing"
+    else:
+        assert not any(x in text for x in ("IMAGE CREDITS", "IMAGE SOURCES", "Where the images came from")), "Unrequested source page inside PDF"
     assert "CONTENTS" in text, "Contents missing"
     destinations={row[1] for row in doc.get_toc()}
     for section in spec["sections"]:

@@ -52,12 +52,12 @@ for label,design,subject,focal in (
             assert changed and "editorial crop" in changed[0],changed
             credits=audit["credit_records"]
             assert any(row["modifications"] for row in credits)
-            assert len(doc)==4,(design,len(doc))
+            assert len(doc)==3,(design,len(doc))
             if design=="editorial":
                 # Preserve the complete inventory on the chapter page.
                 assert "EDITED FRAME" not in doc[1].get_text()
             assert len(doc.get_toc())==2
-            assert any("EDITORIAL CROP" in page.get_text() for page in doc)
+            assert "EDITORIAL CROP" in (root/(target.stem+"-image-sources.txt")).read_text(encoding="utf-8"), "Editorial photo modification not described in separate source text"
             assert len({i[0] for page in doc for i in page.get_images(full=True)})>=2
             shutil.copy2(target,qa/target.name)
             shutil.copy2(root/"manifest.json",qa/(label+"-manifest.json"))

@@ -63,11 +63,12 @@ class PairedPublishingTest(unittest.TestCase):
             audit=publish_pair.monochrome_book.publish(spec_file,dest/"print.pdf")
             self.assertEqual(audit["inks"],["black"])
             self.assertEqual(set(audit["image_modes"]),{"DeviceGray"})
-            self.assertEqual(audit["pages"],4)
+            self.assertEqual(audit["pages"],3)
             with fitz.open(dest/"print.pdf") as pdf:
-                self.assertEqual(len(pdf),4)
-                self.assertEqual(len(pdf[-1].get_links()),2)
-                self.assertEqual(len(pdf.get_toc()),3)
+                self.assertEqual(len(pdf),3)
+                self.assertEqual(len(pdf[-1].get_links()),0)
+                self.assertEqual(len(pdf.get_toc()),2)
+                self.assertFalse(any("Where the images came from" in page.get_text() for page in pdf))
 
     def test_requires_authored_black_ink_editorial_material(self):
         with tempfile.TemporaryDirectory() as d:
