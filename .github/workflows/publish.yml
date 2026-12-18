@@ -18,6 +18,7 @@ on:
       - experimental_layout.py
       - image_composition.py
       - monochrome_book.py
+      - publish_pair.py
       - image_choices.py
       - image_discovery.py
       - rights_review.py
@@ -90,6 +91,15 @@ jobs:
           # Monochrome printing receives actual local image bytes, not URLs.
           python monochrome_book.py examples/black-ink-radio-star.json output/black-ink-radio-star.pdf
           test -s output/black-ink-radio-star.audit.json
+          # The new canonical paired workflow obtains both remote-source photos
+          # once and produces two independently composed real-image editions.
+          python publish_pair.py examples/weight-of-type-paired.json
+          test -s output/weight-of-type-color.pdf
+          test -s output/weight-of-type-color-black-ink.pdf
+          test -s output/weight-of-type-color-paired-audit.json
+          python scripts/verify_publication.py output/weight-of-type-color.pdf examples/weight-of-type-paired.json output/manifest.json
+          python scripts/verify_pair.py output/weight-of-type-color-paired-audit.json
+
       - name: Independent PDF/UA-1 machine audit (human review still required)
         run: |
           test -s output/qa_accessible/accessible-editorial-tagged.pdf
