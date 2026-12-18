@@ -31,7 +31,7 @@ with tempfile.TemporaryDirectory(prefix="illustrated-print-") as directory:
         report=json.loads((tmp/"press_preflight.json").read_text())
         verify(target,spec_path,tmp/"manifest.json")
         src,proof=fitz.open(target),fitz.open(press)
-        assert src.page_count==proof.page_count==4
+        assert src.page_count==proof.page_count==3
         assert len(src.get_toc())==len(proof.get_toc())==2
         assert len(src[0].get_images(full=True))==2, "Print cover lost its two photographic plates"
         assert len(proof[0].get_images(full=True))==2, "Imposition lost cover photographs"

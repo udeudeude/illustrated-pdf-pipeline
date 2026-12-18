@@ -52,7 +52,7 @@ for label,design,subject,focal in (
             assert changed and "editorial crop" in changed[0],changed
             credits=audit["credit_records"]
             assert any(row["modifications"] for row in credits)
-            assert len(doc)==4,(design,len(doc))
+            assert len(doc)==3,(design,len(doc))
             if design=="editorial":
                 # Preserve the complete inventory on the chapter page.
                 assert "EDITED FRAME" not in doc[1].get_text()

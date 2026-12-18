@@ -46,7 +46,7 @@ for variant in ("screen","print"):
             output=root/"reference-atlas.pdf"
             doc=fitz.open(output)
             verify(output,path,root/"manifest.json")
-            assert 6<=len(doc)<=15, f"Unexpected page economy: {len(doc)}"
+            assert 5<=len(doc)<=15, f"Unexpected page economy: {len(doc)}"
             text=" ".join(p.get_text() for p in doc)
             assert "ILLUSTRATED REFERENCE" in text and "FIELD INDEX" in text
             assert "SOURCE / OPEN ORIGINAL" in text

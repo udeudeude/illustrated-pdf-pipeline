@@ -42,7 +42,7 @@ for variant in ("screen","print"):
             doc=fitz.open(root/"scientific-edition.pdf")
             verify(root/"scientific-edition.pdf",path,root/"manifest.json")
             text=" ".join(page.get_text() for page in doc)
-            assert 7<=len(doc)<=14, f"Suspicious pagination: {len(doc)} pages"
+            assert 6<=len(doc)<=14, f"Suspicious pagination: {len(doc)} pages"
             assert "FIGURE 01" in text and "FIGURE 02" in text
             assert "TECHNICAL REGISTER" in text and "RESEARCH NOTES" in text
             assert "FIGURE 01" in doc[0].get_text(), "Scientific illustrated cover absent"

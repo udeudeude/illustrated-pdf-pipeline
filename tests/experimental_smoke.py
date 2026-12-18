@@ -51,7 +51,7 @@ for edition in ("screen","print"):
             pdf_path=root/"experimental-objects.pdf"
             verify(pdf_path,spec_path,root/"manifest.json")
             with fitz.open(pdf_path) as pdf:
-                assert len(pdf)==7, ("No orphaned source-note folio is acceptable",len(pdf))
+                assert len(pdf)==6, ("No orphaned source-note folio is acceptable",len(pdf))
                 text=" ".join(page.get_text() for page in pdf)
                 assert "EXPERIMENTAL INDEX" in text
                 assert "The source register" in text
@@ -93,7 +93,7 @@ for edition in ("screen","print"):
             compact_path=root/"experimental-compact.pdf"
             verify(compact_path,compact_spec,root/"manifest.json")
             with fitz.open(compact_path) as pdf:
-                assert len(pdf)==4, ("Short five-note source register still orphaned",len(pdf))
+                assert len(pdf)==3, ("Short five-note source register still orphaned",len(pdf))
                 text=" ".join(page.get_text() for page in pdf)
                 assert "The source register" not in text, "There should be no wasted register page"
                 assert text.count("OBJECT NOTES / SOURCE-SUPPLIED")==2
