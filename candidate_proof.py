@@ -89,7 +89,10 @@ def render_candidate_proof(path, reports, images, metadata, selected, title,
             c.roundRect(x,y,boxw,boxh,7,fill=1,stroke=0)
             c.setStrokeColor(HexColor("#C8CBC9"))
             c.line(x+16,y+boxh-47,x+boxw-16,y+boxh-47)
-            status = ("EDITOR-REQUIRED / UNVERIFIED" if index == selected and required_source
+            status = ("REJECTED / VISUAL MISMATCH"
+                      if report["status"] == "rejected" and
+                      report.get("reference_dhash_matched") is False else
+                      "EDITOR-REQUIRED / UNVERIFIED" if index == selected and required_source
                       else "PROVISIONAL / UNVERIFIED" if index == selected and report.get("discovery_rank")
                       else "PROVISIONAL CHOICE" if index == selected else
                       "ALTERNATE / UNVERIFIED" if report.get("discovery_rank") and report["status"] != "rejected"
