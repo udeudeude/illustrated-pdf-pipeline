@@ -36,7 +36,7 @@
     {
       "title": "Migrant Mother, 1936",
       "eyebrow": "DOCUMENTARY PHOTOGRAPHY / LIBRARY OF CONGRESS",
-      "body": "Dorothea Lange's Migrant Mother portrays Florence Owens Thompson with her children in Nipomo, California, in 1936. The editorial source is the specific Library of Congress record 2017762891. Other archive photographs are comparison candidates, not replacements for this designated portrait. The publisher searches both Commons and the Library of Congress while independently recording an outage or empty result from either catalog.",
+      "body": "Dorothea Lange photographed Florence Owens Thompson and her children at Nipomo, California, in 1936. This edition requires Library of Congress item 2017762891, not another portrait. Commons and Library of Congress searches supply provisional research, never automatic substitution.",
       "image": {
         "caption": "Dorothea Lange, Migrant Mother, Nipomo, California (1936); required archive record.",
         "credit": "Dorothea Lange / Library of Congress",
@@ -78,9 +78,8 @@
         ]
       },
       "facts": [
-        "The specific Library of Congress record must match the editorial source and visual reference.",
-        "A file catalog match and a difference hash do not independently establish licensing, identity or historical accuracy.",
-        "Review the research proof and the archive's reproduction restrictions before public redistribution."
+        "Exact archive record and visual reference required; alternate portraits rejected.",
+        "Catalog matches and image hashes do not establish reproduction rights. Review permissions."
       ]
     }
   ]
