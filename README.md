@@ -25,6 +25,12 @@ python scripts/verify_publication.py output/museum-radio-star-fountain.pdf examp
 
 The original hard-coded `build.py` remains as a historical image-acquisition smoke test, **not** as the primary publishing interface.
 
+## One subject, two independently designed editions
+
+For an illustrated photo essay with 1-3 subjects, use **Actions -> Color and black-ink paired publication -> Run workflow** with `spec=examples/weight-of-type-paired.json` (or your own repository-relative JSON). The single run downloads each genuine source photograph once, then produces **both a color edition and a separately composed black-ink-only edition**. The latter uses Letter-size white paper, individually adjusted grayscale photos, and grayscale PDF drawing operators. It is not a grayscale copy of the color document.
+
+From a network-enabled command line: `python publish_pair.py examples/weight-of-type-paired.json`. The artifact includes both PDFs, real source-image digests, a source-linked black-ink edition, and a paired audit. Inspect each rendered page yourself; passing a byte/color test cannot certify aesthetic judgment. Longer books require a different monochrome pagination layout; this specialized style supports only 1-3 photographic chapters.
+
 ## What is implemented
 
 - JSON specifications for text, sections, image sources, captions, credit and design preferences.
