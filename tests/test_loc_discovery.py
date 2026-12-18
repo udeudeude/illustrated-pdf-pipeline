@@ -219,6 +219,34 @@ class ArchiveSearchTests(unittest.TestCase):
                 self.assertIn("Low resolution", pdf[1].get_text())
                 self.assertNotIn("SOURCE EXCLUDED", pdf[0].get_text())
 
+    def test_archive_proof_does_not_truncate_long_title_with_repeated_warning(self):
+        from candidate_proof import render_candidate_proof
+        title = ("Destitute pea pickers in California. Mother of seven children. "
+                 "Age thirty-two. Nipomo, California")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "long_title.pdf"
+            reports = [{"candidate": 1, "status": "selected", "discovery_rank": 1,
+                        "width": 821, "height": 1024, "license": ""}]
+            images = {1: Image.open(io.BytesIO(png(75, (410, 510))))}
+            info = {1: {"source": self.A,
+                        "caption": "UNVERIFIED Library of Congress catalog result: " + title,
+                        "note": "Independently confirm original photograph and rights."}}
+            render_candidate_proof(path, reports, images, info, 1,
+                                   "Lange archive", required_source=self.A)
+            with fitz.open(path) as proof:
+                text = proof[0].get_text()
+                for fragment in ("Destitute pea pickers in California",
+                                 "Mother of seven children",
+                                 "Age thirty-two. Nipomo, California",
+                                 "EDITOR-REQUIRED / UNVERIFIED"):
+                    self.assertIn(fragment, text)
+                self.assertNotIn("UNVERIFIED Library of Congress catalog result:", text)
+                for block in proof[0].get_text("dict")["blocks"]:
+                    for line in block.get("lines", []):
+                        for span in line["spans"]:
+                            self.assertGreaterEqual(span["bbox"][0], 0)
+                            self.assertLessEqual(span["bbox"][2], proof[0].rect.width)
+
     def test_duplicate_curated_url_does_not_create_duplicate_archive_candidate(self):
         with tempfile.TemporaryDirectory() as folder:
             _, meta = choose_image(
