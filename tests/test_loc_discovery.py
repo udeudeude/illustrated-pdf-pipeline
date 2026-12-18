@@ -102,7 +102,22 @@ class ArchiveSearchTests(unittest.TestCase):
             with fitz.open(Path(folder) / manifest["review_proof"]) as proof:
                 self.assertGreaterEqual(len({x[0] for p in proof
                                              for x in p.get_images(full=True)}), 2)
-                self.assertEqual(sum(len(p.get_links()) for p in proof), 2)
+                links = [link.get("uri") for page in proof for link in page.get_links()]
+                self.assertEqual(len(links), 2)
+                self.assertEqual(set(links), {self.A, self.B})
+
+    def test_archival_search_does_not_inherit_misleading_parent_creator_or_caption(self):
+        with tempfile.TemporaryDirectory() as folder:
+            _, meta = choose_image({
+                "credit": "A person unrelated to the search",
+                "caption": "This exact photo is assured to be Dorothea Lange",
+                "discover": {"provider": "loc", "query": "historic bridges"}
+            }, 1, self.getter, lambda c:c["url"], folder)
+            self.assertTrue(meta["caption"].startswith("UNVERIFIED Library of Congress"))
+            self.assertIn(meta["credit"], ("Photographer One", "Photographer Two"))
+            self.assertNotIn("unrelated", meta["credit"])
+            self.assertIn("rights_advisory", meta["archive_record"])
+            self.assertFalse(meta["rights_evidence"]["evidence_record_complete"])
 
     def test_curated_source_cannot_be_silently_replaced_by_archive_hit(self):
         with tempfile.TemporaryDirectory() as folder:
