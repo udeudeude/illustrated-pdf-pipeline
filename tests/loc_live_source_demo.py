@@ -14,12 +14,14 @@ import fitz
 from image_choices import choose_image
 from publish import get
 
+REQUIRED = "https://www.loc.gov/item/2017762891/"
 OUTPUT = Path("output/qa_archive")
 OUTPUT.mkdir(parents=True, exist_ok=True)
 report = {
     "provider": "loc", "query": "Dorothea Lange Migrant Mother 1936",
     "status": "unavailable", "rights_clearance_certified": False,
     "semantic_match_verified": False,
+    "required_editorial_source": REQUIRED,
     "source_authority": "https://www.loc.gov/apis/json-and-yaml/requests/",
 }
 try:
@@ -28,8 +30,11 @@ try:
                        "query": report["query"], "limit": 4},
          "caption": "Archive photographic comparison, review required",
          "proof_title": "Dorothea Lange / Migrant Mother archival source research",
+         "required_source": REQUIRED,
          "min_dimension": 250},
         27, get, lambda item: item["url"], OUTPUT)
+    if meta["source"] != REQUIRED or not meta["source_identity_match"]:
+        raise AssertionError("Publisher ignored the specified archival record")
     proof_name = meta.get("review_proof", "")
     reports = meta["candidate_reports"]
     report.update(

@@ -147,6 +147,21 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     """
     if rights_policy not in ('review', 'reviewed_only'):
         raise ValueError('Unsupported rights policy')
+    # A curator may require one exact source record rather than let a slightly
+    # larger but unrelated photograph win a mechanical resolution score.
+    required_source = item.get('required_source')
+    if required_source is not None:
+        if not isinstance(required_source, str) or required_source != required_source.strip():
+            raise ValueError('required_source must be an exact HTTPS catalog/source URL')
+        try:
+            target = urlsplit(required_source)
+            valid_target = (target.scheme == 'https' and bool(target.hostname) and
+                            target.username is None and target.password is None and
+                            target.port in (None, 443) and not target.fragment)
+        except ValueError:
+            valid_target = False
+        if not valid_target:
+            raise ValueError('required_source must be an exact HTTPS catalog/source URL')
     options = item.get('candidates')
     if options is None:
         options = [item] if ('url' in item or 'commons_title' in item) else []
@@ -185,7 +200,8 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                                'semantic_match_verified':False}
     if not 1 <= len(options) <= MAX_CANDIDATES:
         raise ValueError('Require between 1 and 12 image candidates')
-    shared = {k: v for k, v in item.items() if k not in ('candidates','discover')}
+    shared = {k: v for k, v in item.items() if k not in
+              ('candidates','discover','required_source')}
     diagnostics = []
     qualified = []
     proof_images = {}
@@ -291,9 +307,20 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     if not qualified:
         raise RuntimeError('No suitable image candidates: ' + '; '.join(
             f"{r['candidate']}: {r.get('reason', 'rejected')}" for r in diagnostics))
-    best = max(qualified, key=lambda e: (e[0], e[1]))
+    if required_source is not None:
+        matches = [entry for entry in qualified
+                   if (entry[4].get('source') or entry[4].get('url')) == required_source]
+        if not matches:
+            reason = next((r.get('reason') for r in diagnostics
+                           if r.get('source') == required_source and r.get('reason')),
+                          'not found among qualified search or curated candidates')
+            raise RuntimeError('Required editorial source unavailable or rejected; '
+                               'refusing an alternate image: ' + str(reason))
+        best = max(matches, key=lambda e: (e[0], e[1]))
+    else:
+        best = max(qualified, key=lambda e: (e[0], e[1]))
     score, neg_pos, image, raw, candidate, url, metadata, selected = best
-    if curated_count and 'discovery_rank' in candidate and not item.get(
+    if curated_count and 'discovery_rank' in candidate and not required_source and not item.get(
             'allow_unreviewed_discovery_selection', False):
         raise RuntimeError(
             'All curator-preferred images were unavailable or outranked by '
@@ -301,6 +328,8 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             'Review and explicitly nominate the discovered photograph, '
             'or set allow_unreviewed_discovery_selection for research-only proofs.')
     selected['status'] = 'selected'
+    selected['selection_basis'] = ('required_source_match' if required_source
+                                   else 'provisional_mechanical_score')
     for report in diagnostics:
         if report is not selected and report['status'] == 'qualified':
             report['status'] = 'not_selected'
@@ -315,7 +344,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         render_candidate_proof(proof_path, diagnostics, proof_images, proof_info,
                                -neg_pos, item.get('proof_title') or
                                item.get('caption') or candidate.get('caption') or
-                               f'Section {index}')
+                               f'Section {index}', required_source=required_source)
         review_proof = str(proof_path.relative_to(output_dir))
     license_name = candidate.get('license') or metadata.get('LicenseShortName', '')
     source = candidate.get('source') or candidate.get('url', '')
@@ -336,8 +365,14 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'source_metadata': metadata,
         'archive_record': selected.get('archive_record', {}),
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
+        'required_source': required_source,
+        'source_identity_match': (required_source is not None and
+                                  (candidate.get('source') or candidate.get('url')) == required_source),
+        'source_identity_is_visual_verification': False,
         'resolution_source': selected.get('resolution_source', {}),
         'color_management': selected.get('color_management', {}),
         'color_management_scope': 'source photos to sRGB only; no press-profile vector conversion',
-        'selection_method': 'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; search results are provisional and are not semantic image recognition',
+        'selection_method': ('explicit, exact required-source match; source identity and visual depiction not automatically verified'
+                             if required_source else
+                             'digest-pinned visual review, editorial priority, pixel dimensions, aspect fit; search results are provisional and are not semantic image recognition'),
     }

@@ -9,7 +9,7 @@
     {
       "title": "Search the Photographic Record",
       "eyebrow": "ARCHIVE / PROVENANCE",
-      "body": "The Library of Congress Prints and Photographs catalog contains records relating to Dorothea Lange's 1936 Migrant Mother series. This publication is explicitly a research proof: the search results and their reproduced images must be checked against the individual catalog entries before any depiction is attributed to a named photograph.",
+      "body": "This research proof specifically requests the Library of Congress catalog record for Dorothea Lange's Migrant Mother (item 2017762891). Source identity is selected deliberately, not by an irrelevant pixel-count advantage. Its downloaded photograph, description, rights notice and exact bytes still require independent editorial review before publication.",
       "image": {
         "caption": "A Library of Congress research candidate; identity and rights require review.",
         "discover": {
@@ -17,12 +17,13 @@
           "query": "Dorothea Lange Migrant Mother 1936",
           "limit": 4
         },
-        "min_dimension": 250
+        "min_dimension": 250,
+        "required_source": "https://www.loc.gov/item/2017762891/"
       },
       "facts": [
-        "Catalog result titles are not evidence of visual identity.",
+        "The required catalog record must be present and its original image downloadable; otherwise the publisher refuses to substitute another photograph.",
         "Archive rights advisories are preserved but are not legal permission to reuse an image.",
-        "An editor must inspect each downloaded source image and pin its exact digest before publication."
+        "Selecting an archival record is not visual verification; a curator must review the downloaded photograph and pin its exact digest before release."
       ]
     }
   ]

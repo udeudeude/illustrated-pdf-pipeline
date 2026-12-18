@@ -219,6 +219,34 @@ class ArchiveSearchTests(unittest.TestCase):
                 self.assertIn("Low resolution", pdf[1].get_text())
                 self.assertNotIn("SOURCE EXCLUDED", pdf[0].get_text())
 
+    def test_archive_proof_does_not_truncate_long_title_with_repeated_warning(self):
+        from candidate_proof import render_candidate_proof
+        title = ("Destitute pea pickers in California. Mother of seven children. "
+                 "Age thirty-two. Nipomo, California")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "long_title.pdf"
+            reports = [{"candidate": 1, "status": "selected", "discovery_rank": 1,
+                        "width": 821, "height": 1024, "license": ""}]
+            images = {1: Image.open(io.BytesIO(png(75, (410, 510))))}
+            info = {1: {"source": self.A,
+                        "caption": "UNVERIFIED Library of Congress catalog result: " + title,
+                        "note": "Independently confirm original photograph and rights."}}
+            render_candidate_proof(path, reports, images, info, 1,
+                                   "Lange archive", required_source=self.A)
+            with fitz.open(path) as proof:
+                text = " ".join(proof[0].get_text().split())
+                for fragment in ("Destitute pea pickers in California",
+                                 "Mother of seven children",
+                                 "Age thirty-two. Nipomo, California",
+                                 "EDITOR-REQUIRED / UNVERIFIED"):
+                    self.assertIn(fragment, text)
+                self.assertNotIn("UNVERIFIED Library of Congress catalog result:", text)
+                for block in proof[0].get_text("dict")["blocks"]:
+                    for line in block.get("lines", []):
+                        for span in line["spans"]:
+                            self.assertGreaterEqual(span["bbox"][0], 0)
+                            self.assertLessEqual(span["bbox"][2], proof[0].rect.width)
+
     def test_duplicate_curated_url_does_not_create_duplicate_archive_candidate(self):
         with tempfile.TemporaryDirectory() as folder:
             _, meta = choose_image(
@@ -228,6 +256,85 @@ class ArchiveSearchTests(unittest.TestCase):
                 1, self.getter, lambda c:c["url"], folder)
             self.assertEqual(len(meta["candidate_reports"]), 2)
             self.assertEqual(meta["source_discovery"]["added_after_deduplication"], 1)
+
+
+    def test_required_catalog_source_beats_larger_mechanical_alternative(self):
+        # B has more pixels, but the editor explicitly requested catalog item A.
+        with tempfile.TemporaryDirectory() as folder:
+            _, automatic = choose_image(
+                {"discover": {"provider": "loc", "query": "historic bridges"}},
+                1, self.getter, lambda c: c["url"], folder)
+            self.assertEqual(automatic["source"], self.B)
+            _, selected = choose_image(
+                {"discover": {"provider": "loc", "query": "historic bridges"},
+                 "required_source": self.A},
+                2, self.getter, lambda c: c["url"], folder)
+            self.assertEqual(selected["selected_candidate"], 1)
+            self.assertEqual(selected["source"], self.A)
+            self.assertEqual(selected["required_source"], self.A)
+            self.assertTrue(selected["source_identity_match"])
+            self.assertFalse(selected["source_identity_is_visual_verification"])
+            self.assertFalse(selected["visual_review_verified"])
+            self.assertEqual(selected["candidate_reports"][0]["selection_basis"],
+                             "required_source_match")
+            self.assertIn("not automatically verified", selected["selection_method"])
+            with fitz.open(Path(folder) / selected["review_proof"]) as proof:
+                self.assertIn("EDITOR-REQUIRED / UNVERIFIED", proof[0].get_text())
+                self.assertEqual({uri.get("uri") for page in proof
+                                  for uri in page.get_links()}, {self.A, self.B})
+                self.assertEqual(len({im[0] for page in proof
+                                      for im in page.get_images(full=True)}), 2)
+
+    def test_explicit_required_discovered_archive_source_overrides_curated_alternate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            _, selected = choose_image({
+                "candidates": [{"url": "https://curated.example/other.png",
+                                "editorial_priority": 5}],
+                "discover": {"provider": "loc", "query": "historic bridges"},
+                "required_source": self.A
+            }, 1, self.getter, lambda c: c["url"], folder)
+            self.assertEqual(selected["source"], self.A)
+            self.assertEqual(selected["selected_candidate"], 2)
+            self.assertFalse(selected["visual_review_verified"])
+            self.assertTrue(selected["rights_review_required"])
+            self.assertEqual(len(selected["candidate_reports"]), 3)
+
+    def test_required_source_missing_does_not_fall_back_to_other_photograph(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(RuntimeError,
+                                        "Required editorial source unavailable"):
+                choose_image(
+                    {"discover": {"provider": "loc", "query": "historic bridges"},
+                     "required_source": "https://www.loc.gov/item/never-returned/"},
+                    1, self.getter, lambda c: c["url"], folder)
+
+    def test_required_source_download_failure_fails_closed(self):
+        def with_missing_original(url):
+            if url == "https://cdn.loc.gov/bridge.jpg":
+                raise RuntimeError("archive derivative inaccessible")
+            return self.getter(url)
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaisesRegex(RuntimeError,
+                                        "refusing an alternate image"):
+                choose_image(
+                    {"discover": {"provider": "loc", "query": "historic bridges"},
+                     "required_source": self.A},
+                    1, with_missing_original, lambda c: c["url"], folder)
+
+    def test_required_source_url_rejected_before_remote_work(self):
+        bad = ["http://www.loc.gov/item/2017654321/",
+               "https://user@www.loc.gov/item/2017654321/",
+               "https://www.loc.gov:bad/item/2017654321/",
+               "https://www.loc.gov/item/2017654321/#fake",
+               " https://www.loc.gov/item/2017654321/", 52]
+        for source in bad:
+            with self.subTest(source=source):
+                with self.assertRaisesRegex(ValueError, "required_source"):
+                    choose_image({"required_source": source,
+                                  "discover": {"provider": "loc",
+                                               "query": "historic bridges"}},
+                                 1, lambda _: self.fail("should reject before network"),
+                                 lambda c: c["url"], "/tmp/unused")
 
 
 if __name__ == "__main__":
