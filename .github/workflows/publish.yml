@@ -72,6 +72,7 @@ jobs:
           # Source-specific live research; optional remote availability is audited,
           # while all parser, image-byte and fail-closed invariants are unit tested.
           python tests/loc_live_source_demo.py
+          python tests/matte_live_proof_demo.py
       - name: Independent PDF/UA-1 machine audit (human review still required)
         run: |
           test -s output/qa_accessible/accessible-editorial-tagged.pdf
