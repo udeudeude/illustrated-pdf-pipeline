@@ -19,6 +19,8 @@ def write_image_sources(destination, title, chapters):
             value = str(record.get(key) or "").strip()
             if value:
                 lines.append(f"   {label}: {value}")
+        for modification in record.get("image_modifications", []):
+            lines.append("   EDITORIAL CROP / " + str(modification))
         if record.get("rights_review_required", True):
             lines.append("   Reproduction permission has not been independently verified.")
         lines.append("")
