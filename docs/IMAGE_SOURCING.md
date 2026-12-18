@@ -240,3 +240,54 @@ It disables environmental proxies and rejects mixed private/public answers;
 these protections were introduced in the DNS-rebinding hardening milestone.
 It is still not a substitute for isolated runner egress rules, and third-party
 websites remain untrusted.
+
+## Library of Congress archive discovery (second independent host)
+
+A publication may now request an archival research shortlist instead of a fixed
+image URL:
+
+```json
+"image": {
+  "discover": {
+    "provider": "loc",
+    "query": "Dorothea Lange Migrant Mother 1936",
+    "limit": 4
+  }
+}
+```
+
+The provider queries the [Library of Congress photographs JSON API](https://www.loc.gov/apis/json-and-yaml/requests/)
+using `fo=json&at=results`, with a maximum of six candidates. It keeps
+only valid photographic item records under `www.loc.gov/item/` and HTTPS
+raster image derivatives hosted by `cdn.loc.gov`, `tile.loc.gov` or
+`loc.gov`. Collection pages, GIF previews, foreign image hosts and
+unusable responses are filtered out. Each candidate retains the **catalog
+record URL, title, credited creator, date, raw image URL and rights advisory**.
+The selected image and candidates are decoded and verified as in Commons
+search, with original-byte hashes, page-linked comparison proofs, and explicit
+`semantic_match_verified:false` in the discovery audit.
+
+**Critical distinction:** a catalog rights advisory such as "no known
+restrictions" is evidence worth checking, **not** a verified copyright license.
+Archive candidates are provisionally captioned `UNVERIFIED`, are not given
+preapproved figure descriptions, and cannot pass the strict rights gate
+without independent exact-byte approval and legally coherent evidence.
+If explicitly curated images exist, no archive search result may silently
+substitute for them. A provider outage remains recorded with the requested
+query and precise error.
+
+Use [the archive example](../examples/loc-photograph-research.json) for a
+single-subject research proof. The publishing workflow also runs
+`tests/loc_live_source_demo.py`, which attempts actual archive search,
+downloads and a linked photographic comparison, emitting
+`output/qa_archive/loc_source_audit.json` and rendered proof pages.
+Because the public archive API may be unavailable, that *exploratory* network
+probe reports an outage rather than fabricating a passed download; deterministic
+unit tests enforce all selection, provenance, rights, image-byte and PDF-proof
+invariants. Do not call the new provider universally available based on an
+offline test.
+
+The [Library of Congress guide to downloadable images](https://libraryofcongress.github.io/data-exploration/loc.gov%20JSON%20API/Accessing%20images%20for%20analysis.html)
+documents that the final `image_url` array entry is **usually**, not always,
+the largest public derivative. The source dimensions and effective print
+resolution must still be measured for every actual download.
