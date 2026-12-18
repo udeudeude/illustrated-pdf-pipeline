@@ -171,6 +171,7 @@ class ArchiveSearchTests(unittest.TestCase):
                         "https://cdn.loc.gov/photo.jpg.evil",
                         "https://user@cdn.loc.gov/photo.jpg",
                         "https://cdn.loc.gov:444/photo.jpg",
+                        "https://cdn.loc.gov:bad/photo.jpg",
                         "https://cdn.loc.gov/photo.svg"):
             with self.subTest(url=invalid):
                 self.assertEqual(_loc_image(invalid), "")
