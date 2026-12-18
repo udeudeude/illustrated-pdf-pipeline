@@ -257,6 +257,20 @@ class ArchiveSearchTests(unittest.TestCase):
                 self.assertEqual(len({im[0] for page in proof
                                       for im in page.get_images(full=True)}), 2)
 
+    def test_explicit_required_discovered_archive_source_overrides_curated_alternate(self):
+        with tempfile.TemporaryDirectory() as folder:
+            _, selected = choose_image({
+                "candidates": [{"url": "https://curated.example/other.png",
+                                "editorial_priority": 5}],
+                "discover": {"provider": "loc", "query": "historic bridges"},
+                "required_source": self.A
+            }, 1, self.getter, lambda c: c["url"], folder)
+            self.assertEqual(selected["source"], self.A)
+            self.assertEqual(selected["selected_candidate"], 2)
+            self.assertFalse(selected["visual_review_verified"])
+            self.assertTrue(selected["rights_review_required"])
+            self.assertEqual(len(selected["candidate_reports"]), 3)
+
     def test_required_source_missing_does_not_fall_back_to_other_photograph(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaisesRegex(RuntimeError,
