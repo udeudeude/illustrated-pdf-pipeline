@@ -390,6 +390,64 @@ class CandidateTests(unittest.TestCase):
                 self.assertIn('500', proof_text)  # rejected source size disclosed
                 self.assertIn('550', proof_text)
 
+
+    def test_uniform_matte_reference_is_opt_in_and_does_not_crop_output(self):
+        from image_choices import _dhash, _decode
+        original = png(700, 600)
+        inner = Image.open(io.BytesIO(original))
+        framed = Image.new('RGB', (840, 720), 'white')
+        framed.paste(inner, (70, 60))
+        stream = io.BytesIO()
+        framed.save(stream, format='JPEG', quality=93)
+        framed_bytes = stream.getvalue()
+        reference = f'{_dhash(_decode(original)):016x}'
+        args = {'url':'https://archive.example/matted-reproduction',
+                'source':'https://archive.example/item/42',
+                'reference_dhash':reference, 'max_dhash_distance':6,
+                'prefer_original_resolution':False}
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(RuntimeError, 'Candidate pixels differ'):
+                choose_image(args, 1, lambda _:FakeResponse(framed_bytes),
+                             lambda c:c['url'],tmp)
+            path, meta = choose_image(
+                dict(args, allow_reference_border_trim=True), 1,
+                lambda _:FakeResponse(framed_bytes),lambda c:c['url'],tmp)
+            self.assertTrue(meta['reference_dhash_matched'])
+            self.assertTrue(meta['reference_border_trim_used'])
+            self.assertEqual(meta['reference_match_variant'], 'uniform_matte_trim')
+            self.assertGreater(meta['reference_raw_distance_bits'], 6)
+            self.assertLessEqual(meta['reference_dhash_distance_bits'], 6)
+            self.assertEqual(meta['dimensions'], framed.size)
+            self.assertEqual(Image.open(path).size, framed.size)
+            box = meta['reference_border_trim_box']
+            self.assertEqual(len(box), 4)
+            self.assertTrue(40 < box[0] < 100)
+            self.assertFalse(meta['reference_dhash_is_subject_verification'])
+            self.assertTrue(meta['rights_review_required'])
+
+    def test_matted_unrelated_photo_fails_closed_even_with_curated_source(self):
+        from image_choices import _dhash, _decode
+        original = png(700,600)
+        wrong = Image.open(io.BytesIO(png(500,550)))
+        framed = Image.new('RGB',(640,670),'white')
+        framed.paste(wrong,(70,60))
+        stream = io.BytesIO()
+        framed.save(stream,format='PNG')
+        reference = f'{_dhash(_decode(original)):016x}'
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(RuntimeError, 'Candidate pixels differ'):
+                choose_image({
+                    'required_source':'https://archive.example/item/42',
+                    'reference_dhash':reference,
+                    'max_dhash_distance':6,
+                    'allow_reference_border_trim':True,
+                    'candidates':[{'url':'https://archive.example/matted-wrong',
+                                   'source':'https://archive.example/item/42',
+                                   'editorial_priority':5,
+                                   'prefer_original_resolution':False}]
+                }, 1, lambda _:FakeResponse(stream.getvalue()),
+                lambda c:c['url'],tmp)
+
     def test_visual_reference_inputs_fail_before_network(self):
         called = []
         def getter(url):
@@ -404,7 +462,9 @@ class CandidateTests(unittest.TestCase):
             {'reference_dhash':'0'*16,'max_dhash_distance':2.5},
             {'reference_dhash':'0'*16,'max_dhash_distance':-1},
             {'reference_dhash':'0'*16,'max_dhash_distance':9},
-            {'max_dhash_distance':6}
+            {'max_dhash_distance':6},
+            {'allow_reference_border_trim':True},
+            {'reference_dhash':'0'*16,'allow_reference_border_trim':'yes'}
         ]
         with tempfile.TemporaryDirectory() as tmp:
             for entry in bad:
