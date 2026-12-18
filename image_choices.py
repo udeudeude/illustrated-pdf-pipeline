@@ -6,6 +6,7 @@ inspect and veto the choice before distribution.
 """
 import hashlib
 import math
+import re
 from io import BytesIO
 from pathlib import Path
 from urllib.parse import urlencode, urlsplit, parse_qsl, urlunsplit
@@ -162,6 +163,23 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             valid_target = False
         if not valid_target:
             raise ValueError('required_source must be an exact HTTPS catalog/source URL')
+    # Review of a catalog URL alone does not establish that its current
+    # raster is visually the same photo. Editors may supply a perceptual
+    # signature from an actually inspected reference reproduction.
+    # A 64-bit difference hash is a *weak diagnostic*, not identity proof:
+    # different photographs may collide, while a crop can legitimately differ.
+    reference_dhash = item.get('reference_dhash')
+    max_dhash_distance = item.get('max_dhash_distance', 6)
+    if reference_dhash is not None:
+        if not isinstance(reference_dhash, str) or not re.fullmatch(
+                r'[0-9a-f]{16}', reference_dhash):
+            raise ValueError('reference_dhash must be exactly 16 lowercase hexadecimal digits')
+        if (isinstance(max_dhash_distance, bool) or
+                not isinstance(max_dhash_distance, int) or
+                not 0 <= max_dhash_distance <= 8):
+            raise ValueError('max_dhash_distance must be an integer from 0 to 8')
+    elif 'max_dhash_distance' in item:
+        raise ValueError('max_dhash_distance requires reference_dhash')
     options = item.get('candidates')
     if options is None:
         options = [item] if ('url' in item or 'commons_title' in item) else []
@@ -201,7 +219,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     if not 1 <= len(options) <= MAX_CANDIDATES:
         raise ValueError('Require between 1 and 12 image candidates')
     shared = {k: v for k, v in item.items() if k not in
-              ('candidates','discover','required_source')}
+              ('candidates','discover','required_source','reference_dhash','max_dhash_distance')}
     diagnostics = []
     qualified = []
     proof_images = {}
@@ -274,6 +292,18 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                 digest = hashlib.sha256(raw).hexdigest()
             else:
                 resolution_audit = {'status': 'disabled_by_spec'}
+            perceptual_hash = _dhash(decoded)
+            if reference_dhash is not None:
+                distance = (perceptual_hash ^ int(reference_dhash, 16)).bit_count()
+                desc.update(reference_dhash=reference_dhash,
+                            reference_dhash_distance_bits=distance,
+                            reference_dhash_matched=distance <= max_dhash_distance,
+                            reference_dhash_is_subject_verification=False)
+                if distance > max_dhash_distance:
+                    raise ValueError(
+                        f'Candidate pixels differ from curator visual reference '
+                        f'by {distance} dHash bits (maximum {max_dhash_distance}); '
+                        'verify archive derivative before publication')
             rights_audit = assess_image_rights(candidate, metadata, digest, visual_verified)
             if rights_policy == 'reviewed_only' and not rights_audit['evidence_record_complete']:
                 raise ValueError('Rights policy requires a reviewed license and image digest with '
@@ -281,7 +311,6 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             if min(decoded.size) < int(candidate.get('min_dimension', 250)):
                 raise ValueError('Dimensions below required minimum')
             score = _quality(candidate, decoded)
-            perceptual_hash = _dhash(decoded)
             similar = [(prior, (perceptual_hash ^ signature).bit_count())
                        for prior, signature in visual_signatures]
             nearest = min(similar, key=lambda pair: pair[1]) if similar else None
@@ -366,6 +395,11 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'archive_record': selected.get('archive_record', {}),
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
         'required_source': required_source,
+        'reference_dhash': reference_dhash,
+        'max_dhash_distance': max_dhash_distance if reference_dhash else None,
+        'reference_dhash_distance_bits': selected.get('reference_dhash_distance_bits'),
+        'reference_dhash_matched': selected.get('reference_dhash_matched') if reference_dhash else None,
+        'reference_dhash_is_subject_verification': False,
         'source_identity_match': (required_source is not None and
                                   (candidate.get('source') or candidate.get('url')) == required_source),
         'source_identity_is_visual_verification': False,
