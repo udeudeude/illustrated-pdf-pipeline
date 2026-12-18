@@ -291,3 +291,23 @@ The [Library of Congress guide to downloadable images](https://libraryofcongress
 documents that the final `image_url` array entry is **usually**, not always,
 the largest public derivative. The source dimensions and effective print
 resolution must still be measured for every actual download.
+
+
+## Opt-in curator visual fingerprint (reproducible raster comparison)
+
+When a photograph has been visually inspected, a specification can add `image.reference_dhash` (exactly sixteen lowercase hexadecimal digits) and optionally `image.max_dhash_distance` (integer 0–8, default 6). The fingerprint is a 64-bit difference hash of a grayscale 9x8 Lanczos-resized rendition, comparing each pixel with the next pixel to its right, with bit position `y*8+x` set when the left pixel is brighter. Generate it from the **actually inspected reference photograph**, not its title or archive metadata. This is independent from `required_source`: catalog identity alone cannot establish raster identity.
+
+Example from a visually examined original-negative reproduction of Dorothea Lange's *Migrant Mother*:
+
+```json
+"image": {
+  "required_source": "https://www.loc.gov/item/2017762891/",
+  "reference_dhash": "f1cbba76da1351c1",
+  "max_dhash_distance": 6,
+  "discover": {"provider":"loc","query":"Dorothea Lange Migrant Mother 1936","limit":4}
+}
+```
+
+On acquisition the pipeline hashes **decoded, color-normalized raster pixels after optional original-resolution recovery**. A source whose Hamming distance exceeds the limit is rejected even if its catalog URL, priority and metadata otherwise qualify. Matching sources publish measured `reference_dhash_distance_bits` and `reference_dhash_matched` in the candidate report and manifest, with `reference_dhash_is_subject_verification: false`. Resized/recompressed derivatives can pass; different crops or prints may legitimately fail, requiring another visual review rather than silently lowering the threshold.
+
+**Critical limit:** A 64-bit dHash is not unique, not cryptographically secure, and cannot recognize subjects, detect misleading captions, establish reproduction rights, or grant human visual approval. A visually similar but different source can collide; use a byte-pinned `reviewed_sha256` when an exact rendition is required. Human source, caption, license and visual inspection remain necessary before release.
