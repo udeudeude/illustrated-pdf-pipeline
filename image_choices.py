@@ -294,7 +294,9 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             continue
         candidate.update(alternate)
         desc = {'candidate': pos, 'status': 'rejected',
-                'source': candidate.get('source', candidate.get('url', ''))}
+                'source': candidate.get('source', candidate.get('url', '')),
+                # Editorial comparison labeling only, NOT source verification.
+                'comparison_control': candidate.get('comparison_control') is True}
         if 'discovery_rank' in candidate:
             desc['discovery_rank'] = candidate['discovery_rank']
             if candidate.get('commons_title'):
