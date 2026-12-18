@@ -90,8 +90,10 @@ def render_candidate_proof(path, reports, images, metadata, selected, title,
             c.setStrokeColor(HexColor("#C8CBC9"))
             c.line(x+16,y+boxh-47,x+boxw-16,y+boxh-47)
             status = ("EDITOR-REQUIRED / UNVERIFIED" if index == selected and required_source
+                      else "PROVISIONAL / UNVERIFIED" if index == selected and report.get("discovery_rank")
                       else "PROVISIONAL CHOICE" if index == selected else
-                      "ALTERNATE" if report["status"] != "rejected" else "REJECTED")
+                      "ALTERNATE / UNVERIFIED" if report.get("discovery_rank") and report["status"] != "rejected"
+                      else "ALTERNATE" if report["status"] != "rejected" else "REJECTED")
             c.setFillColor(ACCENT if index == selected else MUTED)
             c.setFont("Helvetica-Bold",10)
             c.drawString(x+16,y+boxh-29,f"{index:02d}  /  {status}")
@@ -122,16 +124,24 @@ def render_candidate_proof(path, reports, images, metadata, selected, title,
                 c.drawString(px+20,py+13,"Original source retained in audit below")
             m = metadata.get(index,{})
             c.setFillColor(INK);c.setFont("Helvetica-Bold",9.5)
-            for n,line in enumerate(_wrap_label(m.get("caption") or title,
-                            "Helvetica-Bold",9.5,boxw-32,2)):
-                c.drawString(x+16,y+126-12*n,line)
+            caption = str(m.get("caption") or title)
+            # The source-discovery warning is already in the candidate status
+            # and rights note; do not spend two title lines repeating it.
+            for redundant in ("UNVERIFIED Library of Congress catalog result: ",
+                              "UNVERIFIED Commons result: "):
+                if report.get("discovery_rank") and caption.startswith(redundant):
+                    caption = caption[len(redundant):]
+                    break
+            for n,line in enumerate(_wrap_label(caption,
+                            "Helvetica-Bold",9.5,boxw-32,3)):
+                c.drawString(x+16,y+128-12*n,line)
             c.setFont("Helvetica",8.3);c.setFillColor(MUTED)
             details = f"{report.get('width','?')} × {report.get('height','?')} px"
             if "score" in report:
                 details += f"   /   Mechanical score {report['score']}"
-            c.drawString(x+16,y+95,details)
-            c.drawString(x+16,y+78,_short(m.get("credit","Creator not documented"),70))
-            c.drawString(x+16,y+62,_short(report.get("license") or "LICENSE NOT VERIFIED",70))
+            c.drawString(x+16,y+89,details)
+            c.drawString(x+16,y+72,_short(m.get("credit","Creator not documented"),70))
+            c.drawString(x+16,y+57,_short(report.get("license") or "LICENSE NOT VERIFIED",70))
             c.setFillColor(ACCENT)
             note = report.get("reason") or m.get("note") or "Inspect subject relevance and rights before release."
             duplicate = report.get("perceptual_duplicate_of")
@@ -139,7 +149,7 @@ def render_candidate_proof(path, reports, images, metadata, selected, title,
                 note = f"POSSIBLE SAME PHOTO AS {duplicate:02d} / " + note
             c.setFont("Helvetica",7.8)
             for n,line in enumerate(_wrap_label(note,"Helvetica",7.8,boxw-32,2)):
-                c.drawString(x+16,y+46-11*n,line)
+                c.drawString(x+16,y+40-11*n,line)
             src = m.get("source") or report.get("source") or ""
             c.setFillColor(MUTED);c.setFont("Helvetica",7.1)
             c.drawString(x+16,y+16,_short(src,83))
