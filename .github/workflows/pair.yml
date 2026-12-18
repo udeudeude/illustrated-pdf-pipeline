@@ -11,6 +11,8 @@ on:
     paths:
       - publish_pair.py
       - monochrome_book.py
+      - publish.py
+      - image_sources_txt.py
       - examples/*-paired.json
       - .github/workflows/pair.yml
 concurrency:
@@ -49,6 +51,7 @@ jobs:
           name: color-and-black-ink-pair
           path: |
             output/*.pdf
+            output/*-image-sources.txt
             output/*paired-audit.json
             output/*black-ink.audit.json
             output/*black-ink-source.json

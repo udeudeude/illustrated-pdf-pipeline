@@ -67,7 +67,9 @@ def monochrome_spec(spec, manifests, output_dir):
                                        "DOCUMENTARY PHOTOGRAPHS / ORIGINAL SOURCE LINKS"),
         "print_note": config.get("print_note",
                                  "Monochrome photographs are tonal adaptations. Reproduction rights remain subject to verification."),
-        "sections": chapters
+        "sections": chapters,
+        "include_source_page": spec.get("include_source_page", False),
+        "write_sources_txt": False  # Color and black-ink editions share one source text file.
     }
 
 
@@ -120,6 +122,8 @@ def paired_publication(spec_path):
             "photo_rights_independently_cleared": False,
             "layout_independence": "two distinct renderers, not grayscale PDF conversion",
             "sources": [img.get("source") for img in source_meta],
+            "image_sources_txt":color_manifest["image_sources_txt"],
+            "dedicated_source_pages": bool(spec.get("include_source_page", False)),
         }
     (output_dir / (Path(color_filename).stem + "-paired-audit.json")).write_text(
         json.dumps(record, indent=2), encoding="utf-8")

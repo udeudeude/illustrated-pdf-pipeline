@@ -18,6 +18,7 @@ from reportlab.pdfgen import canvas
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.utils import ImageReader
+from image_sources_txt import write_image_sources
 
 W, H = 612, 792  # US letter, 8.5 by 11 inches
 M = 47
@@ -363,11 +364,19 @@ def publish(spec_path,destination):
             portrait_plate(c,spec,section,photo,i,i+2)
         else:
             landscape_plate(c,spec,section,photo,i,i+2)
-    sources_page(c,spec,photos,len(sections)+2)
+    include_source_page = spec.get("include_source_page", False)
+    if not isinstance(include_source_page, bool):
+        raise ValueError("include_source_page must be a boolean")
+    if include_source_page:
+        sources_page(c,spec,photos,len(sections)+2)
     c.save()
+    source_notes_file = None
+    if spec.get("write_sources_txt", True):
+        source_notes_file = dest.with_name(dest.stem + "-image-sources.txt")
+        write_image_sources(source_notes_file, spec["title"], sections)
     # Read the finished document and require actual grayscale image objects.
     with fitz.open(dest) as doc:
-        assert len(doc)==len(sections)+2
+        assert len(doc)==len(sections)+1+int(include_source_page)
         assert tuple(round(x) for x in doc[0].rect[2:])==(W,H)
         images={x[0] for p in doc for x in p.get_images(full=True)}
         assert len(images)>=len(sections)
@@ -391,7 +400,8 @@ def publish(spec_path,destination):
                         raise AssertionError('Text overflow near print margin')
         record={'output':str(dest),'pages':len(doc),'images':len(images),
                 'image_modes':['DeviceGray']*len(images),'inks':['black'],
-                'page_size':'US Letter','links':sum(len(p.get_links()) for p in doc),
+                'page_size':'US Letter','image_sources_txt':(source_notes_file.name if source_notes_file else None),
+                'include_source_page':include_source_page,'links':sum(len(p.get_links()) for p in doc),
                 'bookmarks':len(doc.get_toc()),'photos':audits}
     dest.with_suffix('.audit.json').write_text(json.dumps(record,indent=2),encoding='utf-8')
     print(json.dumps({k:v for k,v in record.items() if k!='photos'},indent=2))

@@ -25,6 +25,18 @@ python scripts/verify_publication.py output/museum-radio-star-fountain.pdf examp
 
 The original hard-coded `build.py` remains as a historical image-acquisition smoke test, **not** as the primary publishing interface.
 
+## No automatic image-source pages
+
+By default **all publication PDFs omit dedicated image-source, bibliography,
+and attribution-register pages**. Source details are saved instead as a simple
+\`output/<publication-stem>-image-sources.txt\` text file, separate from the
+publication. Attach/share this file when its information is relevant. The PDF
+retains its normal figure captions and editorial text; essential context may be
+included without manufacturing a redundant final page. Authors who explicitly
+request a source register inside the publication can set
+\`"include_source_page": true\`. The color and black-ink pair share one source
+text file; provenance remains in the structured manifest regardless.
+
 ## One subject, two independently designed editions
 
 For an illustrated photo essay with 1-3 subjects, use **Actions -> Color and black-ink paired publication -> Run workflow** with `spec=examples/weight-of-type-paired.json` (or your own repository-relative JSON). The single run downloads each genuine source photograph once, then produces **both a color edition and a separately composed black-ink-only edition**. The latter uses Letter-size white paper, individually adjusted grayscale photos, and grayscale PDF drawing operators. It is not a grayscale copy of the color document.
