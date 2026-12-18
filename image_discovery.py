@@ -99,9 +99,13 @@ def _loc_image(url):
         return ""
     if url.startswith("//"):
         url = "https:" + url
-    parsed = urlsplit(url)
-    hostname = (parsed.hostname or "").lower()
-    if parsed.scheme != "https" or parsed.username or parsed.password or parsed.port not in (None, 443):
+    try:
+        parsed = urlsplit(url)
+        hostname = (parsed.hostname or "").lower()
+        port = parsed.port
+    except ValueError:
+        return ""
+    if parsed.scheme != "https" or parsed.username or parsed.password or port not in (None, 443):
         return ""
     if hostname not in {"cdn.loc.gov", "tile.loc.gov", "www.loc.gov", "loc.gov"}:
         return ""
