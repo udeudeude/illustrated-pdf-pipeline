@@ -320,7 +320,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     else:
         best = max(qualified, key=lambda e: (e[0], e[1]))
     score, neg_pos, image, raw, candidate, url, metadata, selected = best
-    if curated_count and 'discovery_rank' in candidate and not item.get(
+    if curated_count and 'discovery_rank' in candidate and not required_source and not item.get(
             'allow_unreviewed_discovery_selection', False):
         raise RuntimeError(
             'All curator-preferred images were unavailable or outranked by '
