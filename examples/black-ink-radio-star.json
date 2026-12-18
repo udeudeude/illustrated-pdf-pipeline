@@ -19,7 +19,8 @@
         "An inventory photograph locates each component within a system. Grayscale printing must still distinguish the speaker, antenna, display and individual boards.",
         "The visual language of a technical page should favor legibility over decorative black panels. The photograph retains its original frame."
       ],
-      "short_note": "Original web colors are deliberately transformed to grayscale for this printing edition."
+      "short_note": "Original web colors are deliberately transformed to grayscale for this printing edition.",
+      "image_kind": "TECHNICAL PRODUCT PHOTOGRAPH"
     },
     {
       "title": "The object as a photograph",
@@ -32,7 +33,8 @@
         "The historic photograph of Duchamp's Fountain is the surviving visual record of a lost readymade. Its photographic background and exact boundaries matter.",
         "For print, preserving the complete object and tonal variation is more important than treating the picture as a dark decorative shape."
       ],
-      "short_note": "Historical source photograph; not a contemporary picture of an extant original object."
+      "short_note": "Historical source photograph; not a contemporary picture of an extant original object.",
+      "image_kind": "HISTORICAL SOURCE PHOTOGRAPH"
     }
   ]
 }

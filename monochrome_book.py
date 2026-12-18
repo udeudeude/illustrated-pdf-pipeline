@@ -240,7 +240,7 @@ def landscape_plate(c,spec,item,photo,i,number):
     title=spec['title']
     page_header(c,title,number,chapter=item.get('kicker','DOCUMENTARY / PLATE'))
     c.bookmarkPage(f'section{i+1}');c.addOutlineEntry(item['title'],f'section{i+1}',level=0)
-    kicker(c,f'PLATE {i+1:02d}   /   ARCHIVAL PHOTOGRAPH',M,H-108)
+    kicker(c,f'PLATE {i+1:02d}   /   ' + item.get('image_kind','SOURCE PHOTOGRAPH'),M,H-108)
     title_lines=wrap(item['title'],'serif',35,INNER)
     if len(title_lines)>2:raise ValueError('Landscape plate title too long')
     yy=H-153;c.setFillGray(0);c.setFont('serif',35)
