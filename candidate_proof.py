@@ -98,7 +98,7 @@ def render_candidate_proof(path, reports, images, metadata, selected, title,
                       "EDITOR-REQUIRED / UNVERIFIED" if index == selected and required_source
                       else "PROVISIONAL / UNVERIFIED" if index == selected and report.get("discovery_rank")
                       else "PROVISIONAL CHOICE" if index == selected else
-                      "REFERENCE CONTROL / UNVERIFIED" if report.get("comparison_control") else
+                      "REFERENCE CONTROL / UNVERIFIED" if report.get("comparison_control") and report["status"] != "rejected" else
                       "ALTERNATE / UNVERIFIED" if report.get("discovery_rank") and report["status"] != "rejected"
                       else "ALTERNATE" if report["status"] != "rejected" else "REJECTED")
             c.setFillColor(ACCENT if index == selected else MUTED)
