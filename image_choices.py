@@ -300,6 +300,11 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                             reference_dhash_matched=distance <= max_dhash_distance,
                             reference_dhash_is_subject_verification=False)
                 if distance > max_dhash_distance:
+                    # Preserve the *actual rejected pixels* in the research
+                    # comparison, while excluding them from the publication.
+                    # Without this, the reviewer sees only a gray error card
+                    # and cannot judge whether the mismatch is substantial.
+                    proof_images[pos] = decoded
                     raise ValueError(
                         f'Candidate pixels differ from curator visual reference '
                         f'by {distance} dHash bits (maximum {max_dhash_distance}); '
