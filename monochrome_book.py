@@ -33,11 +33,40 @@ FONTS = {
 
 
 def setup_fonts():
-    for name, path in FONTS.items():
-        if not Path(path).is_file():
-            raise FileNotFoundError('Required editorial font not installed: '+path)
-        if name not in pdfmetrics.getRegisteredFontNames():
-            pdfmetrics.registerFont(TTFont(name, path))
+    """Use the preferred editorial fonts, with known portable TrueType fallbacks.
+
+    GitHub runners and ChatGPT machines ship different font packages. Never
+    prevent a perfectly valid PDF from rendering because a named face moved.
+    The supplied skill intentionally contains no font files.
+    """
+    alternatives = {
+        'serif': ('LiberationSerif-Regular.ttf', 'DejaVuSerif.ttf'),
+        'serif-italic': ('LiberationSerif-Italic.ttf', 'DejaVuSerif-Italic.ttf'),
+        'serif-bold': ('LiberationSerif-Bold.ttf', 'DejaVuSerif-Bold.ttf'),
+        'sans': ('LiberationSans-Regular.ttf', 'DejaVuSans.ttf'),
+        'sans-bold': ('LiberationSans-Bold.ttf', 'DejaVuSans-Bold.ttf'),
+        'sans-black': ('LiberationSans-Bold.ttf', 'DejaVuSans-Bold.ttf'),
+    }
+    for name, preferred in FONTS.items():
+        if name in pdfmetrics.getRegisteredFontNames():
+            continue
+        choices = [Path(preferred)]
+        for filename in alternatives[name]:
+            if filename.startswith('Liberation'):
+                choices.extend(Path('/usr/share/fonts/truetype')/folder/filename
+                               for folder in ('liberation2', 'liberation'))
+            else:
+                choices.append(Path('/usr/share/fonts/truetype/dejavu')/filename)
+        for path in choices:
+            if not path.is_file():
+                continue
+            try:
+                pdfmetrics.registerFont(TTFont(name, str(path)))
+                break
+            except Exception:
+                continue
+        else:
+            raise FileNotFoundError('No usable TrueType font for '+name)
 
 
 def wrap(text, font, size, max_width):
