@@ -1,0 +1,38 @@
+{
+  "title": "Objects, transformed",
+  "series": "HARDWARE AND IMAGE / AN OBJECT STUDY",
+  "masthead": "OBJECTS / FIELD NOTES",
+  "source_descriptor": "TECHNICAL AND HISTORICAL IMAGE SOURCES",
+  "subtitle": "An electronics kit and a photograph of a readymade",
+  "introduction": "Two object photographs make different demands of the printer. A crowded product array requires clear component boundaries; a historical image needs gentle shadow separation and an intact photographic frame.",
+  "colophon": "Two authentic remote-source photographs. Black-ink printing on U.S. letter paper.",
+  "print_note": "Photographs are converted to real single-channel grayscale. Reproduction permissions remain the responsibility of the publisher.",
+  "sections": [
+    {
+      "title": "An assembled collection",
+      "kicker": "01 / THE RADIO KIT",
+      "image_path": "../output/image_01.jpg",
+      "caption": "HackerBox 0066 Radio Star: official kit product photograph.",
+      "credit": "HackerBoxes",
+      "source": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+      "paragraphs": [
+        "An inventory photograph locates each component within a system. Grayscale printing must still distinguish the speaker, antenna, display and individual boards.",
+        "The visual language of a technical page should favor legibility over decorative black panels. The photograph retains its original frame."
+      ],
+      "short_note": "Original web colors are deliberately transformed to grayscale for this printing edition."
+    },
+    {
+      "title": "The object as a photograph",
+      "kicker": "02 / ART HISTORY",
+      "image_path": "../output/image_02.jpg",
+      "caption": "Marcel Duchamp, Fountain (1917), photographed by Alfred Stieglitz.",
+      "credit": "Alfred Stieglitz / Wikimedia Commons",
+      "source": "https://commons.wikimedia.org/wiki/File:Marcel_Duchamp,_1917,_Fountain,_photograph_by_Alfred_Stieglitz.jpg",
+      "paragraphs": [
+        "The historic photograph of Duchamp's Fountain is the surviving visual record of a lost readymade. Its photographic background and exact boundaries matter.",
+        "For print, preserving the complete object and tonal variation is more important than treating the picture as a dark decorative shape."
+      ],
+      "short_note": "Historical source photograph; not a contemporary picture of an extant original object."
+    }
+  ]
+}
