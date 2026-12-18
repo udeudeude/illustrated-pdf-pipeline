@@ -72,6 +72,11 @@ jobs:
           python scripts/verify_publication.py output/commons-query-discovery.pdf examples/commons-query-discovery.json output/manifest.json
           test -s output/qa_candidates/section_02_review.pdf
           python scripts/verify_commons_discovery.py output/manifest.json output/commons-query-discovery.pdf output/qa_candidates/section_02_review.pdf
+          # Preserve already decoded and verified authentic source bytes before
+          # later integration fixtures overwrite output/image_01/02.jpg.
+          mkdir -p output/qa_monochrome
+          cp output/image_01.jpg output/qa_monochrome/radio-star.jpg
+          cp output/image_02.jpg output/qa_monochrome/fountain.jpg
           # Source-specific live research; optional remote availability is audited,
           # while all parser, image-byte and fail-closed invariants are unit tested.
           # Independent catalog searches can fail separately; curated photos
@@ -83,7 +88,6 @@ jobs:
           python tests/matte_live_proof_demo.py
           # The existing source retriever downloads the two real remote images.
           # Monochrome printing receives actual local image bytes, not URLs.
-          python publish.py examples/radio-star-fountain.json
           python monochrome_book.py examples/black-ink-radio-star.json output/black-ink-radio-star.pdf
           test -s output/black-ink-radio-star.audit.json
       - name: Independent PDF/UA-1 machine audit (human review still required)

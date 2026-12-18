@@ -11,7 +11,7 @@
     {
       "title": "An assembled collection",
       "kicker": "01 / THE RADIO KIT",
-      "image_path": "../output/image_01.jpg",
+      "image_path": "../output/qa_monochrome/radio-star.jpg",
       "caption": "HackerBox 0066 Radio Star: official kit product photograph.",
       "credit": "HackerBoxes",
       "source": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
@@ -24,7 +24,7 @@
     {
       "title": "The object as a photograph",
       "kicker": "02 / ART HISTORY",
-      "image_path": "../output/image_02.jpg",
+      "image_path": "../output/qa_monochrome/fountain.jpg",
       "caption": "Marcel Duchamp, Fountain (1917), photographed by Alfred Stieglitz.",
       "credit": "Alfred Stieglitz / Wikimedia Commons",
       "source": "https://commons.wikimedia.org/wiki/File:Marcel_Duchamp,_1917,_Fountain,_photograph_by_Alfred_Stieglitz.jpg",

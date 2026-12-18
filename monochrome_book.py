@@ -264,7 +264,7 @@ def landscape_plate(c,spec,item,photo,i,number):
         py2=textblock(c,' '.join(paras[1:]),right_x,py,right_w,
                       font='serif',size=12,leading=16,max_lines=9,bottom=92)
     elif item.get('short_note'):
-        kicker(c,'ARCHIVAL DETAIL',right_x,py,size=7.2)
+        kicker(c,item.get('detail_label','IMAGE / CONTEXT'),right_x,py,size=7.2)
         textblock(c,item['short_note'],right_x,py-24,right_w,font='serif-italic',
                   size=12,leading=16,max_lines=8,bottom=92)
     footer(c,title,number);c.showPage()
@@ -278,7 +278,7 @@ def sources_page(c,spec,prepared,number):
     kicker(c,'IMAGE REGISTER  /  SOURCES LINKED, RIGHTS NOT CERTIFIED',M,H-113)
     c.setFont('serif',38);c.setFillGray(0);c.drawString(M,H-164,'Where the images came from')
     c.setFillGray(.29);c.setFont('serif-italic',13.5)
-    c.drawString(M,H-191,'Every photographic object in this booklet has a linked catalog record.')
+    c.drawString(M,H-191,'Every photograph has a linked original-source record.')
     y=H-239
     for i,(section,photo) in enumerate(zip(spec['sections'],prepared),1):
         rule(c,y+16,gray=.7)
