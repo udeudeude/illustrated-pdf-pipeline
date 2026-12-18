@@ -250,33 +250,79 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     curated_count = len(options)
     discovery_audit = None
     if 'discover' in item:
-        try:
-            found, discovery_audit = discover_images(
-                item['discover'], get, MAX_CANDIDATES - len(options))
-            # Do not download an explicitly nominated image a second time.
-            nominated_titles = {x['commons_title'].casefold()
-                                for x in options if isinstance(x, dict) and
-                                isinstance(x.get('commons_title'), str)}
-            nominated_sources = {value for x in options if isinstance(x, dict)
-                                 for value in (x.get('source'), x.get('url')) if value}
-            additions = [x for x in found
-                         if (not x.get('commons_title') or
-                             x['commons_title'].casefold() not in nominated_titles)
-                         and x.get('source') not in nominated_sources
-                         and x.get('url') not in nominated_sources]
-            options += additions
-            discovery_audit['added_after_deduplication'] = len(additions)
-        except (RuntimeError, OSError) as problem:
-            if not options:
-                raise RuntimeError('Image discovery unavailable with no curated fallback: ' +
-                                   str(problem)) from problem
-            discovery_audit = {'provider':item['discover']['provider'],'status':'unavailable',
-                               'query':item['discover'].get('query'),
-                               'requested':item['discover'].get('limit',4),
-                               'returned':0,
-                               'added_after_deduplication':0,
-                               'error':str(problem)[:250],
-                               'semantic_match_verified':False}
+        requests = item['discover']
+        multiple = isinstance(requests, list)
+        if multiple:
+            if not 1 <= len(requests) <= 2:
+                raise ValueError('discover must contain one or two provider searches')
+            # Validate *both* specifications before performing any network
+            # request. This prevents a typo in the second provider from being
+            # concealed by a successful request to the first.
+            for request in requests:
+                discover_images(request, get, 0)
+            if len({request['provider'] for request in requests}) != len(requests):
+                raise ValueError('discover providers must be distinct')
+        else:
+            requests = [requests]
+        audits = []
+        nominated_titles = {x['commons_title'].casefold()
+                            for x in options if isinstance(x, dict) and
+                            isinstance(x.get('commons_title'), str)}
+        nominated_sources = {value for x in options if isinstance(x, dict)
+                             for value in (x.get('source'), x.get('url')) if value}
+        for number, request in enumerate(requests):
+            # Reserve a candidate slot for each remaining provider when space
+            # allows. No search can circumvent the overall 12-image bound.
+            remaining = MAX_CANDIDATES - len(options)
+            reserved = min(remaining, len(requests) - number - 1)
+            capacity = remaining - reserved
+            try:
+                found, audit = discover_images(request, get, capacity)
+                additions = []
+                for candidate in found:
+                    title = candidate.get('commons_title')
+                    source = candidate.get('source')
+                    url = candidate.get('url')
+                    if ((title and title.casefold() in nominated_titles) or
+                            source in nominated_sources or url in nominated_sources):
+                        continue
+                    additions.append(candidate)
+                    if title:
+                        nominated_titles.add(title.casefold())
+                    for value in (source, url):
+                        if value:
+                            nominated_sources.add(value)
+                options.extend(additions)
+                audit['added_after_deduplication'] = len(additions)
+            except (RuntimeError, OSError) as problem:
+                audit = {'provider':request['provider'], 'status':'unavailable',
+                         'query':request.get('query'),
+                         'requested':request.get('limit', 4), 'returned':0,
+                         'added_after_deduplication':0,
+                         'error':str(problem)[:250],
+                         'semantic_match_verified':False}
+            audits.append(audit)
+        if multiple:
+            unavailable = sum(a['status'] == 'unavailable' for a in audits)
+            discovered = sum(a['added_after_deduplication'] for a in audits)
+            discovery_audit = {
+                'provider':'multi',
+                'status':('unavailable' if unavailable == len(audits)
+                          else 'partial' if unavailable else
+                          'shortlist' if discovered else 'no_supported_raster_results'),
+                'providers':audits,
+                'requested':sum(a['requested'] for a in audits),
+                'returned':sum(a['returned'] for a in audits),
+                'added_after_deduplication':discovered,
+                'semantic_match_verified':False,
+                'note':'Provider searches are independent, provisional and not rights clearance.'
+            }
+        else:
+            discovery_audit = audits[0]
+        if not options and any(a['status'] == 'unavailable' for a in audits):
+            raise RuntimeError('Image discovery unavailable with no curated fallback: ' +
+                               '; '.join(a['provider'] + ': ' + a.get('error', a['status'])
+                                         for a in audits))
     if not 1 <= len(options) <= MAX_CANDIDATES:
         raise ValueError('Require between 1 and 12 image candidates')
     shared = {k: v for k, v in item.items() if k not in
@@ -301,6 +347,8 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             desc['discovery_rank'] = candidate['discovery_rank']
             if candidate.get('commons_title'):
                 desc['commons_title'] = candidate['commons_title']
+            if candidate.get('discovery_provider'):
+                desc['discovery_provider'] = candidate['discovery_provider']
             if candidate.get('archive_provider'):
                 desc['archive_provider'] = candidate['archive_provider']
                 desc['archive_record'] = {
