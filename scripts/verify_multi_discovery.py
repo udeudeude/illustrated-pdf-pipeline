@@ -28,8 +28,10 @@ def verify(manifest_path, pdf_path, comparison_path):
             raise AssertionError("Provisional catalog search falsely claimed content recognition")
     if audit.get("semantic_match_verified") is not False:
         raise AssertionError("Multi-provider summary claimed semantic verification")
-    if result.get("selected_candidate") not in (1, 2):
-        raise AssertionError("An unreviewed search image displaced curated source candidates")
+    if result.get("selected_candidate") != 1 or result.get("source") != "https://www.loc.gov/item/2017762891/":
+        raise AssertionError("Unreviewed discovery displaced the required archival portrait")
+    if result.get("reference_dhash_matched") is not True:
+        raise AssertionError("Selected photographic bytes failed the inspected-reference guard")
     if not result.get("rights_review_required", False):
         raise AssertionError("No independent rights clearance has been established")
     with fitz.open(str(pdf_path)) as publication, fitz.open(str(comparison_path)) as proof:

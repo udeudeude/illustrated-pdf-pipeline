@@ -1,31 +1,14 @@
 {
-  "title": "Radio Star / Fountain",
-  "subtitle": "An editorial comparison of independent catalog searches and curator-selected photographs",
-  "design": "editorial",
+  "title": "Two Photographs, Two Archives",
+  "subtitle": "Alfred Stieglitz, Dorothea Lange and the evidence behind reproduced images",
+  "design": "museum",
   "edition": "screen",
   "output": "multi-provider-source-review.pdf",
   "sections": [
     {
-      "title": "Radio Star",
-      "eyebrow": "ELECTRONICS / OBJECT STUDY",
-      "body": "Radio Star is a hands-on electronics kit with an FM receiver, a loudspeaker and antenna experiments. Its product photograph is drawn directly from the publisher's site.",
-      "image": {
-        "url": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
-        "resolve": "og:image",
-        "source": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
-        "caption": "HackerBox 0066, Radio Star; official kit product photograph.",
-        "credit": "HackerBoxes",
-        "alt_text": "Electronics kit components laid out in a product photograph."
-      },
-      "facts": [
-        "Physical kit with radio and antenna experiments",
-        "Photograph supplied by the manufacturer's website"
-      ]
-    },
-    {
-      "title": "Fountain",
-      "eyebrow": "ART HISTORY / SOURCE RESEARCH",
-      "body": "Marcel Duchamp's 1917 work Fountain is known in part through Alfred Stieglitz's photograph. The chapter uses an expressly nominated Commons source; a live Wikimedia Commons query supplies alternative photographs for comparison in a separate review proof. Search ranking is not treated as subject recognition.",
+      "title": "Fountain, 1917",
+      "eyebrow": "THE ART PHOTOGRAPH / WIKIMEDIA COMMONS",
+      "body": "Alfred Stieglitz photographed Marcel Duchamp's Fountain in 1917. This image is evidence for the work's early presentation, not an interchangeable photograph of a surviving original. The historic photograph is curated from its source file rather than selected by unreviewed title search.",
       "image": {
         "caption": "Marcel Duchamp, Fountain (1917), photographed by Alfred Stieglitz.",
         "credit": "Alfred Stieglitz / Wikimedia Commons",
@@ -35,34 +18,69 @@
             "resolve": "commons",
             "commons_title": "File:Marcel Duchamp, 1917, Fountain, photograph by Alfred Stieglitz.jpg",
             "editorial_priority": 5,
-            "alt_text": "Black and white photograph of an inverted urinal exhibited against a textured backdrop."
+            "alt_text": "Black-and-white photograph of Duchamp's inverted urinal against a patterned backdrop."
           },
           {
             "resolve": "commons",
             "commons_title": "File:Duchamp Fountaine.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:Duchamp_Fountaine.jpg",
-            "caption": "Marcel Duchamp, Fountain (1917), historic reproduction of Alfred Stieglitz's photograph.",
-            "credit": "Alfred Stieglitz / Wikimedia Commons",
             "editorial_priority": 4,
-            "alt_text": "Historic black-and-white reproduction of Stieglitz's photograph showing the signed urinal."
+            "alt_text": "A second reproduction of Stieglitz's photograph of the signed urinal."
+          }
+        ]
+      },
+      "facts": [
+        "The 1917 original no longer survives.",
+        "Two Commons source files remain separately attributed, unapproved research alternatives."
+      ]
+    },
+    {
+      "title": "Migrant Mother, 1936",
+      "eyebrow": "DOCUMENTARY PHOTOGRAPHY / LIBRARY OF CONGRESS",
+      "body": "Dorothea Lange's Migrant Mother portrays Florence Owens Thompson with her children in Nipomo, California, in 1936. The editorial source is the specific Library of Congress record 2017762891. Other archive photographs are comparison candidates, not replacements for this designated portrait. The publisher searches both Commons and the Library of Congress while independently recording an outage or empty result from either catalog.",
+      "image": {
+        "caption": "Dorothea Lange, Migrant Mother, Nipomo, California (1936); required archive record.",
+        "credit": "Dorothea Lange / Library of Congress",
+        "source": "https://www.loc.gov/item/2017762891/",
+        "required_source": "https://www.loc.gov/item/2017762891/",
+        "reference_dhash": "f1cbba76da1351c1",
+        "max_dhash_distance": 6,
+        "candidates": [
+          {
+            "resolve": "direct",
+            "url": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b29000/8b29500/8b29516v.jpg",
+            "source": "https://www.loc.gov/item/2017762891/",
+            "editorial_priority": 5,
+            "caption": "Migrant Mother, the curator-designated 1936 portrait.",
+            "credit": "Dorothea Lange / Library of Congress",
+            "alt_text": "Florence Owens Thompson, looking aside, with two children leaning into her shoulders."
+          },
+          {
+            "resolve": "direct",
+            "url": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b29000/8b29500/8b29527v.jpg",
+            "source": "https://www.loc.gov/item/2017762907/",
+            "editorial_priority": 0,
+            "caption": "Different archival documentary photograph, not a substitute for Migrant Mother.",
+            "credit": "Dorothea Lange / Library of Congress",
+            "review_note": "A different scene; deliberately included as a negative photographic control."
           }
         ],
         "discover": [
           {
             "provider": "commons",
-            "query": "Marcel Duchamp Fountain Stieglitz",
+            "query": "Dorothea Lange Migrant Mother 1936",
             "limit": 3
           },
           {
             "provider": "loc",
-            "query": "Marcel Duchamp Fountain 1917 artwork",
-            "limit": 3
+            "query": "Dorothea Lange Migrant Mother 1936",
+            "limit": 4
           }
         ]
       },
       "facts": [
-        "Original object no longer survives",
-        "Alternative source search results are research candidates, not verified depictions"
+        "The specific Library of Congress record must match the editorial source and visual reference.",
+        "A file catalog match and a difference hash do not independently establish licensing, identity or historical accuracy.",
+        "Review the research proof and the archive's reproduction restrictions before public redistribution."
       ]
     }
   ]

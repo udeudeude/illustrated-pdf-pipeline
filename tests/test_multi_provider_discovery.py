@@ -158,5 +158,24 @@ class MultiProviderTests(unittest.TestCase):
                 choose_image(spec,1,self.get,lambda c:c["url"],folder)
 
 
+    def test_empty_search_and_outage_do_not_claim_partially_successful_discovery(self):
+        def empty_or_down(url):
+            if "commons.wikimedia.org/w/api.php" in url and "list=search" in url:
+                raise RuntimeError("Malformed Commons provider reply")
+            if "www.loc.gov/photos/" in url:
+                return Response({"results":[]})
+            return self.get(url)
+        with tempfile.TemporaryDirectory() as folder:
+            _, result = choose_image(self.spec(), 1, empty_or_down,
+                                     lambda c:c["url"], folder)
+            audit = result["source_discovery"]
+            self.assertEqual(audit["status"], "no_supported_raster_results")
+            self.assertEqual(audit["added_after_deduplication"], 0)
+            self.assertEqual([x["status"] for x in audit["providers"]],
+                             ["unavailable","no_supported_raster_results"])
+            self.assertEqual(result["source"], self.curated)
+
+
+
 if __name__ == "__main__":
     unittest.main()

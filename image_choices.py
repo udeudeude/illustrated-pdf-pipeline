@@ -308,8 +308,13 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             discovery_audit = {
                 'provider':'multi',
                 'status':('unavailable' if unavailable == len(audits)
-                          else 'partial' if unavailable else
-                          'shortlist' if discovered else 'no_supported_raster_results'),
+                          else 'partial' if unavailable and discovered else
+                          'shortlist' if discovered else
+                          'capacity_exhausted' if all(
+                              a['status'] == 'capacity_exhausted' for a in audits)
+                          else 'no_new_candidates' if any(
+                              a['returned'] for a in audits)
+                          else 'no_supported_raster_results'),
                 'providers':audits,
                 'requested':sum(a['requested'] for a in audits),
                 'returned':sum(a['returned'] for a in audits),
