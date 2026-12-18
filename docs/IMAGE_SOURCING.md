@@ -336,3 +336,39 @@ The manifest reports `reference_raw_distance_bits`,
 `reference_border_trim_box` in source-image pixel coordinates. Do not hide
 the full photograph from the comparison proof or treat a matte-adjusted
 visual hash as a rights/identity certificate.
+
+
+## Independent multi-provider research (manual post-sprint cycle, December 18)
+
+A single figure may request independent bounded searches of Wikimedia Commons
+and the Library of Congress without claiming that either catalog understands
+what its photograph actually depicts:
+
+```json
+"discover": [
+  {"provider":"commons","query":"Marcel Duchamp Fountain Stieglitz","limit":3},
+  {"provider":"loc","query":"Marcel Duchamp Fountain 1917 artwork","limit":3}
+]
+```
+
+The two providers must be distinct, and **both configurations are validated
+before any network request**. At most 12 candidates (including curated
+photographs) may be evaluated; candidate slots are reserved for later providers
+when space allows. A failed or malformed provider response is recorded
+separately as `source_discovery.providers[].status="unavailable"`, with
+its error and the successful provider's audit preserved. The summary reports
+`shortlist`, `partial` or `unavailable` without falsely equating partial
+results with both providers succeeding. An image from a search hit carries
+`discovery_provider` in its candidate report.
+
+**Editorial integrity:** Both searches produce *unreviewed research candidates*.
+If any curator-specified candidates exist, a discovered result cannot silently
+replace them without explicit research-only permission. If all searches fail
+and no curated candidate exists, the publisher fails rather than producing a
+fake illustration. Unknown rights, factual relevance and visual identity
+remain unverified. See `examples/multi-provider-source-review.json` and
+`tests/test_multi_provider_discovery.py` for a live-host example and decoded
+raster-backed positive/negative checks.
+
+The earlier single-object `discover` format and its manifest structure are
+unchanged.

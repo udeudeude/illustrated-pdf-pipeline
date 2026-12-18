@@ -71,6 +71,11 @@ jobs:
           python scripts/verify_commons_discovery.py output/manifest.json output/commons-query-discovery.pdf output/qa_candidates/section_02_review.pdf
           # Source-specific live research; optional remote availability is audited,
           # while all parser, image-byte and fail-closed invariants are unit tested.
+          # Independent catalog searches can fail separately; curated photos
+          # remain publishable for review without silent source substitution.
+          python publish.py examples/multi-provider-source-review.json
+          python scripts/verify_publication.py output/multi-provider-source-review.pdf examples/multi-provider-source-review.json output/manifest.json
+          python scripts/verify_multi_discovery.py output/manifest.json output/multi-provider-source-review.pdf output/qa_candidates/section_02_review.pdf
           python tests/loc_live_source_demo.py
           python tests/matte_live_proof_demo.py
       - name: Independent PDF/UA-1 machine audit (human review still required)
