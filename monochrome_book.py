@@ -145,7 +145,7 @@ def paragraph_group(c,paras,x,y,w,*,font='serif',size=12.5,leading=18,bottom=90)
 
 def cover(c,spec,prepared):
     title=spec['title']
-    page_header(c,title,1)
+    page_header(c,title,1,chapter=spec.get('masthead','ILLUSTRATED / FIELD NOTES'))
     c.bookmarkPage('cover')
     kicker(c,spec.get('series','MONOCHROME DOCUMENTARY'),M,H-115,size=8.0)
     # An actual typographic title, not Helvetica sitting inside a gray box.
@@ -168,7 +168,7 @@ def cover(c,spec,prepared):
               size=12.5,leading=17.5,max_lines=15,bottom=185)
     rule(c,160,gray=.73)
     c.setFillGray(.25);c.setFont('sans',8.3)
-    c.drawString(M,143,'DOCUMENTARY PHOTOGRAPHS / AUTHENTIC ARCHIVAL SOURCES')
+    c.drawString(M,143,spec.get('source_descriptor','SOURCE PHOTOGRAPHS / DOCUMENTED ORIGINS')[:76])
     textblock(c,spec.get('colophon',''),M,120,INNER,font='sans',
               size=8.6,leading=12.5,gray=.25,max_lines=2,bottom=85)
     footer(c,title,1);c.showPage()
@@ -197,7 +197,7 @@ def portrait_plate(c,spec,item,photo,i,number):
     paras=item.get('paragraphs') or [item.get('body','')]
     y=paragraph_group(c,paras,M+315,y,INNER-315,size=11.5,leading=16,
                       bottom=315)
-    kicker(c,'VIEW / 1936',M+315,273,size=7)
+    kicker(c,item.get('detail_label','LOOK CLOSELY / FULL FRAME'),M+315,273,size=7)
     c.setFillGray(.27);c.setFont('sans',8.8)
     for n,line in enumerate(wrap(item.get('short_note',''), 'sans',8.8,INNER-315)[:4]):
         c.drawString(M+315,253-n*13,line)
@@ -246,7 +246,7 @@ def sources_page(c,spec,prepared,number):
     page_header(c,title,number,chapter='RESEARCH / IMAGE REGISTER')
     c.bookmarkPage('sources')
     c.addOutlineEntry('Photograph sources','sources',level=0)
-    kicker(c,'IMAGE REGISTER  /  VERIFIED BY ORIGIN, NOT BY LICENSING',M,H-113)
+    kicker(c,'IMAGE REGISTER  /  SOURCES LINKED, RIGHTS NOT CERTIFIED',M,H-113)
     c.setFont('serif',38);c.setFillGray(0);c.drawString(M,H-164,'Where the images came from')
     c.setFillGray(.29);c.setFont('serif-italic',13.5)
     c.drawString(M,H-191,'Every photographic object in this booklet has a linked catalog record.')
@@ -268,7 +268,7 @@ def sources_page(c,spec,prepared,number):
         if url:
             assert url.startswith('https://'), 'source links must be HTTPS'
             c.setFillGray(.2);c.setFont('sans',8.0)
-            c.drawString(x,y-80,'OPEN ARCHIVAL RECORD  /  LINK')
+            c.drawString(x,y-80,'VIEW ORIGINAL SOURCE  /  LINK')
             c.linkURL(url,(x,y-87,W-M,y-69),relative=0)
         y-=133
     if y<116:raise ValueError('Source register overcrowded')
