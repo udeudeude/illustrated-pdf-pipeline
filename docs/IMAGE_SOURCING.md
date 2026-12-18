@@ -319,8 +319,8 @@ When a catalog returns both an original photograph and a copy surrounded by
 a white or nearly uniform physical mat, an unmodified 64-bit difference hash
 may disagree even though the depicted photograph is the same. A curator who
 has **already** inspected a reference may explicitly opt into
-\`allow_reference_border_trim: true\` alongside
-\`reference_dhash\` and \`max_dhash_distance\`. This probes **only
+`allow_reference_border_trim: true` alongside
+`reference_dhash` and `max_dhash_distance`. This probes **only
 four-sided, almost-uniform outer mattes** with consistent corner colors and at
 most 20 percent inset per edge. It compares both the original and the bounded
 matte-trimmed diagnostic, selecting the smaller distance; the published image,
@@ -330,9 +330,9 @@ that the scene is correct, establish image rights, or replace a human's
 visual comparison. The default is **disabled**, and an unrelated matted image
 must still fail the visual-reference gate.
 
-The manifest reports \`reference_raw_distance_bits\`,
-\`reference_dhash_distance_bits\`, \`reference_match_variant\` (either
-\`whole_image\` or \`uniform_matte_trim\`) and, when used,
-\`reference_border_trim_box\` in source-image pixel coordinates. Do not hide
+The manifest reports `reference_raw_distance_bits`,
+`reference_dhash_distance_bits`, `reference_match_variant` (either
+`whole_image` or `uniform_matte_trim`) and, when used,
+`reference_border_trim_box` in source-image pixel coordinates. Do not hide
 the full photograph from the comparison proof or treat a matte-adjusted
 visual hash as a rights/identity certificate.
