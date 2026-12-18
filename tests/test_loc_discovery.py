@@ -180,7 +180,8 @@ class ArchiveSearchTests(unittest.TestCase):
     def test_duplicate_curated_url_does_not_create_duplicate_archive_candidate(self):
         with tempfile.TemporaryDirectory() as folder:
             _, meta = choose_image(
-                {"candidates": [{"url": "https://cdn.loc.gov/bridge.jpg"}],
+                {"candidates": [{"url": "https://cdn.loc.gov/bridge.jpg",
+                                     "editorial_priority": 5}],
                  "discover": {"provider": "loc", "query": "historic bridges", "limit": 3}},
                 1, self.getter, lambda c:c["url"], folder)
             self.assertEqual(len(meta["candidate_reports"]), 2)
