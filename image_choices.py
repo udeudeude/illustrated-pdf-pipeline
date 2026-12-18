@@ -163,12 +163,13 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             nominated_titles = {x['commons_title'].casefold()
                                 for x in options if isinstance(x, dict) and
                                 isinstance(x.get('commons_title'), str)}
-            nominated_sources = {x.get('source') or x.get('url')
-                                 for x in options if isinstance(x, dict)}
+            nominated_sources = {value for x in options if isinstance(x, dict)
+                                 for value in (x.get('source'), x.get('url')) if value}
             additions = [x for x in found
                          if (not x.get('commons_title') or
                              x['commons_title'].casefold() not in nominated_titles)
-                         and (x.get('source') or x.get('url')) not in nominated_sources]
+                         and x.get('source') not in nominated_sources
+                         and x.get('url') not in nominated_sources]
             options += additions
             discovery_audit['added_after_deduplication'] = len(additions)
         except (RuntimeError, OSError) as problem:
