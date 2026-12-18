@@ -15,7 +15,7 @@ from PIL import Image, ImageOps, ImageStat
 from source_resolution import upgrade_raster
 from color_management import normalize_raster, SRGB_BYTES
 from rights_review import assess_image_rights
-from image_discovery import commons_search
+from image_discovery import discover_images
 
 MAX_CANDIDATES = 12
 
@@ -157,20 +157,25 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     discovery_audit = None
     if 'discover' in item:
         try:
-            found, discovery_audit = commons_search(
+            found, discovery_audit = discover_images(
                 item['discover'], get, MAX_CANDIDATES - len(options))
             # Do not download an explicitly nominated image a second time.
-            nominated = {x.get('commons_title','').casefold()
-                         for x in options if isinstance(x,dict)}
+            nominated_titles = {x['commons_title'].casefold()
+                                for x in options if isinstance(x, dict) and
+                                isinstance(x.get('commons_title'), str)}
+            nominated_sources = {x.get('source') or x.get('url')
+                                 for x in options if isinstance(x, dict)}
             additions = [x for x in found
-                         if x['commons_title'].casefold() not in nominated]
+                         if (not x.get('commons_title') or
+                             x['commons_title'].casefold() not in nominated_titles)
+                         and (x.get('source') or x.get('url')) not in nominated_sources]
             options += additions
             discovery_audit['added_after_deduplication'] = len(additions)
         except (RuntimeError, OSError) as problem:
             if not options:
-                raise RuntimeError('Commons discovery unavailable with no curated fallback: ' +
+                raise RuntimeError('Image discovery unavailable with no curated fallback: ' +
                                    str(problem)) from problem
-            discovery_audit = {'provider':'commons','status':'unavailable',
+            discovery_audit = {'provider':item['discover']['provider'],'status':'unavailable',
                                'query':item['discover'].get('query'),
                                'requested':item['discover'].get('limit',4),
                                'returned':0,
@@ -195,10 +200,18 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                 'source': candidate.get('source', candidate.get('url', ''))}
         if 'discovery_rank' in candidate:
             desc['discovery_rank'] = candidate['discovery_rank']
-            desc['commons_title'] = candidate.get('commons_title','')
+            if candidate.get('commons_title'):
+                desc['commons_title'] = candidate['commons_title']
+            if candidate.get('archive_provider'):
+                desc['archive_provider'] = candidate['archive_provider']
+                desc['archive_record'] = {
+                    'title': candidate.get('archive_record_title',''),
+                    'date': candidate.get('archive_record_date',''),
+                    'rights_advisory': candidate.get('archive_rights_advisory',''),
+                    'source': candidate.get('source','')
+                }
         proof_info[pos] = {'source': desc['source'],
-                           'caption': (candidate.get('commons_title', '') if
-                                       'discovery_rank' in candidate else
+                           'caption': (candidate.get('commons_title') or
                                        candidate.get('caption', '')),
                            'credit': candidate.get('credit', ''),
                            'note': candidate.get('review_note', '')}
@@ -318,6 +331,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'review_proof': review_proof,
         'source_discovery': discovery_audit,
         'source_metadata': metadata,
+        'archive_record': selected.get('archive_record', {}),
         'selected_candidate': -neg_pos, 'candidate_reports': diagnostics,
         'resolution_source': selected.get('resolution_source', {}),
         'color_management': selected.get('color_management', {}),
