@@ -309,5 +309,109 @@ class CandidateTests(unittest.TestCase):
             self.assertTrue((Path(tmp)/meta['review_proof']).exists())
 
 
+    def test_visual_reference_accepts_recompressed_and_resized_photo(self):
+        # Same inspected pixels, different archive encoding and dimensions.
+        from image_choices import _dhash, _decode
+        source = png(700, 600)
+        reference = f'{_dhash(_decode(source)):016x}'
+        resized = Image.open(io.BytesIO(source)).resize(
+            (420, 360), Image.Resampling.LANCZOS)
+        out = io.BytesIO()
+        resized.save(out, format='JPEG', quality=87)
+        derivative = out.getvalue()
+        self.assertNotEqual(source, derivative)
+        with tempfile.TemporaryDirectory() as tmp:
+            _, meta = choose_image({
+                'url':'https://archive.example/alternate-size.jpg',
+                'source':'https://archive.example/item/42',
+                'reference_dhash':reference,
+                'max_dhash_distance':6,
+                'prefer_original_resolution':False,
+                'visually_reviewed':True,
+            }, 1, lambda url:FakeResponse(derivative),
+            lambda c:c['url'], tmp)
+            self.assertTrue(meta['reference_dhash_matched'])
+            self.assertLessEqual(meta['reference_dhash_distance_bits'], 6)
+            self.assertEqual(meta['reference_dhash'], reference)
+            self.assertEqual(meta['max_dhash_distance'], 6)
+            self.assertFalse(meta['reference_dhash_is_subject_verification'])
+            self.assertFalse(meta['visual_review_verified'])
+            self.assertTrue(meta['rights_review_required'])
+            self.assertEqual(meta['candidate_reports'][0]['reference_dhash_matched'], True)
+
+    def test_visual_reference_rejects_wrong_photo_despite_catalog_url_and_priority(self):
+        from image_choices import _dhash, _decode
+        reference = f'{_dhash(_decode(png(700,600))):016x}'
+        wrong = png(500, 550)
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaisesRegex(RuntimeError, 'Candidate pixels differ from curator'):
+                choose_image({
+                    'required_source':'https://archive.example/item/42',
+                    'reference_dhash':reference,
+                    'max_dhash_distance':2,
+                    'candidates':[{
+                        'url':'https://archive.example/pixels.jpg',
+                        'source':'https://archive.example/item/42',
+                        'editorial_priority':5,
+                        'prefer_original_resolution':False
+                    }]
+                }, 1, lambda _:FakeResponse(wrong),
+                lambda c:c['url'], tmp)
+
+    def test_visual_reference_filters_wrong_high_priority_source_and_preserves_evidence(self):
+        from image_choices import _dhash, _decode
+        good = png(700,600)
+        wrong = png(500,550)
+        reference = f'{_dhash(_decode(good)):016x}'
+        with tempfile.TemporaryDirectory() as tmp:
+            _, meta = choose_image({
+                'reference_dhash':reference, 'max_dhash_distance':0,
+                'candidates':[
+                    {'url':'https://archive.example/wrong','editorial_priority':5,
+                     'prefer_original_resolution':False},
+                    {'url':'https://archive.example/correct','editorial_priority':-5,
+                     'prefer_original_resolution':False}
+                ]}, 1, lambda url:FakeResponse(wrong if url.endswith('wrong') else good),
+                lambda c:c['url'], tmp)
+            self.assertEqual(meta['selected_candidate'],2)
+            self.assertIn('Candidate pixels differ',meta['candidate_reports'][0]['reason'])
+            self.assertTrue(meta['candidate_reports'][1]['reference_dhash_matched'])
+            self.assertEqual(meta['reference_dhash_distance_bits'],0)
+            proof_path = Path(tmp)/meta['review_proof']
+            self.assertTrue(proof_path.exists())
+            # Rejected but safe raster pixels appear in a clearly labeled
+            # research proof, never in the selected publication JPEG.
+            import fitz
+            with fitz.open(proof_path) as proof:
+                self.assertEqual(len(proof),1)
+                self.assertEqual(len(proof[0].get_images(full=True)),2)
+                proof_text = proof[0].get_text()
+                self.assertIn('REJECTED / HASH MISMATCH', proof_text)
+                self.assertIn('500', proof_text)  # rejected source size disclosed
+                self.assertIn('550', proof_text)
+
+    def test_visual_reference_inputs_fail_before_network(self):
+        called = []
+        def getter(url):
+            called.append(url)
+            raise AssertionError('Must reject specification before download')
+        bad = [
+            {'reference_dhash':'nothex!'},
+            {'reference_dhash':'ABCDEF1234567890'},
+            {'reference_dhash':'f'*15},
+            {'reference_dhash':'f'*17},
+            {'reference_dhash':'0'*16,'max_dhash_distance':True},
+            {'reference_dhash':'0'*16,'max_dhash_distance':2.5},
+            {'reference_dhash':'0'*16,'max_dhash_distance':-1},
+            {'reference_dhash':'0'*16,'max_dhash_distance':9},
+            {'max_dhash_distance':6}
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            for entry in bad:
+                with self.subTest(entry=entry), self.assertRaises(ValueError):
+                    choose_image({'url':'https://archive.example/a.jpg', **entry},
+                                 1, getter, lambda c:c['url'], tmp)
+        self.assertEqual(called, [])
+
 if __name__=='__main__':
     unittest.main()

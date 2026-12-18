@@ -31,14 +31,23 @@ try:
          "caption": "Archive photographic comparison, review required",
          "proof_title": "Dorothea Lange / Migrant Mother archival source research",
          "required_source": REQUIRED,
+         # Signature inspected from the accepted visual proof, not the record URL.
+         # Accept resized and recompressed archival renditions, but reject other scenes.
+         "reference_dhash": "f1cbba76da1351c1",
+         "max_dhash_distance": 6,
          "min_dimension": 250},
         27, get, lambda item: item["url"], OUTPUT)
+    if meta["reference_dhash_matched"] is not True or (
+            meta["reference_dhash_distance_bits"] > 6):
+        raise AssertionError("Archive pixels differ from inspected reference photo")
     if meta["source"] != REQUIRED or not meta["source_identity_match"]:
         raise AssertionError("Publisher ignored the specified archival record")
     proof_name = meta.get("review_proof", "")
     reports = meta["candidate_reports"]
     report.update(
         status="retrieved", manifest=meta, selected_image=str(image_path),
+        visual_reference_distance_bits=meta["reference_dhash_distance_bits"],
+        visual_reference_match=meta["reference_dhash_matched"],
         qualified_candidates=sum(x.get("status") in ("selected", "not_selected")
                                  for x in reports),
         archive_records=meta["source_discovery"].get("records", []))
