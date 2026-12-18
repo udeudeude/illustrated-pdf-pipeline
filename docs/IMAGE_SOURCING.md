@@ -311,3 +311,28 @@ Example from a visually examined original-negative reproduction of Dorothea Lang
 On acquisition the pipeline hashes **decoded, color-normalized raster pixels after optional original-resolution recovery**. A source whose Hamming distance exceeds the limit is rejected even if its catalog URL, priority and metadata otherwise qualify. Matching sources publish measured `reference_dhash_distance_bits` and `reference_dhash_matched` in the candidate report and manifest, with `reference_dhash_is_subject_verification: false`. Resized/recompressed derivatives can pass; different crops or prints may legitimately fail, requiring another visual review rather than silently lowering the threshold.
 
 **Critical limit:** A 64-bit dHash is not unique, not cryptographically secure, and cannot recognize subjects, detect misleading captions, establish reproduction rights, or grant human visual approval. A visually similar but different source can collide; use a byte-pinned `reviewed_sha256` when an exact rendition is required. Human source, caption, license and visual inspection remain necessary before release.
+
+
+### Optional uniform-matte tolerance for an inspected reference
+
+When a catalog returns both an original photograph and a copy surrounded by
+a white or nearly uniform physical mat, an unmodified 64-bit difference hash
+may disagree even though the depicted photograph is the same. A curator who
+has **already** inspected a reference may explicitly opt into
+`allow_reference_border_trim: true` alongside
+`reference_dhash` and `max_dhash_distance`. This probes **only
+four-sided, almost-uniform outer mattes** with consistent corner colors and at
+most 20 percent inset per edge. It compares both the original and the bounded
+matte-trimmed diagnostic, selecting the smaller distance; the published image,
+source bytes, exact digest, full-frame preview, and archive citation **remain
+unchanged**. It does not find arbitrary subject crops, identify objects, prove
+that the scene is correct, establish image rights, or replace a human's
+visual comparison. The default is **disabled**, and an unrelated matted image
+must still fail the visual-reference gate.
+
+The manifest reports `reference_raw_distance_bits`,
+`reference_dhash_distance_bits`, `reference_match_variant` (either
+`whole_image` or `uniform_matte_trim`) and, when used,
+`reference_border_trim_box` in source-image pixel coordinates. Do not hide
+the full photograph from the comparison proof or treat a matte-adjusted
+visual hash as a rights/identity certificate.

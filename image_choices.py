@@ -121,6 +121,63 @@ def _dhash(image):
     return sum(1 << pos for pos, bit in enumerate(bits) if bit)
 
 
+
+def _trim_uniform_matte(image):
+    """Return (content image, pixel box) only for a bounded four-sided matte.
+
+    This conservative optional diagnostic does not identify a subject, match
+    arbitrary crops, or change the original source bytes or output photograph.
+    A matte must have four similarly colored corners and almost-uniform rows
+    or columns at all four edges. At most 20 percent is probed per edge.
+    """
+    preview = image.convert('RGB')
+    preview.thumbnail((360, 360), Image.Resampling.LANCZOS)
+    w, h = preview.size
+    if min(w, h) < 64:
+        return None
+    pixels = preview.load()
+    corners = [pixels[x, y] for x, y in
+               ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))]
+    paper = tuple(round(sum(p[k] for p in corners) / 4) for k in range(3))
+
+    def near_paper(pixel):
+        return max(abs(pixel[k] - paper[k]) for k in range(3)) <= 23
+
+    if not all(near_paper(p) for p in corners):
+        return None
+
+    def uniform_line(axis, position):
+        total = w if axis == 'row' else h
+        stride = max(1, total // 96)
+        samples = [pixels[i, position] if axis == 'row' else pixels[position, i]
+                   for i in range(0, total, stride)]
+        return sum(near_paper(p) for p in samples) >= .97 * len(samples)
+
+    def depth(axis, forward, total, maximum):
+        n = 0
+        for offset in range(maximum):
+            pos = offset if forward else total - 1 - offset
+            if not uniform_line(axis, pos):
+                break
+            n += 1
+        return n
+
+    top = depth('row', True, h, int(h * .20))
+    bottom = depth('row', False, h, int(h * .20))
+    left = depth('col', True, w, int(w * .20))
+    right = depth('col', False, w, int(w * .20))
+    if min(top, bottom, left, right) < max(2, min(w, h) // 70):
+        return None
+    if (w - left - right) / w < .64 or (h - top - bottom) / h < .64:
+        return None
+    original_w, original_h = image.size
+    box = (round(left * original_w / w), round(top * original_h / h),
+           round((w - right) * original_w / w),
+           round((h - bottom) * original_h / h))
+    if box[2] - box[0] < 40 or box[3] - box[1] < 40:
+        return None
+    return image.crop(box), box
+
 def _quality(candidate, image):
     w, h = image.size
     priority = candidate.get('editorial_priority', 0)
@@ -180,6 +237,10 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             raise ValueError('max_dhash_distance must be an integer from 0 to 8')
     elif 'max_dhash_distance' in item:
         raise ValueError('max_dhash_distance requires reference_dhash')
+    allow_reference_border_trim = item.get('allow_reference_border_trim', False)
+    if (not isinstance(allow_reference_border_trim, bool) or
+            (allow_reference_border_trim and reference_dhash is None)):
+        raise ValueError('allow_reference_border_trim must be a boolean and requires reference_dhash')
     options = item.get('candidates')
     if options is None:
         options = [item] if ('url' in item or 'commons_title' in item) else []
@@ -219,7 +280,8 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
     if not 1 <= len(options) <= MAX_CANDIDATES:
         raise ValueError('Require between 1 and 12 image candidates')
     shared = {k: v for k, v in item.items() if k not in
-              ('candidates','discover','required_source','reference_dhash','max_dhash_distance')}
+              ('candidates','discover','required_source','reference_dhash',
+               'max_dhash_distance','allow_reference_border_trim')}
     diagnostics = []
     qualified = []
     proof_images = {}
@@ -232,7 +294,9 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             continue
         candidate.update(alternate)
         desc = {'candidate': pos, 'status': 'rejected',
-                'source': candidate.get('source', candidate.get('url', ''))}
+                'source': candidate.get('source', candidate.get('url', '')),
+                # Editorial comparison labeling only, NOT source verification.
+                'comparison_control': candidate.get('comparison_control') is True}
         if 'discovery_rank' in candidate:
             desc['discovery_rank'] = candidate['discovery_rank']
             if candidate.get('commons_title'):
@@ -299,10 +363,30 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             desc.update(width=decoded.width, height=decoded.height,
                         difference_hash=f'{perceptual_hash:016x}')
             if reference_dhash is not None:
-                distance = (perceptual_hash ^ int(reference_dhash, 16)).bit_count()
+                reference_bits = int(reference_dhash, 16)
+                raw_distance = (perceptual_hash ^ reference_bits).bit_count()
+                distance = raw_distance
+                variant = 'whole_image'
+                trim_box = None
+                # When explicitly requested, discount only detectable, uniform
+                # four-sided print mattes. Never search arbitrary image crops.
+                if allow_reference_border_trim and distance > max_dhash_distance:
+                    trimmed = _trim_uniform_matte(decoded)
+                    if trimmed is not None:
+                        content, box = trimmed
+                        matte_distance = (_dhash(content) ^ reference_bits).bit_count()
+                        desc['reference_matte_candidate_distance_bits'] = matte_distance
+                        if matte_distance < distance:
+                            distance = matte_distance
+                            variant = 'uniform_matte_trim'
+                            trim_box = list(box)
                 desc.update(reference_dhash=reference_dhash,
+                            reference_raw_distance_bits=raw_distance,
                             reference_dhash_distance_bits=distance,
                             reference_dhash_matched=distance <= max_dhash_distance,
+                            reference_match_variant=variant,
+                            reference_border_trim_box=trim_box,
+                            reference_border_trim_used=variant == 'uniform_matte_trim',
                             reference_dhash_is_subject_verification=False)
                 if distance > max_dhash_distance:
                     # Preserve the *actual rejected pixels* in the research
@@ -407,7 +491,12 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
         'required_source': required_source,
         'reference_dhash': reference_dhash,
         'max_dhash_distance': max_dhash_distance if reference_dhash else None,
+        'allow_reference_border_trim': allow_reference_border_trim,
         'reference_dhash_distance_bits': selected.get('reference_dhash_distance_bits'),
+        'reference_raw_distance_bits': selected.get('reference_raw_distance_bits'),
+        'reference_match_variant': selected.get('reference_match_variant'),
+        'reference_border_trim_box': selected.get('reference_border_trim_box'),
+        'reference_border_trim_used': selected.get('reference_border_trim_used', False),
         'reference_dhash_matched': selected.get('reference_dhash_matched') if reference_dhash else None,
         'reference_dhash_is_subject_verification': False,
         'source_identity_match': (required_source is not None and
