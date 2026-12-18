@@ -122,12 +122,16 @@ def audit_reading_order(pdf_path, spec):
             (index, event) for index, event in enumerate(events)
             if event["kind"] == "heading" and event["role"] == "H2"
         ]
-        expected = [section["title"] for section in spec["sections"]] + ["Image sources and rights"]
+        has_source_page = spec.get("include_source_page", False) is True
+        expected = [section["title"] for section in spec["sections"]]
+        if has_source_page:
+            expected.append("Image sources and rights")
         if [compact(event["text"]) for _, event in chapters] != [compact(x) for x in expected]:
             raise ValueError("Chapter headings missing, malformed or out of structure-tree order")
         findings = []
         for index, section in enumerate(spec["sections"]):
-            start, end = chapters[index][0], chapters[index + 1][0]
+            start = chapters[index][0]
+            end = chapters[index + 1][0] if index + 1 < len(chapters) else len(events)
             block = events[start:end]
             figures = [event for event in block if event["kind"] == "figure"]
             alt = section["image"]["alt_text"].strip()
@@ -155,7 +159,8 @@ def audit_reading_order(pdf_path, spec):
             "pdf_sha256": hashlib.sha256(pdf_path.read_bytes()).hexdigest(),
             "pages": doc.page_count, "chapter_count": len(findings),
             "chapters": findings,
-            "source_register_heading_page": positions.get(chapters[-1][1]["page_xref"]),
+            "source_register_heading_page": (positions.get(chapters[-1][1]["page_xref"])
+                if has_source_page else None),
             "semantic_tag_order_passed": True, "authored_text_preservation_passed": True,
             "human_screen_reader_review_passed": False,
             "limitations": [

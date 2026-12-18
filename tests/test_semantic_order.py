@@ -57,6 +57,7 @@ class SemanticOrderTests(unittest.TestCase):
         self.assertEqual(sum(c["authored_notes_checked"] for c in audit["chapters"]), 3)
         self.assertEqual(sum(c["authored_paragraphs_checked"] for c in audit["chapters"]), 3)
         self.assertFalse(audit["human_screen_reader_review_passed"])
+        self.assertIsNone(audit["source_register_heading_page"])
 
     def test_rejects_swapped_semantic_chapters_even_if_all_text_is_present(self):
         with fitz.open(self.target) as doc:
@@ -66,8 +67,8 @@ class SemanticOrderTests(unittest.TestCase):
             match = re.search(r"/K\s*\[([^\]]+)\]", original)
             self.assertIsNotNone(match)
             refs = re.findall(r"\d+\s+\d+\s+R", match.group(1))
-            self.assertEqual(len(refs), 4)
-            new = original[:match.start(1)] + " ".join([refs[0], refs[2], refs[1], refs[3]]) + original[match.end(1):]
+            self.assertEqual(len(refs), 3)
+            new = original[:match.start(1)] + " ".join([refs[0], refs[2], refs[1]]) + original[match.end(1):]
             doc.update_object(top, new)
             doc.saveIncr()
         with self.assertRaisesRegex(ValueError, "headings .*order"):
