@@ -71,8 +71,9 @@ class BlackInkEditionTests(unittest.TestCase):
                 self.assertTrue(all(tuple(round(v) for v in p.rect[2:])
                                     ==(612,792) for p in doc))
                 self.assertIn("A landscape study",doc[2].get_text())
-                self.assertIn("SOURCE PHOTOGRAPH",doc[2].get_text())
-                self.assertNotIn("ARCHIVAL PHOTOGRAPH",doc[2].get_text())
+                letterspaced = doc[2].get_text().replace(" ", "")
+                self.assertIn("SOURCEPHOTOGRAPH",letterspaced)
+                self.assertNotIn("ARCHIVALPHOTOGRAPH",letterspaced)
                 self.assertEqual({x["uri"] for x in doc[-1].get_links()},
                                  {"https://example.org/archive/photo1",
                                   "https://example.org/archive/photo2"})
