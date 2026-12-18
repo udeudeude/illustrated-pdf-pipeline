@@ -54,6 +54,7 @@ def commons_search(spec, get, capacity):
         seen.add(title.casefold())
         candidates.append({
             "resolve":"commons","commons_title":title,
+            "discovery_provider":"commons",
             "source":"https://commons.wikimedia.org/wiki/" +
                      quote(title.replace(" ","_"), safe="():,"),
             "discovery_rank":len(candidates)+1,
@@ -174,6 +175,7 @@ def loc_search(spec, get, capacity):
         date = _loc_text(row.get("date"))
         entry = {
             "resolve": "direct", "url": valid[-1],
+            "discovery_provider": "loc",
             "source": record_url, "credit": creator,
             "caption": "UNVERIFIED Library of Congress catalog result: " + title[:220],
             "discovery_rank": len(candidates) + 1,

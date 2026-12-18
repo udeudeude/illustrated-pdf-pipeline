@@ -1,0 +1,86 @@
+{
+  "title": "Two Photographs, Two Archives",
+  "subtitle": "Alfred Stieglitz, Dorothea Lange and the evidence behind reproduced images",
+  "design": "museum",
+  "edition": "screen",
+  "output": "multi-provider-source-review.pdf",
+  "sections": [
+    {
+      "title": "Fountain, 1917",
+      "eyebrow": "THE ART PHOTOGRAPH / WIKIMEDIA COMMONS",
+      "body": "Alfred Stieglitz photographed Marcel Duchamp's Fountain in 1917. This image is evidence for the work's early presentation, not an interchangeable photograph of a surviving original. The historic photograph is curated from its source file rather than selected by unreviewed title search.",
+      "image": {
+        "caption": "Marcel Duchamp, Fountain (1917), photographed by Alfred Stieglitz.",
+        "credit": "Alfred Stieglitz / Wikimedia Commons",
+        "source": "https://commons.wikimedia.org/wiki/File:Marcel_Duchamp,_1917,_Fountain,_photograph_by_Alfred_Stieglitz.jpg",
+        "candidates": [
+          {
+            "resolve": "commons",
+            "commons_title": "File:Marcel Duchamp, 1917, Fountain, photograph by Alfred Stieglitz.jpg",
+            "editorial_priority": 5,
+            "alt_text": "Black-and-white photograph of Duchamp's inverted urinal against a patterned backdrop."
+          },
+          {
+            "resolve": "commons",
+            "commons_title": "File:Duchamp Fountaine.jpg",
+            "editorial_priority": 4,
+            "alt_text": "A second reproduction of Stieglitz's photograph of the signed urinal."
+          }
+        ]
+      },
+      "facts": [
+        "The 1917 original no longer survives.",
+        "Two Commons source files remain separately attributed, unapproved research alternatives."
+      ]
+    },
+    {
+      "title": "Migrant Mother, 1936",
+      "eyebrow": "DOCUMENTARY PHOTOGRAPHY / LIBRARY OF CONGRESS",
+      "body": "Dorothea Lange photographed Florence Owens Thompson and her children at Nipomo, California, in 1936. This edition requires Library of Congress item 2017762891, not another portrait. Commons and Library of Congress searches supply provisional research, never automatic substitution.",
+      "image": {
+        "caption": "Dorothea Lange, Migrant Mother, Nipomo, California (1936); required archive record.",
+        "credit": "Dorothea Lange / Library of Congress",
+        "source": "https://www.loc.gov/item/2017762891/",
+        "required_source": "https://www.loc.gov/item/2017762891/",
+        "reference_dhash": "f1cbba76da1351c1",
+        "max_dhash_distance": 6,
+        "candidates": [
+          {
+            "resolve": "direct",
+            "url": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b29000/8b29500/8b29516v.jpg",
+            "source": "https://www.loc.gov/item/2017762891/",
+            "editorial_priority": 5,
+            "caption": "Migrant Mother, the curator-designated 1936 portrait.",
+            "credit": "Dorothea Lange / Library of Congress",
+            "alt_text": "Florence Owens Thompson, looking aside, with two children leaning into her shoulders."
+          },
+          {
+            "resolve": "direct",
+            "url": "https://tile.loc.gov/storage-services/service/pnp/fsa/8b29000/8b29500/8b29527v.jpg",
+            "source": "https://www.loc.gov/item/2017762907/",
+            "editorial_priority": 0,
+            "caption": "Different archival documentary photograph, not a substitute for Migrant Mother.",
+            "credit": "Dorothea Lange / Library of Congress",
+            "review_note": "A different scene; deliberately included as a negative photographic control."
+          }
+        ],
+        "discover": [
+          {
+            "provider": "commons",
+            "query": "Dorothea Lange Migrant Mother 1936",
+            "limit": 3
+          },
+          {
+            "provider": "loc",
+            "query": "Dorothea Lange Migrant Mother 1936",
+            "limit": 4
+          }
+        ]
+      },
+      "facts": [
+        "Exact archive record and visual reference required; alternate portraits rejected.",
+        "Catalog matches and image hashes do not establish reproduction rights. Review permissions."
+      ]
+    }
+  ]
+}
