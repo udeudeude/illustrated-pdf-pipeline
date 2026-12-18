@@ -54,7 +54,7 @@ class TaggedPDFTests(unittest.TestCase):
         self.assertTrue(html.is_file())
         self.assertTrue(target.is_file())
         self.assertTrue(report["structurally_tagged"])
-        self.assertGreaterEqual(report["heading_elements"], 3)
+        self.assertGreaterEqual(report["heading_elements"], 2)
         self.assertEqual(report["semantic_figures"], 1)
         self.assertEqual(report["figure_alternatives"], 1)
         self.assertGreaterEqual(report["distinct_embedded_image_objects"], 1)
@@ -64,11 +64,24 @@ class TaggedPDFTests(unittest.TestCase):
                                 for i in range(1, doc.xref_length())))
             self.assertIn("A visual record", "\n".join(page.get_text() for page in doc))
             self.assertGreaterEqual(len(doc.get_toc()), 2)
+            self.assertFalse(any("Image sources and rights" in p.get_text() for p in doc))
             metadata_kind, metadata_ref = doc.xref_get_key(doc.pdf_catalog(), "Metadata")
             self.assertEqual(metadata_kind, "xref", "PDF/UA requires XMP metadata")
             xmp = doc.xref_stream(int(metadata_ref.split()[0]))
             self.assertIn(b'pdfuaid:part="1"', xmp,
                           "Generated PDF must declare the actual PDF/UA-1 candidate profile")
+
+    def test_opt_in_preserves_tagged_source_appendix(self):
+        html = write_accessible_reader(
+            self.spec, [(self.photo, self.metadata)], self.credits,
+            self.root / "book.pdf", self.root)
+        target = self.root / "explicit-sources-tagged.pdf"
+        report = write_tagged_reading_pdf(
+            html, target, [self.spec["sections"][0]["image"]["alt_text"]],
+            "en-US", include_source_page=True)
+        self.assertGreaterEqual(report["heading_elements"], 3)
+        with fitz.open(target) as doc:
+            self.assertIn("Image sources and rights", " ".join(page.get_text() for page in doc))
 
     def test_requires_reader_and_correct_type_before_acquisition(self):
         self.spec["accessible_reader"] = False

@@ -590,7 +590,7 @@ def publication(spec):
         tagged_result=write_tagged_reading_pdf(
             reader, tagged_target,
             [section["image"]["alt_text"].strip() for section in sections],
-            language)
+            language, include_source_page=include_source_page)
         (ROOT/"tagged_pdf_report.json").write_text(
             json.dumps(tagged_result,indent=2),encoding="utf-8")
         with fitz.open(str(tagged_target)) as tagged_document:
