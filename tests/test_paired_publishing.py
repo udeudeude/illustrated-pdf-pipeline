@@ -72,6 +72,8 @@ class PairedPublishingTest(unittest.TestCase):
     def test_requires_authored_black_ink_editorial_material(self):
         with tempfile.TemporaryDirectory() as d:
             root=Path(d)
+            for i in (1,2):
+                image(root/("image_%02d.jpg"%i),i*23)
             spec=self.spec(); spec.pop("black_ink")
             with self.assertRaisesRegex(ValueError,"authored black_ink"):
                 publish_pair.monochrome_spec(spec,[{},{}],root)
