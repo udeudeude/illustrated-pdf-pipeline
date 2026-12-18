@@ -1,0 +1,57 @@
+name: Color and black-ink paired publication
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: Repository-relative JSON specifying shared sources and both editorial designs
+        required: true
+        default: examples/weight-of-type-paired.json
+        type: string
+  push:
+    paths:
+      - publish_pair.py
+      - monochrome_book.py
+      - examples/*-paired.json
+      - .github/workflows/pair.yml
+concurrency:
+  group: paired-publishing-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      SPEC: ${{ inputs.spec || 'examples/weight-of-type-paired.json' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Install editorial fonts
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-ebgaramond fonts-lato
+      - name: Publish independently designed color and black-ink books
+        run: |
+          python publish_pair.py "$SPEC"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from scripts.verify_pair import verify
+          spec=json.loads(Path(os.environ['SPEC']).read_text(encoding='utf-8'))
+          color=Path(spec.get('output','color-edition.pdf')).name
+          audit=Path('output') / (Path(color).stem+'-paired-audit.json')
+          verify(audit)
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: color-and-black-ink-pair
+          path: |
+            output/*.pdf
+            output/*paired-audit.json
+            output/*black-ink.audit.json
+            output/*black-ink-source.json
+            output/image_*.jpg
+            output/*page*.png
+          if-no-files-found: warn
