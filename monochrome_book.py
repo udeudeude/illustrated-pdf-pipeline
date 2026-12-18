@@ -282,24 +282,52 @@ def sources_page(c,spec,prepared,number):
     y=H-239
     for i,(section,photo) in enumerate(zip(spec['sections'],prepared),1):
         rule(c,y+16,gray=.7)
-        img_w,img_h=108,96
-        bx,by,bw,bh=draw_photo(c,photo['path'],(M,y-img_h+10,img_w,img_h))
-        x=M+131
-        kicker(c,f'{i:02d}  /  PHOTOGRAPH',x,y,size=7)
-        c.setFillGray(0);c.setFont('serif',17)
-        tlines=wrap(section['title'],'serif',17,INNER-135)
-        if len(tlines)>2:raise ValueError('Source title too long')
-        for k,line in enumerate(tlines):c.drawString(x,y-27-18*k,line)
-        c.setFillGray(.33);c.setFont('sans',8.4)
-        for k,line in enumerate(wrap(section.get('credit',''), 'sans',8.4,INNER-135)[:2]):
-            c.drawString(x,y-56-12*k,line)
-        url=section.get('source','')
-        if url:
-            assert url.startswith('https://'), 'source links must be HTTPS'
-            c.setFillGray(.2);c.setFont('sans',8.0)
-            c.drawString(x,y-80,'VIEW ORIGINAL SOURCE  /  LINK')
-            c.linkURL(url,(x,y-87,W-M,y-69),relative=0)
-        y-=133
+        if len(prepared)==2:
+            # A two-photograph source register is a visual closing spread,
+            # not a contact sheet of postage-stamp thumbnails. Give each
+            # genuine grayscale plate a real presence and constrain the
+            # bibliographic text to the opposite margin.
+            photo_x=M+307
+            draw_photo(c,photo['path'],(photo_x,y-127,INNER-307,129))
+            kicker(c,f'{i:02d}  /  PHOTOGRAPH',M,y,size=7)
+            c.setFillGray(0);c.setFont('serif',20)
+            title_lines=wrap(section['title'],'serif',20,276)
+            if len(title_lines)>2:raise ValueError('Source title too long')
+            for k,line in enumerate(title_lines):
+                c.drawString(M,y-30-21*k,line)
+            c.setFillGray(.31);c.setFont('sans',8.5)
+            credit_lines=wrap(section.get('credit',''),'sans',8.5,277)
+            if len(credit_lines)>2:raise ValueError('Credit needs editorial shortening')
+            for k,line in enumerate(credit_lines):
+                c.drawString(M,y-75-12*k,line)
+            url=section.get('source','')
+            if url:
+                assert url.startswith('https://'), 'source links must be HTTPS'
+                c.setFillGray(.17);c.setFont('sans-bold',8)
+                c.drawString(M,y-111,'OPEN ORIGINAL FILE  /  SOURCE LINK')
+                c.linkURL(url,(M,y-118,M+266,y-99),relative=0)
+            c.setFillGray(.47);c.setFont('sans',7.2)
+            c.drawRightString(W-M,y-141,f'PHOTOGRAPH / {i:02d}')
+            y-=164
+        else:
+            img_w,img_h=108,96
+            draw_photo(c,photo['path'],(M,y-img_h+10,img_w,img_h))
+            x=M+131
+            kicker(c,f'{i:02d}  /  PHOTOGRAPH',x,y,size=7)
+            c.setFillGray(0);c.setFont('serif',17)
+            tlines=wrap(section['title'],'serif',17,INNER-135)
+            if len(tlines)>2:raise ValueError('Source title too long')
+            for k,line in enumerate(tlines):c.drawString(x,y-27-18*k,line)
+            c.setFillGray(.33);c.setFont('sans',8.4)
+            for k,line in enumerate(wrap(section.get('credit',''), 'sans',8.4,INNER-135)[:2]):
+                c.drawString(x,y-56-12*k,line)
+            url=section.get('source','')
+            if url:
+                assert url.startswith('https://'), 'source links must be HTTPS'
+                c.setFillGray(.2);c.setFont('sans',8.0)
+                c.drawString(x,y-80,'VIEW ORIGINAL SOURCE  /  LINK')
+                c.linkURL(url,(x,y-87,W-M,y-69),relative=0)
+            y-=133
     if y<116:raise ValueError('Source register overcrowded')
     rule(c,178,gray=.55)
     kicker(c,'PRINTING / REPRODUCTION',M,153,size=7.5)
