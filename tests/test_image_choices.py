@@ -385,7 +385,10 @@ class CandidateTests(unittest.TestCase):
             with fitz.open(proof_path) as proof:
                 self.assertEqual(len(proof),1)
                 self.assertEqual(len(proof[0].get_images(full=True)),2)
-                self.assertIn('REJECTED / VISUAL MISMATCH',proof[0].get_text())
+                proof_text = proof[0].get_text()
+                self.assertIn('REJECTED / HASH MISMATCH', proof_text)
+                self.assertIn('500', proof_text)  # rejected source size disclosed
+                self.assertIn('550', proof_text)
 
     def test_visual_reference_inputs_fail_before_network(self):
         called = []
