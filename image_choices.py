@@ -293,6 +293,11 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
             else:
                 resolution_audit = {'status': 'disabled_by_spec'}
             perceptual_hash = _dhash(decoded)
+            # Even rejected, safely decoded photos need accurate dimensions
+            # and a visible comparison so editors can diagnose an actual
+            # alternate subject versus matting, print borders or changed crop.
+            desc.update(width=decoded.width, height=decoded.height,
+                        difference_hash=f'{perceptual_hash:016x}')
             if reference_dhash is not None:
                 distance = (perceptual_hash ^ int(reference_dhash, 16)).bit_count()
                 desc.update(reference_dhash=reference_dhash,
@@ -308,7 +313,7 @@ def choose_image(item, index, get, source_url, output_dir, rights_policy='review
                     raise ValueError(
                         f'Candidate pixels differ from curator visual reference '
                         f'by {distance} dHash bits (maximum {max_dhash_distance}); '
-                        'verify archive derivative before publication')
+                        'inspect border, crop and subject before publication')
             rights_audit = assess_image_rights(candidate, metadata, digest, visual_verified)
             if rights_policy == 'reviewed_only' and not rights_audit['evidence_record_complete']:
                 raise ValueError('Rights policy requires a reviewed license and image digest with '
