@@ -27,6 +27,7 @@ try:
         {"discover": {"provider": "loc",
                        "query": report["query"], "limit": 4},
          "caption": "Archive photographic comparison, review required",
+         "proof_title": "Dorothea Lange / Migrant Mother archival source research",
          "min_dimension": 250},
         27, get, lambda item: item["url"], OUTPUT)
     proof_name = meta.get("review_proof", "")
