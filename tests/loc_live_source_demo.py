@@ -7,7 +7,9 @@ Offline tests enforce the actual parsing/security/source-integrity contract.
 import hashlib
 import json
 from pathlib import Path
+import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import fitz
 from image_choices import choose_image
 from publish import get
