@@ -391,6 +391,25 @@ class CandidateTests(unittest.TestCase):
                 self.assertIn('550', proof_text)
 
 
+
+    def test_comparison_control_cannot_conceal_rejected_download(self):
+        import fitz
+        good = png(510, 570)
+        with tempfile.TemporaryDirectory() as tmp:
+            _,meta = choose_image({'candidates':[
+                {'url':'https://archive.invalid/unavailable',
+                 'comparison_control':True},
+                {'url':'https://archive.invalid/genuine'}
+            ]}, 1,
+              lambda url:FakeResponse(good) if url.endswith('genuine')
+                         else (_ for _ in ()).throw(RuntimeError('not found')),
+              lambda c:c['url'],tmp)
+            self.assertEqual(meta['candidate_reports'][0]['status'],'rejected')
+            with fitz.open(Path(tmp)/meta['review_proof']) as pdf:
+                text = pdf[0].get_text()
+                self.assertIn('01  /  REJECTED', text)
+                self.assertNotIn('REFERENCE CONTROL / UNVERIFIED', text)
+
     def test_uniform_matte_reference_is_opt_in_and_does_not_crop_output(self):
         from image_choices import _dhash, _decode
         original = png(700, 600)
