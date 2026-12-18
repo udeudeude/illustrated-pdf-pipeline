@@ -47,3 +47,9 @@ The publishing run produces `output/*.pdf`, `output/manifest.json`, and page ima
 - Visual quality requires examining the actual rendered pages. Automated success proves mechanical properties, not beauty.
 
 Track the numbered effort and unresolved issues in [docs/SPRINT_24.md](docs/SPRINT_24.md). See [docs/IMAGE_SOURCING.md](docs/IMAGE_SOURCING.md) for source-selection options.
+
+## Black-ink-only editorial printing
+
+The repository includes a **separately art-directed monochrome renderer**, `monochrome_book.py`, for letter-size home printing, plus the source-driven [two-photo regression specification](examples/black-ink-radio-star.json). It uses true DeviceGray photographic objects and gray/black vector marks, not merely a grayscale print preference. The automated publishing workflow first acquires the authentic web images, then builds and checks a four-page monochrome booklet. Long documents and other content structures still require independent art direction rather than forcing them into the compact photo-essay layout.
+
+The [validated replacement publishing skill](dist/skill.zip) contains the black-ink renderer and fuller editorial guidance for both color and monochrome PDFs. **Installing it into ChatGPT is a separate user action**; a GitHub merge does not update account-installed skills automatically. No font files are included in the archive.
