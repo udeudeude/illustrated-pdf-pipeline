@@ -193,6 +193,31 @@ class ArchiveSearchTests(unittest.TestCase):
         self.assertEqual(_loc_image("//cdn.loc.gov/photo.jpg#h=900&w=1000"),
                          "https://cdn.loc.gov/photo.jpg")
 
+    def test_visual_proof_places_real_photographs_before_rejected_placeholder(self):
+        from candidate_proof import render_candidate_proof
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "proof.pdf"
+            reports = [
+                {"candidate": 1, "status": "rejected",
+                 "reason": "Low resolution source"},
+                {"candidate": 2, "status": "not_selected", "width": 400, "height": 400},
+                {"candidate": 3, "status": "not_selected", "width": 450, "height": 400},
+                {"candidate": 4, "status": "selected", "width": 500, "height": 400}
+            ]
+            images = {i: Image.open(io.BytesIO(png(i * 19))) for i in (2, 3, 4)}
+            metadata = {i: {"caption": "Research candidate %s" % i,
+                            "source": "https://www.loc.gov/item/100%02d/" % i}
+                        for i in range(1, 5)}
+            render_candidate_proof(path, reports, images, metadata, 4, "Test photos")
+            with fitz.open(path) as pdf:
+                self.assertEqual(pdf.page_count, 2)
+                self.assertEqual(len({im[0] for im in pdf[0].get_images(full=True)}), 2)
+                self.assertEqual(len({im[0] for im in pdf[1].get_images(full=True)}), 1)
+                self.assertEqual(sum(len(p.get_links()) for p in pdf), 4)
+                self.assertIn("SOURCE EXCLUDED", pdf[1].get_text())
+                self.assertIn("Low resolution", pdf[1].get_text())
+                self.assertNotIn("SOURCE EXCLUDED", pdf[0].get_text())
+
     def test_duplicate_curated_url_does_not_create_duplicate_archive_candidate(self):
         with tempfile.TemporaryDirectory() as folder:
             _, meta = choose_image(
