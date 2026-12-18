@@ -41,7 +41,7 @@ The publishing run produces `output/*.pdf`, `output/manifest.json`, and page ima
 
 - Image ranking **does not understand the subject**; an editor must inspect candidates.
 - Commons metadata is evidence for attribution, **not legal clearance**. Unknown rights are flagged; a declaration of review cannot substitute for permission.
-- Searchable selectable text and bookmarks are implemented. This is **not yet** a verified tagged PDF or PDF/UA pipeline.
+- The art-directed PDF remains untagged. A **separate tagged reading edition** supports authored photograph alternatives and passes independent veraPDF PDF/UA-1 **machine checks on tested specimens**, including a 14-chapter fixture. These checks do not establish human screen-reader accessibility, validated reading order in assistive technology or general PDF/UA certification.
 - A print preflight and trim/bleed proof are available. Source photographs are normalized into sRGB, but printer-specific color, true full-bleed graphics and PDF/X certification remain outstanding.
 - Visual quality requires examining the actual rendered pages. Automated success proves mechanical properties, not beauty.
 
