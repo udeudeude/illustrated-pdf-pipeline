@@ -108,7 +108,7 @@ def acquire(spec_file, output_root=Path("output/asset_bridge")):
         for i,page in enumerate(doc,1):
             page.get_pixmap(matrix=fitz.Matrix(1.3,1.3),alpha=False).save(
                 str(output_root/("proof-page-%02d.png"%i)))
-    print(json.dumps({"photos":len(results),"proof_pages":len(doc),
+    print(json.dumps({"photos":len(results),"proof_pages":(len(results)+1)//2,
                       "proof_images":len(images),
                       "files":[x["file"] for x in results]},indent=2))
     return results
