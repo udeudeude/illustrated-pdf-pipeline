@@ -1,0 +1,26 @@
+{
+  "title": "HackerBox 0066 / Authentic kit and receiver photographs",
+  "assets": [
+    {
+      "label": "Complete HackerBox 0066 Radio Star kit",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "source": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "caption": "Complete kit contents in the official HackerBoxes product photograph.",
+        "credit": "HackerBoxes"
+      }
+    },
+    {
+      "label": "FM radio receiver assembly and components",
+      "image": {
+        "resolve": "direct",
+        "url": "https://content.instructables.com/F2W/ED3P/KOACYPDL/F2WED3PKOACYPDL.png",
+        "source": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
+        "caption": "Individual FM receiver components and printed circuit board laid out before assembly.",
+        "credit": "HackerBoxes / Instructables",
+        "prefer_original_resolution": false
+      }
+    }
+  ]
+}
