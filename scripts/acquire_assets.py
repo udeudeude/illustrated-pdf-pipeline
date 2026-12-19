@@ -13,6 +13,10 @@ import hashlib
 import json
 import shutil
 from pathlib import Path
+import sys
+
+# Allow direct execution from scripts/ without requiring PYTHONPATH setup.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import fitz
 from PIL import Image
