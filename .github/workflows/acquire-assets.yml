@@ -1,0 +1,40 @@
+name: Fetch genuine image bytes for illustrated PDFs
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: Repository-relative JSON file listing image source specifications
+        required: true
+        default: examples/hackerbox-0066-assets.json
+        type: string
+  push:
+    paths:
+      - scripts/acquire_assets.py
+      - examples/hackerbox-0066-assets.json
+      - .github/workflows/acquire-assets.yml
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Download and validate authentic image bytes
+        env:
+          SPEC: ${{ inputs.spec || 'examples/hackerbox-0066-assets.json' }}
+        run: |
+          python scripts/acquire_assets.py "$SPEC"
+          test -s output/asset_bridge/contact-sheet.pdf
+          test -s output/asset_bridge/manifest.json
+          test -s output/asset_bridge/photo-01.jpg
+          test -s output/asset_bridge/photo-02.jpg
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: actual-illustration-bytes
+          path: output/asset_bridge/
+          if-no-files-found: error
