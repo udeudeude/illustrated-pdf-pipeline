@@ -14,11 +14,12 @@
     {
       "label": "FM radio receiver assembly and components",
       "image": {
-        "resolve": "og:image",
-        "url": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
+        "resolve": "direct",
+        "url": "https://content.instructables.com/F2W/ED3P/KOACYPDL/F2WED3PKOACYPDL.png",
         "source": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
-        "caption": "FM receiver board and associated parts in the official assembly guide.",
-        "credit": "HackerBoxes / Instructables"
+        "caption": "Individual FM receiver components and printed circuit board laid out before assembly.",
+        "credit": "HackerBoxes / Instructables",
+        "prefer_original_resolution": false
       }
     }
   ]
