@@ -25,6 +25,34 @@ python scripts/verify_publication.py output/museum-radio-star-fountain.pdf examp
 
 The original hard-coded `build.py` remains as a historical image-acquisition smoke test, **not** as the primary publishing interface.
 
+## Transfer genuine online photographs into ChatGPT's PDF environment
+
+When ChatGPT finds the right photograph but its local code runtime cannot
+download the bytes, **do not ask the user to upload it immediately**. Use
+**Actions → Fetch genuine image bytes for illustrated PDFs → Run workflow**,
+with a committed repository-relative asset specification. The minimal example
+is `examples/hackerbox-0066-assets.json`. The independent runner resolves
+the real sources and returns a ZIP artifact containing:
+
+- `photo-01.jpg`, `photo-02.jpg`, etc.: actual decoded JPEG image bytes,
+  usable directly by ReportLab, PyMuPDF or a custom document renderer.
+- `manifest.json`: file names, source URLs, image dimensions and checksums.
+- `image-sources.txt`: separate provenance, **not a publication page**.
+- `contact-sheet.pdf` and page PNGs: inspect the real photographs and reject
+  wrong or inadequate subjects before composing the final document.
+
+Through the connected GitHub tool, fetch the completed run's artifact and
+download it into the working environment. Extract it with the container,
+verify the JPEG files and inspect the contact sheet, then embed the photos
+into the **user's actual handout**. This route is reusable for unrelated
+topics; the asset JSON can contain 1–8 photographic sources using the same
+secure source resolvers as the publisher. If one source fails, repair that
+source or select an authentic alternative, not an unrelated substitute.
+
+The contact sheet is a **research proof, not the finished publication**.
+Never treat it as a replacement for the requested field guide or handout.
+Preserve the user's original page architecture and intentional negative space.
+
 ## No automatic image-source pages
 
 By default **all publication PDFs omit dedicated image-source, bibliography,
