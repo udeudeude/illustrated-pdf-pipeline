@@ -57,6 +57,14 @@ def inspect_pdf(path,dest,expected_images):
             # Intentionally only flag sparse pages for human editorial judgment.
             # Empty space may be legitimate; no automatic compression is done.
             word_count=len(page.get_text("words"))
+            if index==doc.page_count and index>1:
+                body_ends=[block[3] for block in page.get_text("blocks")
+                           if len(block)>4 and isinstance(block[4],str) and block[4].strip()
+                           and block[1]>=54 and block[3]<=page.rect.height-51]
+                fraction=max(body_ends,default=0)/page.rect.height
+                if fraction<.56:
+                    review_flags.append({"page":index,"reason":"Last page has low body coverage; inspect for accidental orphan content or intentional negative space",
+                                         "body_bottom_fraction":round(fraction,3)})
             if index>1 and word_count<55 and not page.get_images():
                 review_flags.append({"page":index,"reason":"Sparse text-only page; inspect for orphan content",
                                      "words":word_count})
@@ -127,7 +135,8 @@ def publish_request(name):
     audit={"request":str(spec_path),"title":spec["title"],"profile":kind,
            "publications":books,"image_sources_txt":sidecar.name,
            "research_sources_txt":research_sidecar.name if research_sidecar else None,
-           "actual_images_embedded":True,"all_pages_rasterized":True,
+           "actual_images_embedded":bool(expected and all(b["embedded_images"]>=expected for b in books)),
+           "all_pages_rasterized":True,
            "human_visual_inspection_complete":False,"rights_independently_cleared":False}
     (target/"request-audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
     shutil.copyfile(spec_path,target/"editable-request.json")
