@@ -82,11 +82,40 @@ class PairedPublishingTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,"black_ink.paragraphs"):
                 publish_pair.monochrome_spec(spec,[{},{}],root)
 
-    def test_narrow_print_book_does_not_pretend_to_support_long_reports(self):
+    def test_four_chapter_print_book_has_real_gray_plates_and_no_register(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            spec=self.spec()
+            spec["sections"] *= 2
+            for i in range(1,5):
+                image(root/("image_%02d.jpg"%i),i*17)
+            assets=[{"caption":"Documented test photo "+str(i),
+                     "credit":"Fixture photographer",
+                     "source":"https://example.com/"+str(i)} for i in range(1,5)]
+            translated=publish_pair.monochrome_spec(spec,assets,root)
+            source=root/"four-chapters.json"
+            source.write_text(json.dumps(translated))
+            audit=publish_pair.monochrome_book.publish(source,root/"four-chapters.pdf")
+            self.assertEqual(audit["pages"],5)
+            self.assertEqual(audit["images"],4)
+            with fitz.open(root/"four-chapters.pdf") as pdf:
+                self.assertEqual(len(pdf.get_toc()),4)
+                self.assertEqual(len({i[0] for p in pdf for i in p.get_images(full=True)}),4)
+                self.assertFalse(any("Where the images came from" in p.get_text() for p in pdf))
+
+    def test_multichapter_pair_is_bounded_and_register_requires_fewer_plates(self):
         spec=self.spec()
-        spec["sections"]*=2
-        with self.assertRaisesRegex(ValueError,"supports 1-3"):
-            publish_pair.monochrome_spec(spec,[{}]*4,Path("."))
+        spec["sections"] *= 5
+        with self.assertRaisesRegex(ValueError,"supports 1-8"):
+            publish_pair.monochrome_spec(spec,[{}]*10,Path("."))
+        with tempfile.TemporaryDirectory() as d:
+            spec=self.spec()
+            spec["sections"] *= 2
+            spec["include_source_page"]=True
+            source=Path(d)/"unsupported-register.json"
+            source.write_text(json.dumps(spec))
+            with self.assertRaisesRegex(ValueError,"at most 3 plates"):
+                publish_pair.monochrome_book.publish(source,Path(d)/"out.pdf")
 
 
 if __name__=="__main__":
