@@ -1,0 +1,147 @@
+{
+  "title": "Four Instruments, Four Ways of Knowing",
+  "subtitle": "Angle · proportion · detail · time",
+  "author": "Illustrated Publication Research Desk",
+  "design": "experimental",
+  "edition": "screen",
+  "output": "four-instruments-color.pdf",
+  "black_ink": {
+    "subtitle": "Four material instruments for observing and calculating",
+    "series": "MEASURES OF A WORLD",
+    "masthead": "FIELD NOTES / ANALOG OBSERVATION",
+    "introduction": "Four instruments translate the world into humanly legible marks: angles, ratios, fine details, and intervals. Their physical forms preserve the logic of the measurements they make.",
+    "source_descriptor": "FOUR DOCUMENTARY PHOTOGRAPHS / FOUR WORKING PRINCIPLES",
+    "colophon": "A purpose-built black-ink study; its photographs are individually prepared from genuine source images.",
+    "print_note": "Original photography adapted into grayscale; credits and original file links are preserved in separate source notes."
+  },
+  "sections": [
+    {
+      "title": "The Sextant",
+      "eyebrow": "01 / ANGLE & HORIZON",
+      "body": "A sextant measures the angle between two visible objects, most famously a celestial body and the horizon. Its reflective optics make an angular observation readable against a graduated arc.",
+      "facts": [
+        "It measures angles; it does not calculate latitude by itself."
+      ],
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Sextant.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Sextant.jpg",
+        "caption": "Plath sextant, from a historical United States government photographic collection.",
+        "credit": "US National Oceanic and Atmospheric Administration / Wikimedia Commons",
+        "license": "Public domain",
+        "prefer_original_resolution": false,
+        "min_dimension": 400,
+        "alt_text": "Plath sextant, from a historical United States government photographic collection."
+      },
+      "black_ink": {
+        "kicker": "01 / ANGLE & HORIZON",
+        "image_kind": "ANGLE / CELESTIAL NAVIGATION",
+        "paragraphs": [
+          "The instrument joins a viewing telescope, mirrors and a calibrated arc. It turns a visual alignment into a measurement that can enter navigational calculation.",
+          "The photograph shows the device as a complete object: arc, handle and viewing geometry matter more than surface ornament."
+        ],
+        "short_note": "It measures angles; it does not calculate latitude by itself.",
+        "tonal_adjust": {
+          "lift": 14,
+          "contrast": 1.08
+        }
+      }
+    },
+    {
+      "title": "The Slide Rule",
+      "eyebrow": "02 / RELATION & SCALE",
+      "body": "A slide rule expresses multiplication and division as distances along logarithmic scales. The instrument makes a mathematical operation visible through the relative position of its graduated strips.",
+      "facts": [
+        "Readout precision depends on scale length and the user's interpolation."
+      ],
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Slide rule - Zeppelin Museum Friedrichshafen - DSC06779.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Slide_rule_-_Zeppelin_Museum_Friedrichshafen_-_DSC06779.jpg",
+        "caption": "Slide rule photographed at the Zeppelin Museum in Friedrichshafen.",
+        "credit": "Daderot / Wikimedia Commons",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 400,
+        "alt_text": "Slide rule photographed at the Zeppelin Museum in Friedrichshafen."
+      },
+      "black_ink": {
+        "kicker": "02 / RELATION & SCALE",
+        "image_kind": "CALCULATION / LOGARITHMIC SCALES",
+        "paragraphs": [
+          "On a slide rule, multiplication becomes the addition of distances on logarithmic scales. The sliding strip and cursor let the operator align values instead of carrying out digital arithmetic.",
+          "Its physical length sets the resolution of a reading. The photograph retains the instrument's uninterrupted long form."
+        ],
+        "short_note": "Readout precision depends on scale length and the user's interpolation.",
+        "tonal_adjust": {
+          "lift": 16,
+          "contrast": 1.1
+        }
+      }
+    },
+    {
+      "title": "The Microscope",
+      "eyebrow": "03 / LENSES & DETAIL",
+      "body": "An optical microscope brings small objects into view with objective and eyepiece lenses. The visible sample depends on illumination, focus, optical resolution and preparation.",
+      "facts": [
+        "Magnification alone cannot recover detail absent from the optics."
+      ],
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Microscope 01.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Microscope_01.jpg",
+        "caption": "A laboratory microscope photographed in 2025.",
+        "credit": "Abdsomod / Wikimedia Commons",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 400,
+        "alt_text": "A laboratory microscope photographed in 2025."
+      },
+      "black_ink": {
+        "kicker": "03 / LENSES & DETAIL",
+        "image_kind": "OPTICS / MAGNIFICATION",
+        "paragraphs": [
+          "The objective lens creates a magnified image of the specimen, while the eyepiece makes it convenient to inspect. Illumination and focusing are part of the observation, not accessories.",
+          "The instrument's vertical architecture communicates its purpose: light and sample meet along a controlled optical axis."
+        ],
+        "short_note": "Magnification alone cannot recover detail absent from the optics.",
+        "tonal_adjust": {
+          "lift": 13,
+          "contrast": 1.08
+        }
+      }
+    },
+    {
+      "title": "The Clock",
+      "eyebrow": "04 / PERIOD & TIME",
+      "body": "A mechanical clock converts stored energy into regulated, countable motion. Escapement and oscillator constrain a gear train so its moving hands can describe elapsed time.",
+      "facts": [
+        "A clock indicates time by counting oscillations, with accuracy dependent on regulation."
+      ],
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Cologne Lifesize Mechanical Clock (9813075984).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Cologne_Lifesize_Mechanical_Clock_(9813075984).jpg",
+        "caption": "Large mechanical clock, photographed in Cologne in 1993.",
+        "credit": "Gary Todd / Wikimedia Commons",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 400,
+        "alt_text": "Large mechanical clock, photographed in Cologne in 1993."
+      },
+      "black_ink": {
+        "kicker": "04 / PERIOD & TIME",
+        "image_kind": "TIME / REGULATED MOTION",
+        "paragraphs": [
+          "A mechanical clock makes intervals legible by linking a repeating regulator to moving indicators. Its precision does not come from the gears alone; periodic motion has to govern the mechanism.",
+          "This large-scale exhibit gives mechanical timekeeping the dimensional presence that a dial conceals."
+        ],
+        "short_note": "A clock indicates time by counting oscillations, with accuracy dependent on regulation.",
+        "tonal_adjust": {
+          "lift": 15,
+          "contrast": 1.07
+        }
+      }
+    }
+  ]
+}
