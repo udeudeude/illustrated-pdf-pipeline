@@ -98,6 +98,21 @@ class RequestGatewayTest(unittest.TestCase):
                     for page in pdf:
                         self.assertGreater(len(page.get_text().strip()),90)
 
+    def test_sparse_last_page_is_flagged_but_not_rejected(self):
+        import tempfile,fitz
+        from scripts.publish_request import inspect_pdf
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"two-pages.pdf"
+            with fitz.open() as doc:
+                first=doc.new_page(); first.insert_text((55,90),"First page text")
+                last=doc.new_page(); last.insert_text((55,90),"Short second page")
+                doc.save(path)
+            record=inspect_pdf(path,Path(tmp),expected_images=0)
+            self.assertEqual(record["pages"],2)
+            self.assertEqual(record["embedded_images"],0)
+            self.assertTrue(any("Last page has low body coverage" in warning["reason"]
+                                for warning in record["editorial_review_flags"]))
+
     def test_rejects_traversal(self):
         for name in ("../requests/a.json","requests/../bad.json",
                      "/tmp/something.json","examples/good.json",
