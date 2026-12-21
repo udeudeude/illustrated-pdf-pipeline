@@ -75,6 +75,8 @@ class RequestGatewayTest(unittest.TestCase):
                    "A value without its context cannot establish a measurement. ")*4
         spec={"type":"editorial_report","title":"Method and Evidence",
               "output":"methods.pdf","black_ink":True,
+              "comparison_position":"after_sections",
+              "research_sources":[{"title":"Synthetic test reference","url":"https://example.org/research"}],
               "comparison":{"title":"A repeated-heading table",
                   "columns":["Record","Observation","Context","Decision"],
                   "rows":[[f"Entry {n:02d}","Measured sequence",paragraph[:65],"Review required"] for n in range(19)]},
@@ -85,10 +87,12 @@ class RequestGatewayTest(unittest.TestCase):
             path.write_text(json.dumps(spec),encoding="utf-8")
             result=publish_report(path,Path(root)/"out")
             self.assertEqual(len(result["publications"]),2)
+            self.assertIn("https://example.org/research",(Path(root)/"out"/"research-sources.txt").read_text())
             for item in result["publications"]:
                 with fitz.open(Path(root)/"out"/item["file"]) as pdf:
                     self.assertGreaterEqual(pdf.page_count,5)
                     self.assertEqual(len(pdf.get_toc()),8)
+                    self.assertTrue(any("A repeated-heading table" in p.get_text() for p in pdf))
                     self.assertEqual(sum(len(page.get_images()) for page in pdf),0)
                     self.assertEqual(sum("Chapter 08" in page.get_text() for page in pdf),1)
                     for page in pdf:
