@@ -31,7 +31,9 @@ class RequestGatewayTest(unittest.TestCase):
         with self.assertRaises(ValueError):profile(spec)
         spec["output"]="good.pdf"
         spec["black_ink"]={}
-        spec["sections"]=[{"title":str(i),"image":{}} for i in range(4)]
+        spec["sections"]=[{"title":str(i),"image":{}} for i in range(8)]
+        self.assertEqual(profile(spec),"paired")
+        spec["sections"].append({"title":"ninth","image":{}})
         with self.assertRaises(ValueError):profile(spec)
     @patch("scripts.publish_request.subprocess.run")
     def test_only_changed_requests(self,run):
