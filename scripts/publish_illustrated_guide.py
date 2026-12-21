@@ -97,8 +97,8 @@ def publish(spec_path, outdir=Path("output/illustrated_guide")):
     if spec.get("type") != "illustrated_field_guide":
         raise ValueError("Expected type=illustrated_field_guide")
     activities = spec.get("activities")
-    if not isinstance(activities, list) or not 1 <= len(activities) <= 12:
-        raise ValueError("Require 1-12 real activities")
+    if not isinstance(activities, list) or not 1 <= len(activities) <= 8:
+        raise ValueError("Require 1-8 real activities for the one-page comparison")
     photos = acquire(spec_path, outdir)
     if len(photos) < 2:
         raise ValueError("The illustrated guide needs at least two authentic photographs")
