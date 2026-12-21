@@ -21,6 +21,9 @@ Workflow:
    an HTML preview, tool log, contact sheet, or GitHub Actions page. Keep
    image-sources.txt separate by default.
 
+**Research-led editorial report (new general-purpose shape):** `type:"editorial_report"` supports 1–16 prose sections on flowing pages with `paragraphs`, optional `points`, `summary`, `findings`, and a 2–5-column `comparison` with up to 40 rows. `assets` is an optional list of 0–6 genuine, source-checked images, independent of narrative-section count. Set `black_ink:true` for a separately typeset grayscale-only edition from the same photograph bytes.
+**Do not insert decorative images in text-only tasks.** A report can have no images and still produce a finished PDF; a user requesting photos should receive actual source photographs. `scripts/editorial_report.py` paginates narrative and data tables without the photographic essay's one-plate-per-chapter restriction. Black-ink mode checks photo XObjects and neutral vector operators. The report-specific input `requests/from-shadow-to-specimen.json` compares two independently researched photographs from The Metropolitan Museum of Art, and intentionally includes a rejected HTML image candidate before a verified Commons fallback. Inspect actual finished PDFs, never only the research contact sheet.
+
 Profiles: ordinary image-led `sections` produces color. Adding `black_ink`
 with authored per-section paragraphs produces independently composed color
 and black-ink PDF editions for **1-8 sections** (one verified photographic plate per section). The special
