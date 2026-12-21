@@ -48,6 +48,52 @@ class RequestGatewayTest(unittest.TestCase):
                     self.assertGreaterEqual(pdf.page_count,1)
                     self.assertEqual(sum(len(p.get_images()) for p in pdf),0)
                     self.assertNotIn("Where the images came from",pdf[0].get_text())
+    def test_contextual_photo_mapping_and_validation(self):
+        from scripts.editorial_report import validate
+        base={"type":"editorial_report","title":"Masonry: structure and use",
+              "output":"structure.pdf","figure_placement":"in_context",
+              "assets":[{"label":"An aqueduct"},{"label":"A medieval bridge"}],
+              "sections":[{"title":"The aqueduct","paragraphs":["Gravity in masonry"],"figure":0},
+                          {"title":"The bridge","paragraphs":["Span and trade"],"figure":1}]}
+        self.assertIsNone(validate(base))
+        invalid=[
+            {**base,"sections":[dict(base["sections"][0]),dict(base["sections"][1],figure=0)]},
+            {**base,"sections":[dict(base["sections"][0]),dict(base["sections"][1],figure=True)]},
+            {**base,"sections":[dict(base["sections"][0]),{"title":"Unillustrated","paragraphs":["Body"]}]},
+            {**base,"figure_placement":"unknown"},
+            {**base,"figure_placement":"opening_gallery"},
+        ]
+        for case in invalid:
+            with self.subTest(case=repr(case)[:100]),self.assertRaises(ValueError):
+                validate(case)
+
+    def test_long_report_and_dense_comparison_flow_across_pages(self):
+        import json,tempfile,fitz
+        from scripts.editorial_report import publish_report
+        # Fixture text is for pagination only: it makes no source claims.
+        paragraph=("The record separates an observation from an interpretation. "
+                   "A value without its context cannot establish a measurement. ")*4
+        spec={"type":"editorial_report","title":"Method and Evidence",
+              "output":"methods.pdf","black_ink":True,
+              "comparison":{"title":"A repeated-heading table",
+                  "columns":["Record","Observation","Context","Decision"],
+                  "rows":[[f"Entry {n:02d}","Measured sequence",paragraph[:65],"Review required"] for n in range(19)]},
+              "sections":[{"title":f"Chapter {i:02d}",
+                           "paragraphs":[paragraph]*5} for i in range(1,9)]}
+        with tempfile.TemporaryDirectory() as root:
+            path=Path(root)/"spec.json"
+            path.write_text(json.dumps(spec),encoding="utf-8")
+            result=publish_report(path,Path(root)/"out")
+            self.assertEqual(len(result["publications"]),2)
+            for item in result["publications"]:
+                with fitz.open(Path(root)/"out"/item["file"]) as pdf:
+                    self.assertGreaterEqual(pdf.page_count,5)
+                    self.assertEqual(len(pdf.get_toc()),8)
+                    self.assertEqual(sum(len(page.get_images()) for page in pdf),0)
+                    self.assertEqual(sum("Chapter 08" in page.get_text() for page in pdf),1)
+                    for page in pdf:
+                        self.assertGreater(len(page.get_text().strip()),90)
+
     def test_rejects_traversal(self):
         for name in ("../requests/a.json","requests/../bad.json",
                      "/tmp/something.json","examples/good.json",
