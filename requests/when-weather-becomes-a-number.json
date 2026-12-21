@@ -23,7 +23,8 @@
         "credit": "Ksd5 / Wikimedia Commons",
         "license": "CC0 1.0",
         "prefer_original_resolution": false,
-        "min_dimension": 650
+        "min_dimension": 650,
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
       }
     },
     {
@@ -35,7 +36,8 @@
         "credit": "Auckland Museum / Wikimedia Commons",
         "license": "CC BY 4.0",
         "prefer_original_resolution": false,
-        "min_dimension": 650
+        "min_dimension": 650,
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
       }
     }
   ],
