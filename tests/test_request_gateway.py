@@ -14,6 +14,40 @@ class RequestGatewayTest(unittest.TestCase):
         self.assertEqual(profile(spec),"color")
         spec["black_ink"]={"introduction":"Print direction"}
         self.assertEqual(profile(spec),"paired")
+    def test_general_report_is_not_forced_into_one_photo_per_chapter(self):
+        from scripts.editorial_report import validate
+        report={"type":"editorial_report","title":"Historical Images",
+                "output":"observations.pdf","black_ink":True,
+                "summary":"Two approaches to botanical photography",
+                "assets":[{"label":"first"},{"label":"second"}],
+                "sections":[{"title":"Technique","paragraphs":["Early experiments in photography"]},
+                            {"title":"Material","paragraphs":["Historic silver print practices"]}],
+                "comparison":{"columns":["Object","Technique"],"rows":[["First","Salted paper"]]}}
+        self.assertEqual(profile(report),"editorial_report")
+        self.assertIsNone(validate(report))
+        report["sections"][0]["paragraphs"]=[]
+        with self.assertRaises(ValueError):profile(report)
+    def test_text_only_report_renders_offline_and_has_no_source_appendix(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        import fitz
+        from scripts.editorial_report import publish_report
+        spec={"type":"editorial_report","title":"On Measurement",
+              "output":"measurement.pdf","black_ink":True,
+              "summary":"A compact report assembled without decorative images.",
+              "sections":[{"title":"Method",
+                           "paragraphs":["Measurement translates observations to quantities."]}]}
+        with tempfile.TemporaryDirectory() as root:
+            path=Path(root)/"spec.json"
+            path.write_text(json.dumps(spec),encoding="utf-8")
+            result=publish_report(path,Path(root)/"out")
+            self.assertEqual(len(result["publications"]),2)
+            for edition in result["publications"]:
+                with fitz.open(Path(root)/"out"/edition["file"]) as pdf:
+                    self.assertGreaterEqual(pdf.page_count,1)
+                    self.assertEqual(sum(len(p.get_images()) for p in pdf),0)
+                    self.assertNotIn("Where the images came from",pdf[0].get_text())
     def test_rejects_traversal(self):
         for name in ("../requests/a.json","requests/../bad.json",
                      "/tmp/something.json","examples/good.json",
