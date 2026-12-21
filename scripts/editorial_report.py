@@ -112,6 +112,8 @@ def validate(spec):
             raise ValueError("Comparison rows must match the column count")
     if spec.get("black_ink") not in (None,True,False):
         raise ValueError("black_ink must be a boolean")
+    if spec.get("comparison_position","before_sections") not in ("before_sections","after_sections"):
+        raise ValueError("comparison_position must be before_sections or after_sections")
     placement=spec.get("figure_placement","opening_gallery")
     if placement not in ("opening_gallery","in_context"):
         raise ValueError("figure_placement must be opening_gallery or in_context")
@@ -214,8 +216,9 @@ def build_edition(spec,photos,outfile,mono=False):
         for item in spec["findings"]:
             story.append(p("• "+str(item),"bullet"))
     comp=spec.get("comparison")
+    comparison_elements=[]
     if comp and comp.get("rows"):
-        story.append(p(comp.get("title","Comparison"),"section"))
+        comparison_elements.append(p(comp.get("title","Comparison"),"section"))
         columns=comp["columns"]
         widths=[CONTENT_W*.24]+[CONTENT_W*.76/(len(columns)-1)]*(len(columns)-1)
         data=[[p(x,"tablehead") for x in columns]]
@@ -232,7 +235,9 @@ def build_edition(spec,photos,outfile,mono=False):
             ("RIGHTPADDING",(0,0),(-1,-1),8),
             ("LINEBELOW",(0,1),(-1,-1),.4,colors.Color(.78,.78,.78)),
         ]))
-        story.append(table)
+        comparison_elements.append(table)
+    if spec.get("comparison_position","before_sections")=="before_sections":
+        story.extend(comparison_elements)
     for index,section in enumerate(spec["sections"]):
         heading=p(section["title"],"section")
         heading._bookmark_label=section["title"]
@@ -253,6 +258,8 @@ def build_edition(spec,photos,outfile,mono=False):
             story.append(p("• "+str(fact),"bullet"))
         if index==len(spec["sections"])-1 and spec.get("closing_note"):
             story.extend([p("A FINAL NOTE","subhead"),p(spec["closing_note"],"text")])
+    if spec.get("comparison_position")=="after_sections":
+        story.extend(comparison_elements)
     maker=(lambda *args,**kwargs:GrayCanvas(*args,**kwargs)) if mono else Canvas
     doc.build(story,canvasmaker=maker)
     with fitz.open(outfile) as pdf:
