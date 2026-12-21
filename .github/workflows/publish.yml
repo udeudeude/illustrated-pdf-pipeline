@@ -54,6 +54,8 @@ jobs:
       - name: Produce and verify publication
         run: |
           python -m unittest discover -s tests -p "test_*.py" -v
+          python scripts/publish_illustrated_guide.py examples/hackerbox-0066-illustrated-guide.json
+          test -s output/illustrated_guide/HackerBox_0066_Illustrated_Field_Guide.pdf
           python scripts/acquire_assets.py examples/hackerbox-0066-assets.json
           test -s output/asset_bridge/contact-sheet.pdf
           python publish.py "$SPEC"
