@@ -231,21 +231,43 @@ def build_edition(spec,photos,outfile,mono=False):
         comparison_elements.append(p(comp.get("title","Comparison"),"section"))
         columns=comp["columns"]
         widths=[CONTENT_W*.24]+[CONTENT_W*.76/(len(columns)-1)]*(len(columns)-1)
-        data=[[p(x,"tablehead") for x in columns]]
-        for row in comp["rows"]:
-            data.append([p(x,"tablecell") for x in row])
-        table=LongTable(data,colWidths=widths,repeatRows=1,hAlign="LEFT")
-        table.setStyle(TableStyle([
-            ("BACKGROUND",(0,0),(-1,0),colors.Color(.2,.2,.2) if mono else colors.HexColor("#244452")),
-            ("BACKGROUND",(0,1),(-1,-1),colors.white),
-            ("VALIGN",(0,0),(-1,-1),"MIDDLE"),
-            ("TOPPADDING",(0,0),(-1,-1),8),
-            ("BOTTOMPADDING",(0,0),(-1,-1),8),
-            ("LEFTPADDING",(0,0),(-1,-1),8),
-            ("RIGHTPADDING",(0,0),(-1,-1),8),
-            ("LINEBELOW",(0,1),(-1,-1),.4,colors.Color(.78,.78,.78)),
-        ]))
-        comparison_elements.append(table)
+        # Divide dense evidence into deliberately readable panels.  A single
+        # 15-row LongTable used to be pushed past a largely empty page, then
+        # left a lone repeated-header row on an extra final page.  The smaller
+        # panels can occupy the remaining column while retaining headers.
+        rows=comp["rows"]
+        panels=[]
+        if len(rows)<=10:
+            panels=[rows]
+        else:
+            first=min(6,len(rows)-9)
+            panels.append(rows[:first])
+            remaining=rows[first:]
+            while remaining:
+                panel_size=min(9,len(remaining))
+                if len(remaining)-panel_size==1:
+                    panel_size-=1
+                panels.append(remaining[:panel_size])
+                remaining=remaining[panel_size:]
+        for panel_number,panel_rows in enumerate(panels):
+            data=[[p(x,"tablehead") for x in columns]]
+            for row in panel_rows:
+                data.append([p(x,"tablecell") for x in row])
+            table=LongTable(data,colWidths=widths,repeatRows=1,hAlign="LEFT",
+                            splitByRow=1)
+            table.setStyle(TableStyle([
+                ("BACKGROUND",(0,0),(-1,0),colors.Color(.2,.2,.2) if mono else colors.HexColor("#244452")),
+                ("BACKGROUND",(0,1),(-1,-1),colors.white),
+                ("VALIGN",(0,0),(-1,-1),"MIDDLE"),
+                ("TOPPADDING",(0,0),(-1,-1),6),
+                ("BOTTOMPADDING",(0,0),(-1,-1),6),
+                ("LEFTPADDING",(0,0),(-1,-1),8),
+                ("RIGHTPADDING",(0,0),(-1,-1),8),
+                ("LINEBELOW",(0,1),(-1,-1),.4,colors.Color(.78,.78,.78)),
+            ]))
+            comparison_elements.append(table)
+            if panel_number < len(panels)-1:
+                comparison_elements.append(Spacer(1,6))
     if spec.get("comparison_position","before_sections")=="before_sections":
         story.extend(comparison_elements)
     for index,section in enumerate(spec["sections"]):
@@ -258,7 +280,7 @@ def build_edition(spec,photos,outfile,mono=False):
         if spec.get("figure_placement")=="in_context" and "figure" in section:
             entry=photos[section["figure"]]
             plate=photograph(outdir/entry["file"],CONTENT_W*.94,
-                             218 if mono else 205,mono,outdir)
+                             266 if mono else 248,mono,outdir)
             plate.hAlign="CENTER"
             caption=p(f"FIGURE {section['figure']+1:02d}  /  {entry['label']}","caption")
             story.append(KeepTogether([Spacer(1,9),plate,caption,Spacer(1,7)]))
