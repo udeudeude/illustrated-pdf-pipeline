@@ -199,8 +199,19 @@ def render_experimental_chapter(c, section, path, meta, index, W, H, base,
     c.setFillColor(accent)
     c.setFont(bold,8.5)
     c.drawString(48,235,"READING / CONTEXT")
-    body = wrap(section.get("body",""),serif,10.5,232)
-    remains = _spread(c,body,211,92,serif,10.5,15,ink)
+    # For a concise observational paragraph, a full measure is substantially
+    # more legible than two fragments with only a handful of words per line.
+    # Preserve the balanced two-column/continuation system for longer essays.
+    full_measure = wrap(section.get("body",""),serif,12, W-96)
+    if 1 <= len(full_measure) <= 3:
+        c.setFillColor(ink)
+        c.setFont(serif,12)
+        for row,line in enumerate(full_measure):
+            c.drawString(48,211-row*18,line)
+        remains=[]
+    else:
+        body = wrap(section.get("body",""),serif,10.5,232)
+        remains = _spread(c,body,211,92,serif,10.5,15,ink)
     # Compact one-line records belong on the same subject leaf instead of
     # generating a nearly empty dedicated register. One column serves up to
     # three notes; four to six use two genuinely measured columns, with each
