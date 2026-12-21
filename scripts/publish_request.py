@@ -37,8 +37,8 @@ def profile(spec):
     if not isinstance(spec.get("sections"),list) or not spec["sections"]:
         raise ValueError("Illustrated publication requires sections")
     if spec.get("black_ink") is not None:
-        if spec.get("edition","screen")!="screen" or not 1<=len(spec["sections"])<=3:
-            raise ValueError("Pairs support 1-3 sections, edition screen")
+        if spec.get("edition","screen")!="screen" or not 1<=len(spec["sections"])<=8:
+            raise ValueError("Pairs support 1-8 sections, edition screen")
         return "paired"
     return "color"
 
