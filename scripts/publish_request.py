@@ -30,6 +30,10 @@ def profile(spec):
     name=spec.get("output")
     if not isinstance(name,str) or not SAFE_PDF.fullmatch(name):
         raise ValueError("Provide a safe PDF filename without directories")
+    if spec.get("type")=="editorial_report":
+        from scripts.editorial_report import validate
+        validate(spec)
+        return "editorial_report"
     if spec.get("type")=="illustrated_field_guide":
         if not 1<=len(spec.get("activities",[]))<=8 or len(spec.get("assets",[]))<2:
             raise ValueError("Field guide needs 1-8 activities and 2+ photographs")
@@ -68,7 +72,13 @@ def publish_request(name):
     kind=profile(spec)
     target=Path("output/requests")/spec_path.stem
     target.mkdir(parents=True,exist_ok=True)
-    if kind=="field_guide":
+    if kind=="editorial_report":
+        from scripts.editorial_report import publish_report
+        report=publish_report(spec_path,target)
+        names=[item["file"] for item in report["publications"]]
+        expected=len(spec.get("assets",[]))
+        sidecar=target/report["sources"]
+    elif kind=="field_guide":
         from scripts.publish_illustrated_guide import publish
         record=publish(spec_path,outdir=target)
         names=[record["pdf"]];expected=2
@@ -94,7 +104,7 @@ def publish_request(name):
     if not sidecar.is_file():
         raise RuntimeError("Missing separate photograph source sidecar")
     books=[inspect_pdf(target/pdf,target,expected) for pdf in names]
-    if kind=="paired":
+    if kind in ("paired","editorial_report") and (kind=="paired" or spec.get("black_ink")):
         with fitz.open(target/names[-1]) as mono:
             for page in mono:
                 for img in page.get_images(full=True):
