@@ -1,12 +1,12 @@
 {
   "type": "editorial_report",
   "title": "From Shadow to Specimen",
-  "subtitle": "Two botanical photographs, twenty years apart, and the changing language of photographic evidence",
+  "subtitle": "Two botanical photographs from different generations of nineteenth-century practice",
   "output": "from-shadow-to-specimen.pdf",
   "black_ink": true,
-  "summary": "In 1835, William Henry Fox Talbot made the form of a plant visible without a camera. By the late 1850s, photographic botanical records could instead derive from glass negatives and reproducible paper prints. The two original objects reveal more than technical progress: they show different kinds of evidence.",
+  "summary": "In 1841–42, William Henry Fox Talbot made a vivid botanical record without a camera. By 1855–60, the camera and glass negative could mediate a fern's photographic image. The two original museum objects reveal distinct photographic processes, not simply improving image quality.",
   "findings": [
-    "Talbot's circa 1835 image is a salted-paper photogram made by placing plant material directly on sensitized paper.",
+    "Talbot's Wild Fennel (1841–42) is a salted-paper photogram: the plant interrupts sunlight falling directly on sensitized paper.",
     "The 1855–60 fern is an albumen silver print made from a glass negative; it is not a direct contact shadow of the plant.",
     "Neither photograph should be mistaken for a drawn botanical plate or a modern generated illustration."
   ],
@@ -20,10 +20,10 @@
     ],
     "rows": [
       [
-        "Botanical Specimen",
-        "ca. 1835",
+        "Wild Fennel",
+        "1841–42",
         "Salted paper photogram",
-        "The specimen interrupts light reaching sensitized paper."
+        "The plant interrupts light reaching chemically sensitized paper."
       ],
       [
         "Botanical Specimen: Fern",
@@ -35,20 +35,20 @@
   },
   "assets": [
     {
-      "label": "William Henry Fox Talbot, Botanical Specimen (ca. 1835), The Met.",
+      "label": "William Henry Fox Talbot, Wild Fennel (1841–42), The Met.",
       "image": {
         "candidates": [
           {
             "resolve": "direct",
-            "url": "https://www.metmuseum.org/art/collection/search/283063",
-            "source": "https://www.metmuseum.org/art/collection/search/283063",
+            "url": "https://www.metmuseum.org/art/collection/search/285922",
+            "source": "https://www.metmuseum.org/art/collection/search/285922",
             "credit": "William Henry Fox Talbot / The Metropolitan Museum of Art",
             "license": "CC0 1.0"
           },
           {
             "resolve": "commons",
-            "commons_title": "File:-Botanical Specimen- MET DP339367.jpg",
-            "source": "https://commons.wikimedia.org/wiki/File:-Botanical_Specimen-_MET_DP339367.jpg",
+            "commons_title": "File:-Wild Fennel- MET DP143014.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:-Wild_Fennel-_MET_DP143014.jpg",
             "credit": "William Henry Fox Talbot / The Metropolitan Museum of Art",
             "license": "CC0 1.0",
             "prefer_original_resolution": false,
@@ -74,11 +74,11 @@
     {
       "title": "An object with no lens",
       "paragraphs": [
-        "Talbot's Botanical Specimen, dated around 1835, belongs to the earliest successful photographic experiments. The plant lay directly over sensitized paper. Sunlight darkened the exposed surface, leaving the blocked areas light: an image created by physical contact rather than a projected optical image.",
-        "The pale botanical trace is the result of the paper's chemistry and the arrangement of a real specimen. Its material fragility is part of the evidence."
+        "Talbot's Wild Fennel, dated 1841–42, is a photogenic drawing in which the specimen lay directly on photosensitized paper. Sunlight darkened the exposed surface, while the fine stems and leaves blocked it. The resulting light trace, on a dark ground, records an intricate living geometry without a projected optical image.",
+        "The crisp fennel tracery makes the underlying technique legible in the reproduction. The delicacy of the specimen and its arrangement on paper are part of the image, not merely its subject."
       ],
       "points": [
-        "Collection: The Metropolitan Museum of Art, object 2005.100.840.",
+        "Collection: The Metropolitan Museum of Art, object 2005.100.260.",
         "Medium: salted paper print."
       ]
     },
