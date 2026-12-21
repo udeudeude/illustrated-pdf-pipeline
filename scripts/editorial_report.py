@@ -54,12 +54,13 @@ class GrayCanvas(Canvas):
 
 
 class ReportDoc(BaseDocTemplate):
-    def __init__(self, path, title, monochrome):
+    def __init__(self, path, title, monochrome, has_photos):
         super().__init__(str(path), pagesize=letter, leftMargin=MARGIN, rightMargin=MARGIN,
                          topMargin=64, bottomMargin=60, title=title,
                          author="Illustrated PDF Publishing")
         self.short_title=title[:62]
         self.mono=monochrome
+        self.has_photos=has_photos
         frame=Frame(MARGIN,60,CONTENT_W,PAGE_H-125,leftPadding=0,rightPadding=0,
                     topPadding=0,bottomPadding=0,id="normal")
         self.addPageTemplates(PageTemplate(id="all",frames=frame,onPage=self.decorate))
@@ -72,7 +73,7 @@ class ReportDoc(BaseDocTemplate):
             c.setFillColor(colors.HexColor("#1F353D"))
         c.setLineWidth(.6);c.line(MARGIN, PAGE_H-46, PAGE_W-MARGIN, PAGE_H-46)
         c.setFont("StudyBold",7.7)
-        c.drawString(MARGIN,PAGE_H-36, "FIELD REPORT  /  DOCUMENTARY STUDY")
+        c.drawString(MARGIN,PAGE_H-36, "RESEARCH REPORT  /  "+("ILLUSTRATED" if self.has_photos else "TEXT EDITION"))
         c.setFont("StudySans",7.2)
         c.drawRightString(PAGE_W-MARGIN,PAGE_H-36,f"{doc.page:02d}")
         c.setFont("StudySans",7.1)
@@ -111,6 +112,21 @@ def validate(spec):
             raise ValueError("Comparison rows must match the column count")
     if spec.get("black_ink") not in (None,True,False):
         raise ValueError("black_ink must be a boolean")
+    placement=spec.get("figure_placement","opening_gallery")
+    if placement not in ("opening_gallery","in_context"):
+        raise ValueError("figure_placement must be opening_gallery or in_context")
+    figures=[]
+    for section in spec["sections"]:
+        if "figure" in section:
+            index=section["figure"]
+            if not isinstance(index,int) or isinstance(index,bool) or index<0 or index>=len(spec.get("assets",[])):
+                raise ValueError("Section figure must index a real photographic asset")
+            figures.append(index)
+    if placement=="in_context":
+        if len(figures)!=len(set(figures)) or sorted(figures)!=list(range(len(spec.get("assets",[])))):
+            raise ValueError("Every in-context photograph needs one unique section figure reference")
+    elif figures:
+        raise ValueError("Section figure references require figure_placement=in_context")
 
 
 def style_set(mono):
@@ -130,7 +146,8 @@ def style_set(mono):
                                  leading=24,textColor=ink,spaceBefore=19,spaceAfter=8,
                                  keepWithNext=True),
         "text":ParagraphStyle("text",fontName="StudySerif",fontSize=11.2 if mono else 10.8,
-                              leading=16.5,textColor=ink,spaceAfter=8),
+                              leading=16.5,textColor=ink,spaceAfter=8,
+                              allowOrphans=0,allowWidows=0),
         "bullet":ParagraphStyle("bullet",fontName="StudySans",fontSize=9.5,leading=14,
                                 textColor=ink,leftIndent=15,firstLineIndent=-13,spaceAfter=6),
         "caption":ParagraphStyle("caption",fontName="StudySans",fontSize=8.2,
@@ -162,18 +179,17 @@ def build_edition(spec,photos,outfile,mono=False):
     fonts()
     st=style_set(mono)
     outdir=Path(outfile).parent
-    doc=ReportDoc(outfile,spec["title"],mono)
+    doc=ReportDoc(outfile,spec["title"],mono,bool(photos))
     story=[]
     p=lambda t,k:Paragraph(escape(str(t)),st[k])
-    story += [p("RESEARCH REPORT  /  AUTHENTIC VISUAL SOURCES" if photos else
-                "RESEARCH REPORT  /  TEXT EDITION","eyebrow"),
+    story += [p(spec.get("kicker","DOCUMENTARY / FIELD NOTES").upper(),"eyebrow"),
               p(spec["title"],"title")]
     if spec.get("subtitle"):story.append(p(spec["subtitle"],"subtitle"))
     if spec.get("summary"):
         story.append(p(spec["summary"],"text"))
     # The color report uses a restrained diptych. Its monochrome counterpart
     # uses individually prepared large photographic plates in a linear sequence.
-    if photos:
+    if photos and spec.get("figure_placement","opening_gallery")=="opening_gallery":
         story.append(Spacer(1,10))
         # Two independent documentary grids: the print plates are taller,
         # separately prepared in grayscale, and have no colored ground.
@@ -220,15 +236,23 @@ def build_edition(spec,photos,outfile,mono=False):
     for index,section in enumerate(spec["sections"]):
         heading=p(section["title"],"section")
         heading._bookmark_label=section["title"]
-        chapter=[heading]
-        for block in section["paragraphs"]:
-            chapter.append(p(block,"text"))
+        # Keep the heading attached to its first paragraph, not to the entire
+        # chapter. Long chapters must flow across pages without huge gaps.
+        story.append(heading)
+        story.append(p(section["paragraphs"][0],"text"))
+        if spec.get("figure_placement")=="in_context" and "figure" in section:
+            entry=photos[section["figure"]]
+            plate=photograph(outdir/entry["file"],CONTENT_W*.94,
+                             218 if mono else 205,mono,outdir)
+            plate.hAlign="CENTER"
+            caption=p(f"FIGURE {section['figure']+1:02d}  /  {entry['label']}","caption")
+            story.append(KeepTogether([Spacer(1,9),plate,caption,Spacer(1,7)]))
+        for block in section["paragraphs"][1:]:
+            story.append(p(block,"text"))
         for fact in section.get("points",[]):
-            chapter.append(p("• "+str(fact),"bullet"))
-        # Avoid isolated final notes and paragraph-only continuation leaves.
+            story.append(p("• "+str(fact),"bullet"))
         if index==len(spec["sections"])-1 and spec.get("closing_note"):
-            chapter.extend([p("A FINAL NOTE","subhead"),p(spec["closing_note"],"text")])
-        story.append(KeepTogether(chapter))
+            story.extend([p("A FINAL NOTE","subhead"),p(spec["closing_note"],"text")])
     maker=(lambda *args,**kwargs:GrayCanvas(*args,**kwargs)) if mono else Canvas
     doc.build(story,canvasmaker=maker)
     with fitz.open(outfile) as pdf:
