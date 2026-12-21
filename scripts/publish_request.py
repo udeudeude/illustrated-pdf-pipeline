@@ -48,11 +48,18 @@ def profile(spec):
 
 def inspect_pdf(path,dest,expected_images):
     rasters=[]
+    review_flags=[]
     with fitz.open(path) as doc:
         images={i[0] for page in doc for i in page.get_images(full=True)}
         if not doc.page_count or len(images)<expected_images:
             raise RuntimeError("Missing real embedded photographs: "+path.name)
         for index,page in enumerate(doc,1):
+            # Intentionally only flag sparse pages for human editorial judgment.
+            # Empty space may be legitimate; no automatic compression is done.
+            word_count=len(page.get_text("words"))
+            if index>1 and word_count<55 and not page.get_images():
+                review_flags.append({"page":index,"reason":"Sparse text-only page; inspect for orphan content",
+                                     "words":word_count})
             if not page.get_text().strip():
                 raise RuntimeError(f"Page {index} lacks text: {path.name}")
             for block in page.get_text("dict")["blocks"]:
@@ -64,7 +71,8 @@ def inspect_pdf(path,dest,expected_images):
             page.get_pixmap(matrix=fitz.Matrix(1.6,1.6),alpha=False).save(str(dest/png))
             rasters.append(png)
         return {"pdf":path.name,"pages":len(doc),"embedded_images":len(images),
-                "sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"rendered_pages":rasters}
+                "sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"rendered_pages":rasters,
+                "editorial_review_flags":review_flags}
 
 def publish_request(name):
     spec_path=request_path(str(name))
@@ -72,12 +80,17 @@ def publish_request(name):
     kind=profile(spec)
     target=Path("output/requests")/spec_path.stem
     target.mkdir(parents=True,exist_ok=True)
+    research_sidecar=None
     if kind=="editorial_report":
         from scripts.editorial_report import publish_report
         report=publish_report(spec_path,target)
         names=[item["file"] for item in report["publications"]]
         expected=len(spec.get("assets",[]))
         sidecar=target/report["sources"]
+        if report.get("research_sources"):
+            research_sidecar=target/report["research_sources"]
+            if not research_sidecar.is_file():
+                raise RuntimeError("Missing separate research source notes")
     elif kind=="field_guide":
         from scripts.publish_illustrated_guide import publish
         record=publish(spec_path,outdir=target)
@@ -113,6 +126,7 @@ def publish_request(name):
                         raise RuntimeError("Black-ink edition contains color image")
     audit={"request":str(spec_path),"title":spec["title"],"profile":kind,
            "publications":books,"image_sources_txt":sidecar.name,
+           "research_sources_txt":research_sidecar.name if research_sidecar else None,
            "actual_images_embedded":True,"all_pages_rasterized":True,
            "human_visual_inspection_complete":False,"rights_independently_cleared":False}
     (target/"request-audit.json").write_text(json.dumps(audit,indent=2),encoding="utf-8")
