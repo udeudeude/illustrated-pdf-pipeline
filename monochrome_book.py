@@ -341,8 +341,10 @@ def publish(spec_path,destination):
     spec_path=Path(spec_path)
     spec=json.loads(spec_path.read_text(encoding='utf-8'))
     sections=spec.get('sections',[])
-    if not isinstance(sections,list) or not 1<=len(sections)<=3:
-        raise ValueError('This compact photo-essay layout supports 1 to 3 plates')
+    if not isinstance(sections,list) or not 1<=len(sections)<=8:
+        raise ValueError('This photo-essay layout supports 1 to 8 plates')
+    if len(sections)>3 and spec.get('include_source_page',False):
+        raise ValueError('On-page image register supports at most 3 plates; use the separate source notes file for 4-8 plates')
     setup_fonts()
     dest=Path(destination);dest.parent.mkdir(parents=True,exist_ok=True)
     photos=[];audits=[]
