@@ -1,0 +1,258 @@
+{
+  "type": "editorial_report",
+  "title": "The Stone That Carries",
+  "subtitle": "How two celebrated arches connect engineering to civic life",
+  "kicker": "A COMPARATIVE FIELD STUDY / SEGOVIA + FLORENCE",
+  "output": "the-stone-that-carries.pdf",
+  "black_ink": true,
+  "figure_placement": "in_context",
+  "comparison_position": "after_sections",
+  "summary": "The Aqueduct of Segovia and Florence's Ponte Vecchio share the vocabulary of stone arches but solve different urban problems. One raised a water channel over changing ground; the other carried commerce and people over a river. Looking carefully at their construction makes the difference between their public lives easier to see.",
+  "findings": [
+    "The Segovia aqueduct is fundamentally water infrastructure, not a historic retail crossing; its elevated masonry keeps a conduit at the necessary height.",
+    "Ponte Vecchio is a river crossing and occupied commercial street, with three broad segmental arches under an inhabited superstructure.",
+    "The dates reported for the Roman aqueduct differ across authoritative sources. Prefer the city's current site record for the early second-century attribution rather than pretending scholarly certainty.",
+    "A photographed arch is evidence of a visible configuration, not a substitute for detailed structural drawings or a condition survey."
+  ],
+  "assets": [
+    {
+      "label": "Segovia's Roman aqueduct, photographed in daylight. Jebulon (2012), CC0.",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Segovia 2012 aqueduc 1.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Segovia_2012_aqueduc_1.jpg",
+        "credit": "Jebulon / Wikimedia Commons",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 700
+      }
+    },
+    {
+      "label": "Ponte Vecchio in Florence, seen in 2023. CAPTAIN RAJU, CC0.",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Ponte Vecchio (Firenze) in 2023.02.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Ponte_Vecchio_(Firenze)_in_2023.02.jpg",
+        "credit": "CAPTAIN RAJU / Wikimedia Commons",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 700
+      }
+    }
+  ],
+  "sections": [
+    {
+      "title": "01 / An arch is not a building type",
+      "paragraphs": [
+        "An arch is a way of redirecting load through compression into its supporting masonry. It can support a road, a channel, a wall, or a system of occupied rooms. The visible curve alone does not determine the purpose of the infrastructure above it.",
+        "These two cases deliberately make an awkward pair. Segovia's Roman aqueduct elevates water; Florence's medieval Ponte Vecchio elevates a busy city street above the Arno. Their common material logic makes their functional differences easier, not harder, to understand."
+      ],
+      "points": [
+        "Read the arch and the activity above it as one composition.",
+        "Do not confuse the Roman aqueduct with a pedestrian bridge across the city."
+      ]
+    },
+    {
+      "title": "02 / The long water line at Segovia",
+      "figure": 0,
+      "paragraphs": [
+        "Segovia's aqueduct once brought water from the nearby mountains to its urban users. Where the route crossed a low area, a monumental arcade raised the channel to preserve its gradient. The passage of water, unlike the passage of a pedestrian, demanded a carefully controlled line in height.",
+        "The city tourism authority describes 167 arches, a maximum height of 28.10 metres, and approximately 20,400 granite blocks assembled without mortar. Those figures make the elegant silhouette more material: thousands of dressed stones and a deliberately maintained sequence of load-bearing supports.",
+        "The photograph shows the rhythm of the masonry and the way its piers touch the ground. It does not show the full hydraulic network: the reservoirs, channels, sand traps, and underground segments matter as much as the postcard-facing arcade."
+      ],
+      "points": [
+        "Function: transport water toward the city.",
+        "Source: Turismo de Segovia, official aqueduct interpretation."
+      ]
+    },
+    {
+      "title": "03 / Compression, contact, and absence",
+      "paragraphs": [
+        "The Segovia arcade is often described as dry-jointed, which is more revealing than calling it simply 'ancient'. Contact between the carefully placed stone blocks is part of the structural scheme. The mass of the masonry and the geometry of the voussoirs keep compression traveling through the arch toward the piers.",
+        "A wall or arch is not automatically stable because it is heavy. Foundation conditions, thrust directions, joints, water, and subsequent repairs all shape actual behavior. The photograph documents the visible geometry but cannot establish hidden condition or precise loads. Treat it as an invitation to investigate, not a structural certification."
+      ],
+      "points": [
+        "The underside of each arch is the intrados.",
+        "The wedge-shaped arch stones are voussoirs."
+      ]
+    },
+    {
+      "title": "04 / Dating a monument responsibly",
+      "paragraphs": [
+        "The aqueduct's construction date is not fixed with the certainty sometimes implied by guidebook summaries. UNESCO's overview and Segovia's current local historical account give different early Roman datings. The municipality associates the monumental construction with the early second century, around the reigns of Trajan and Hadrian.",
+        "That discrepancy is useful in research. A strong historical publication distinguishes a physical feature that can be observed, an inscription or archaeological observation, and an interpretive chronology. It should not silently convert a contested date into a precise year."
+      ],
+      "points": [
+        "Source: UNESCO World Heritage Centre; Turismo de Segovia, History of the Aqueduct."
+      ]
+    },
+    {
+      "title": "05 / A crossing becomes a street",
+      "figure": 1,
+      "paragraphs": [
+        "Ponte Vecchio crosses Florence's Arno River at a long-used urban crossing. The bridge visible today was rebuilt in 1345 after repeated flood damage. Its three broad segmental arches reduced the number of intermediate supports compared with a dense sequence of short-span semicircular arches.",
+        "Its shops transform the bridge from a crossing into a piece of urban fabric. A merchant can trade above the water while people pass between neighborhoods. The bridge's structure must therefore serve both movement and built occupancy; the route belongs to the social as well as the hydraulic history of the city.",
+        "Notice the jumbled rooflines and cantilevered-looking rear rooms in the photograph. These later changes complicate the distinction between an engineered span and the inhabited mass added above it."
+      ],
+      "points": [
+        "Function: carry a street and commercial spaces across the Arno.",
+        "Source: Visit Tuscany; Destination Florence."
+      ]
+    },
+    {
+      "title": "06 / A medieval marketplace in layers",
+      "paragraphs": [
+        "Florentine records and regional tourism accounts describe shops on Ponte Vecchio that changed with civic policy. Butchers occupied the bridge during part of its history; in 1593, the trade was redirected toward goldsmiths and jewelers. The present streetscape is therefore the outcome of regulation and commerce as well as masonry.",
+        "The Vasari Corridor, created in 1565, crosses above the buildings lining the bridge. It is neither an original Roman crossing nor a generic decorative parapet. It added a second, elite circulation route over the public commercial one, making hierarchy legible in the very section of the structure."
+      ],
+      "points": [
+        "The Vasari Corridor linked major Medici residences through the city.",
+        "Source: Visit Tuscany, Ponte Vecchio."
+      ]
+    },
+    {
+      "title": "07 / Water works differently here",
+      "paragraphs": [
+        "The Roman aqueduct had to keep water moving safely along a designed grade. On Ponte Vecchio, the river is an external force and a navigation constraint beneath the crossing, not a substance being transported in a conduit overhead. Its history of catastrophic floods influenced the sequence of bridges at the site.",
+        "River piers disturb water flow and can collect debris. Fewer, larger spans have a different practical relationship to floods than an arcade with many small openings. This comparison does not demonstrate that one historical design is universally stronger; the two works carry different loads across different settings."
+      ],
+      "points": [
+        "Do not infer unseen flood-resistance details from a scenic photograph."
+      ]
+    },
+    {
+      "title": "08 / What the photographs can prove",
+      "paragraphs": [
+        "A photograph can show whether an arch is round or shallow, where a pier meets the ground or water, how many visible tiers compose an elevation, and how buildings sit on a deck. It may also conceal an arch behind a pedestrian, crop out a key abutment, or exaggerate the apparent depth of a structure.",
+        "For the research reader, the most useful procedure is to separate observations from inferences: describe what the image actually shows; compare that to attributed site descriptions; and identify what would require a survey, drawing or material analysis. When the source records are kept separately, the publication remains uncluttered without sacrificing the reader's ability to trace its photographs."
+      ],
+      "points": [
+        "Observations are not structural load calculations.",
+        "Photographic credits and image-use records are separate from the PDF by design."
+      ]
+    }
+  ],
+  "comparison": {
+    "title": "Field comparison / what to examine",
+    "columns": [
+      "Observation",
+      "Segovia aqueduct",
+      "Ponte Vecchio",
+      "Research question"
+    ],
+    "rows": [
+      [
+        "Primary purpose",
+        "Carry water toward an urban supply system",
+        "Carry people and commercial premises over a river",
+        "What is being moved or supported?"
+      ],
+      [
+        "Setting",
+        "City elevation across changing ground",
+        "River crossing inside Florence",
+        "What physical obstacle matters?"
+      ],
+      [
+        "Principal construction",
+        "Roman granite arcade",
+        "Medieval stone arch bridge",
+        "What materials are visible?"
+      ],
+      [
+        "Arch profile",
+        "Rhythmic Roman arches",
+        "Three broad segmental arches",
+        "How does span geometry vary?"
+      ],
+      [
+        "Vertical arrangement",
+        "Two tiers at the monumental stretch",
+        "Shops and corridor above a crossing",
+        "What occupies the elevation?"
+      ],
+      [
+        "Movement",
+        "Water follows a designed gradient",
+        "People move across a street",
+        "Whose movement governs the design?"
+      ],
+      [
+        "Foundation context",
+        "Piers bear on the terrain",
+        "Supports meet the river environment",
+        "What can a photo not show below?"
+      ],
+      [
+        "Water's role",
+        "The commodity transported",
+        "The river crossed and resisted",
+        "Is water inside or outside the structure?"
+      ],
+      [
+        "Visible blocks",
+        "Granite masonry without mortar",
+        "Stone arches with later built additions",
+        "Which surfaces may be later repairs?"
+      ],
+      [
+        "Construction dating",
+        "Roman; local date attribution debated",
+        "Rebuilt in 1345 after earlier flood damage",
+        "Which chronology is sourced?"
+      ],
+      [
+        "Urban function",
+        "Historic water supply and modern landmark",
+        "Daily crossing and commercial street",
+        "Who uses the infrastructure?"
+      ],
+      [
+        "Later changes",
+        "Channels, repairs, changing water usage",
+        "Occupied shop extensions, corridors, trade shifts",
+        "What is original and what is accumulated?"
+      ],
+      [
+        "Risk to interpretation",
+        "Treating an aqueduct as merely a bridge",
+        "Treating an inhabited street as just an arch",
+        "What does the photograph omit?"
+      ],
+      [
+        "Evidence needed",
+        "Route plan, gradient, stone and condition survey",
+        "Span drawing, pier details, occupancy history",
+        "What would verify the inference?"
+      ],
+      [
+        "Public meaning",
+        "Civic emblem and protected monument",
+        "Civic emblem and active marketplace",
+        "How does continued use change its identity?"
+      ]
+    ]
+  },
+  "research_sources": [
+    {
+      "title": "Segovia official tourism: Aqueduct, engineering and measurements",
+      "url": "https://www.turismodesegovia.com/en/arquitectura-civil/obras-de-ingenieria/aqueduct"
+    },
+    {
+      "title": "Segovia official tourism: History of the aqueduct and dating",
+      "url": "https://www.turismodesegovia.com/en/aqueduct/history-of-the-aqueduct"
+    },
+    {
+      "title": "UNESCO: Old Town of Segovia and its Aqueduct",
+      "url": "https://whc.unesco.org/en/list/311"
+    },
+    {
+      "title": "Visit Tuscany: Ponte Vecchio, construction and commercial history",
+      "url": "https://www.visittuscany.com/en/attractions/ponte-vecchio/"
+    },
+    {
+      "title": "Destination Florence: Ponte Vecchio history and flood context",
+      "url": "https://www.destinationflorence.com/en/points-interest/ponte-vecchio"
+    }
+  ]
+}
