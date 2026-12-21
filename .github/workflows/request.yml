@@ -1,0 +1,47 @@
+name: Publish new illustrated PDF requests
+on:
+  push:
+    paths:
+      - 'requests/*.json'
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: 'Committed requests/name.json'
+        required: true
+        type: string
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install publishing tools
+        run: |
+          pip install -r requirements.txt
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-ebgaramond fonts-lato
+      - name: Verify request gateway
+        run: python -m unittest discover -s tests -p 'test_request_gateway.py' -v
+      - name: Publish requested subject
+        env:
+          BEFORE: ${{ github.event.before }}
+          REQUEST_SPEC: ${{ inputs.spec }}
+        run: |
+          if [ -n "$REQUEST_SPEC" ]; then
+            python scripts/publish_request.py --spec "$REQUEST_SPEC"
+          else
+            python scripts/publish_request.py --changed-since "$BEFORE"
+          fi
+      - name: Return PDFs, source notes, and all rendered page proofs
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finished-subject-specific-publications
+          path: output/requests/
+          if-no-files-found: error
