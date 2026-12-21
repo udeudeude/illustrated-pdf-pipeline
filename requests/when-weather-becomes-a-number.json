@@ -1,0 +1,153 @@
+{
+  "type": "editorial_report",
+  "title": "When the Weather Becomes a Number",
+  "subtitle": "Two instruments, two kinds of atmospheric evidence",
+  "kicker": "MEASUREMENT / MATERIAL CULTURE",
+  "output": "when-weather-becomes-a-number.pdf",
+  "black_ink": true,
+  "figure_placement": "in_context",
+  "comparison_position": "after_sections",
+  "summary": "A rain gauge measures what has already fallen into a collector; a barometer measures the pressure of the air at the instrument. Both turn invisible or transient weather into readings, but their scales, biases and documentary uses are profoundly different.",
+  "findings": [
+    "Rain gauges record accumulated precipitation over a known observation interval, not instantaneous rainfall intensity unless repeated or continuously recorded.",
+    "Barometers report local atmospheric pressure; interpretation and comparison require attention to altitude and observational context.",
+    "Historic instruments are engineered measuring systems and designed objects. Their appearance can help explain their operation, but a photograph cannot establish calibration."
+  ],
+  "assets": [
+    {
+      "label": "Simple rain gauge, photographed by Ksd5 (2009). CC0 1.0; Wikimedia Commons.",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Rain gauge.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Rain_gauge.JPG",
+        "credit": "Ksd5 / Wikimedia Commons",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 650
+      }
+    },
+    {
+      "label": "John Hallifax, wheel barometer, circa 1715. The Metropolitan Museum of Art, 64.101.882. CC0.",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:John Hallifax wheel barometer (Met 64.101.882).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:John_Hallifax_wheel_barometer_%28Met_64.101.882%29.jpg",
+        "credit": "The Metropolitan Museum of Art / Wikimedia Commons",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 650
+      }
+    }
+  ],
+  "sections": [
+    {
+      "title": "01 / Rain has to land somewhere",
+      "figure": 0,
+      "paragraphs": [
+        "A rain gauge is a collector with a defined opening and a readable measure of the water accumulated within a time interval. The observation reports precipitation depth over the collection area, ordinarily expressed in millimetres or inches, rather than the total amount of water across an entire landscape.",
+        "The photograph shows a simple instrument rather than the official eight-inch United States weather-observer gauge. That distinction matters: an illustrative collector is not automatically compliant with an observing network's specifications. The instrument must be level, properly exposed and read consistently to create a useful record."
+      ],
+      "points": [
+        "Question to ask: how long did the instrument collect before its reading?",
+        "Field risk: trees, buildings and wind alter how much precipitation enters the collector."
+      ]
+    },
+    {
+      "title": "02 / The catch is not the storm",
+      "paragraphs": [
+        "Rainfall is uneven in space, and the gauge itself has a sampling environment. The National Weather Service advises careful placement because nearby obstacles can block precipitation and exposed windy sites can reduce catch. A single point measurement is valuable, but it cannot describe every local shower or the water balance of an entire watershed.",
+        "This is the measurement paradox of an apparently simple jar: the number is precise only within a stated procedure. A high-resolution scale cannot rescue a badly situated collector, an incorrectly timed observation or water lost before measurement."
+      ],
+      "points": [
+        "Record the location, the reading interval and equipment type alongside the value.",
+        "Distinguish precipitation amount from rainfall rate."
+      ]
+    },
+    {
+      "title": "03 / Pressure before the forecast",
+      "figure": 1,
+      "paragraphs": [
+        "A barometer measures atmospheric pressure, the load exerted by the air above a location. This is not a sample of rain, and the instrument does not directly count clouds or forecast a storm. Changes in pressure become informative when interpreted with time, place and other weather observations.",
+        "The pictured British wheel barometer, made around 1715 and attributed to John Hallifax, belongs to the material history of scientific instruments. Its carefully finished wood and circular dial also made the apparatus a piece of furniture or display. The museum record identifies the object, maker and approximate date; none of those facts should be inferred merely from a generic photograph of a barometer."
+      ],
+      "points": [
+        "The Metropolitan Museum of Art: object 64.101.882, walnut and walnut veneer.",
+        "Use a record of pressure over time, not one dial reading, for an account of change."
+      ]
+    },
+    {
+      "title": "04 / Two numbers, two questions",
+      "paragraphs": [
+        "The rain gauge answers a retrospective question: how much precipitation entered this opening during this interval? The barometer answers an instantaneous physical question: what is the pressure at this location? Their records can be combined in meteorology, but one never substitutes for the other.",
+        "Neither reading is self-describing. An observer should preserve units, local conditions, instrument type, time and uncertainty. The historical barometer is valuable as an artifact of measurement and display; a modern gauge is valuable as a field instrument. The two photographs do not certify that either pictured instrument was calibrated when photographed."
+      ]
+    }
+  ],
+  "comparison": {
+    "title": "Two observational logics",
+    "columns": [
+      "Dimension",
+      "Rain gauge",
+      "Barometer",
+      "Interpretive caution"
+    ],
+    "rows": [
+      [
+        "Primary quantity",
+        "Accumulated precipitation",
+        "Atmospheric pressure",
+        "Do not confuse a total with a state."
+      ],
+      [
+        "Observation clock",
+        "Specified collection interval",
+        "Reading at an instant; trends from repeated readings",
+        "Time metadata changes the interpretation."
+      ],
+      [
+        "Typical units",
+        "Millimetres or inches of precipitation",
+        "Hectopascals or inches of mercury",
+        "Units must accompany numbers."
+      ],
+      [
+        "Site dependence",
+        "Wind and obstructions affect collection",
+        "Pressure falls as elevation increases",
+        "Location and exposure matter."
+      ],
+      [
+        "Photographic evidence",
+        "Shows collector form and scale",
+        "Shows object design and dial",
+        "Photograph cannot prove calibration."
+      ]
+    ]
+  },
+  "research_sources": [
+    {
+      "title": "National Weather Service: glossary definition of rain gauge",
+      "url": "https://forecast.weather.gov/glossary.php?word=rain+gauge"
+    },
+    {
+      "title": "National Weather Service: Cooperative Weather Observer Instruments",
+      "url": "https://www.weather.gov/mpx/coopinstruments"
+    },
+    {
+      "title": "National Weather Service: Basic Weather Education, pressure",
+      "url": "https://www.weather.gov/crp/weather_education"
+    },
+    {
+      "title": "The Metropolitan Museum of Art: John Hallifax wheel barometer",
+      "url": "https://www.metmuseum.org/art/collection/search/203689"
+    },
+    {
+      "title": "Wikimedia Commons: simple rain gauge, Ksd5, CC0",
+      "url": "https://commons.wikimedia.org/wiki/File:Rain_gauge.JPG"
+    },
+    {
+      "title": "Wikimedia Commons: John Hallifax wheel barometer, Met open access, CC0",
+      "url": "https://commons.wikimedia.org/wiki/File:John_Hallifax_wheel_barometer_%28Met_64.101.882%29.jpg"
+    }
+  ]
+}
