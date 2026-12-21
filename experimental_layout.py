@@ -218,7 +218,7 @@ def render_experimental_chapter(c, section, path, meta, index, W, H, base,
     # complete record only once. Longer records keep the separate folios.
     facts=section.get("facts",[])
     inline_notes=False
-    if not remains and 0<len(facts)<=6 and len(body)<=8:
+    if not remains and 0<len(facts)<=6 and len(full_measure)<=8:
         cols=1 if len(facts)<=3 else 2
         note_width=447 if cols==1 else 194
         quick=[wrap(str(value),sans,8.5,note_width) for value in facts]
