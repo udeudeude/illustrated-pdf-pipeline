@@ -6,7 +6,7 @@
   "output": "when-weather-becomes-a-number.pdf",
   "black_ink": true,
   "figure_placement": "in_context",
-  "comparison_position": "after_sections",
+  "comparison_position": "before_sections",
   "summary": "A rain gauge measures what has already fallen into a collector; a barometer measures the pressure of the air at the instrument. Both turn invisible or transient weather into readings, but their scales, biases and documentary uses are profoundly different.",
   "findings": [
     "Rain gauges record accumulated precipitation over a known observation interval, not instantaneous rainfall intensity unless repeated or continuously recorded.",
@@ -27,13 +27,13 @@
       }
     },
     {
-      "label": "John Hallifax, wheel barometer, circa 1715. The Metropolitan Museum of Art, 64.101.882. CC0.",
+      "label": "Early twentieth-century ship's aneroid barometer, Sharman D. Neill Ltd; Auckland Museum (CC BY 4.0).",
       "image": {
         "resolve": "commons",
-        "commons_title": "File:John Hallifax wheel barometer (Met 64.101.882).jpg",
-        "source": "https://commons.wikimedia.org/wiki/File:John_Hallifax_wheel_barometer_%28Met_64.101.882%29.jpg",
-        "credit": "The Metropolitan Museum of Art / Wikimedia Commons",
-        "license": "CC0 1.0",
+        "commons_title": "File:Barometer, aneroid (AM 2014.62.1-11).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Barometer,_aneroid_(AM_2014.62.1-11).jpg",
+        "credit": "Auckland Museum / Wikimedia Commons",
+        "license": "CC BY 4.0",
         "prefer_original_resolution": false,
         "min_dimension": 650
       }
@@ -68,10 +68,10 @@
       "figure": 1,
       "paragraphs": [
         "A barometer measures atmospheric pressure, the load exerted by the air above a location. This is not a sample of rain, and the instrument does not directly count clouds or forecast a storm. Changes in pressure become informative when interpreted with time, place and other weather observations.",
-        "The pictured British wheel barometer, made around 1715 and attributed to John Hallifax, belongs to the material history of scientific instruments. Its carefully finished wood and circular dial also made the apparatus a piece of furniture or display. The museum record identifies the object, maker and approximate date; none of those facts should be inferred merely from a generic photograph of a barometer."
+        "The pictured early twentieth-century ship's aneroid barometer survives in the Auckland Museum collection. Its circular dial is the central readable interface; provenance identifies the maker as Sharman D. Neill Ltd and records a presentation inscription commemorating 34 years aboard the Ionic. A photograph can reveal typography and construction, but not whether the instrument remains calibrated."
       ],
       "points": [
-        "The Metropolitan Museum of Art: object 64.101.882, walnut and walnut veneer.",
+        "Auckland Museum: aneroid barometer, collection 2014.62.1; maker Sharman D. Neill Ltd.",
         "Use a record of pressure over time, not one dial reading, for an account of change."
       ]
     },
@@ -138,16 +138,12 @@
       "url": "https://www.weather.gov/crp/weather_education"
     },
     {
-      "title": "The Metropolitan Museum of Art: John Hallifax wheel barometer",
-      "url": "https://www.metmuseum.org/art/collection/search/203689"
-    },
-    {
       "title": "Wikimedia Commons: simple rain gauge, Ksd5, CC0",
       "url": "https://commons.wikimedia.org/wiki/File:Rain_gauge.JPG"
     },
     {
-      "title": "Wikimedia Commons: John Hallifax wheel barometer, Met open access, CC0",
-      "url": "https://commons.wikimedia.org/wiki/File:John_Hallifax_wheel_barometer_%28Met_64.101.882%29.jpg"
+      "title": "Wikimedia Commons / Auckland Museum: ship's aneroid barometer, CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Barometer,_aneroid_(AM_2014.62.1-11).jpg"
     }
   ]
 }
