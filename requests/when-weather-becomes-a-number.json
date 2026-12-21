@@ -56,7 +56,7 @@
       "title": "02 / The catch is not the storm",
       "paragraphs": [
         "Rainfall is uneven in space, and the gauge itself has a sampling environment. The National Weather Service advises careful placement because nearby obstacles can block precipitation and exposed windy sites can reduce catch. A single point measurement is valuable, but it cannot describe every local shower or the water balance of an entire watershed.",
-        "This is the measurement paradox of an apparently simple jar: the number is precise only within a stated procedure. A high-resolution scale cannot rescue a badly situated collector, an incorrectly timed observation or water lost before measurement."
+        "A finely divided scale cannot rescue a badly sited collector: nearby trees, windy rooftops and inconsistent reading times each create avoidable bias."
       ],
       "points": [
         "Record the location, the reading interval and equipment type alongside the value.",
@@ -68,18 +68,12 @@
       "figure": 1,
       "paragraphs": [
         "A barometer measures atmospheric pressure, the load exerted by the air above a location. This is not a sample of rain, and the instrument does not directly count clouds or forecast a storm. Changes in pressure become informative when interpreted with time, place and other weather observations.",
-        "The pictured early twentieth-century ship's aneroid barometer survives in the Auckland Museum collection. Its circular dial is the central readable interface; provenance identifies the maker as Sharman D. Neill Ltd and records a presentation inscription commemorating 34 years aboard the Ionic. A photograph can reveal typography and construction, but not whether the instrument remains calibrated."
+        "The pictured early twentieth-century ship's aneroid barometer survives in the Auckland Museum collection. Its circular dial is the central readable interface; provenance identifies the maker as Sharman D. Neill Ltd and records a presentation inscription commemorating 34 years aboard the Ionic. A photograph can reveal typography and construction, but not whether the instrument remains calibrated.",
+        "The gauges answer different questions. A rain gauge reports a retrospective quantity over a stated interval, while a barometer records a local physical state. Readings become evidence only when observations retain units, location, instrument type and time. Neither museum photograph demonstrates calibration."
       ],
       "points": [
         "Auckland Museum: aneroid barometer, collection 2014.62.1; maker Sharman D. Neill Ltd.",
         "Use a record of pressure over time, not one dial reading, for an account of change."
-      ]
-    },
-    {
-      "title": "04 / Two numbers, two questions",
-      "paragraphs": [
-        "The rain gauge answers a retrospective question: how much precipitation entered this opening during this interval? The barometer answers an instantaneous physical question: what is the pressure at this location? Their records can be combined in meteorology, but one never substitutes for the other.",
-        "Neither reading is self-describing. An observer should preserve units, local conditions, instrument type, time and uncertainty. The historical barometer is valuable as an artifact of measurement and display; a modern gauge is valuable as a field instrument. The two photographs do not certify that either pictured instrument was calibrated when photographed."
       ]
     }
   ],
