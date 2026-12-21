@@ -28,8 +28,17 @@ jobs:
           SPEC: ${{ inputs.spec || 'examples/hackerbox-0066-illustrated-guide.json' }}
         run: |
           python scripts/publish_illustrated_guide.py "$SPEC"
-          test -s output/illustrated_guide/HackerBox_0066_Illustrated_Field_Guide.pdf
           test -s output/illustrated_guide/publication-audit.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root=Path("output/illustrated_guide")
+          audit=json.loads((root/"publication-audit.json").read_text())
+          assert audit["embedded_photographs"] >= 2
+          assert (root/audit["pdf"]).is_file()
+          assert not audit["source_page_in_pdf"]
+          print("Verified final illustrated PDF:",root/audit["pdf"])
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with:
