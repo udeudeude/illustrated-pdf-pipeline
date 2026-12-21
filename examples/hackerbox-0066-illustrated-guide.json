@@ -1,0 +1,157 @@
+{
+  "title": "HackerBox 0066 / Radio Star",
+  "assets": [
+    {
+      "label": "Complete HackerBox 0066 Radio Star kit",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "source": "https://hackerboxes.com/products/hackerbox-0066-radio-star",
+        "caption": "Complete kit contents in the official HackerBoxes product photograph.",
+        "credit": "HackerBoxes"
+      }
+    },
+    {
+      "label": "FM radio receiver assembly and components",
+      "image": {
+        "resolve": "direct",
+        "url": "https://content.instructables.com/F2W/ED3P/KOACYPDL/F2WED3PKOACYPDL.png",
+        "source": "https://www.instructables.com/HackerBox-0066-Radio-Star/",
+        "caption": "Individual FM receiver components and printed circuit board laid out before assembly.",
+        "credit": "HackerBoxes / Instructables",
+        "prefer_original_resolution": false
+      }
+    }
+  ],
+  "type": "illustrated_field_guide",
+  "output": "HackerBox_0066_Illustrated_Field_Guide.pdf",
+  "activities": [
+    {
+      "title": "FM broadcast receiver",
+      "result": "Receive FM broadcast stations using the supplied speaker.",
+      "soldering": "Required; through-hole",
+      "time": "45-120 min",
+      "parts": [
+        "FM receiver board",
+        "TEA5767 receiver",
+        "3 W / 4 ohm speaker"
+      ],
+      "bring": [
+        "Soldering iron, solder and cutters",
+        "Power supply specified by board"
+      ],
+      "start": [
+        "Identify components and polarities",
+        "Follow official receiver assembly sequence",
+        "Check joints, attach speaker and tune"
+      ],
+      "success": "Audible station; tuning changes reception.",
+      "failure": "Check power polarity, antenna and solder bridges.",
+      "extension": "Compare reception with antenna placement."
+    },
+    {
+      "title": "Heltec + display",
+      "result": "Program Heltec board and verify its integrated display.",
+      "soldering": "None for USB programming",
+      "time": "45-90 min",
+      "parts": [
+        "Heltec LoRa32 with display",
+        "Supplied antenna"
+      ],
+      "bring": [
+        "Mac, data-capable USB cable"
+      ],
+      "start": [
+        "Identify board revision",
+        "Install matching board support",
+        "Select board and port",
+        "Upload compatible display example"
+      ],
+      "success": "Display responds to uploaded program.",
+      "failure": "Check cable, port, driver and pin mapping.",
+      "extension": "Display live sensor or radio status."
+    },
+    {
+      "title": "Wi-Fi experiments",
+      "result": "Scan nearby networks and inspect signal levels.",
+      "soldering": "None",
+      "time": "30-90 min",
+      "parts": [
+        "Heltec ESP32 board"
+      ],
+      "bring": [
+        "Mac and USB cable"
+      ],
+      "start": [
+        "Open ESP32 WiFiScan example",
+        "Upload and open Serial Monitor",
+        "Compare signal levels in different rooms"
+      ],
+      "success": "Network names and signal readings appear.",
+      "failure": "Verify serial baud rate and board selection.",
+      "extension": "Map signal changes around the building."
+    },
+    {
+      "title": "Bluetooth experiments",
+      "result": "Advertise or discover nearby devices with supported Bluetooth mode.",
+      "soldering": "None",
+      "time": "30-90 min",
+      "parts": [
+        "Heltec ESP32 board"
+      ],
+      "bring": [
+        "Mac and test device"
+      ],
+      "start": [
+        "Confirm exact ESP32 variant",
+        "Choose supported Bluetooth example",
+        "Upload and observe output"
+      ],
+      "success": "Device discovery or advertisement observed.",
+      "failure": "Some ESP32 variants differ in Bluetooth support.",
+      "extension": "Compare range and obstruction effects."
+    },
+    {
+      "title": "LoRa digital packets",
+      "result": "Exchange low-rate digital messages using compatible radios.",
+      "soldering": "None with supplied antenna",
+      "time": "45-120 min",
+      "parts": [
+        "Heltec LoRa32",
+        "Supplied antenna"
+      ],
+      "bring": [
+        "Second compatible radio for real link"
+      ],
+      "start": [
+        "Attach antenna before transmitting",
+        "Confirm board frequency and region",
+        "Configure matching sender/receiver examples"
+      ],
+      "success": "Receiver reports matching packet data.",
+      "failure": "Check frequency, antenna, library and radio settings.",
+      "extension": "Measure packet delivery across distance."
+    },
+    {
+      "title": "915 MHz ground-plane antenna",
+      "result": "Assemble vertical antenna and compare with supplied dipole.",
+      "soldering": "Possible; verify connector",
+      "time": "30-75 min",
+      "parts": [
+        "Ground-plane antenna kit",
+        "SMA connector"
+      ],
+      "bring": [
+        "Cutters, ruler, soldering tools if needed"
+      ],
+      "start": [
+        "Check official radiator and radial lengths",
+        "Assemble with correct center/shell contacts",
+        "Verify no short before connecting"
+      ],
+      "success": "Mechanical assembly and continuity verified.",
+      "failure": "Check center-to-shell isolation and orientation.",
+      "extension": "Compare received signal with the dipole."
+    }
+  ]
+}
