@@ -1,0 +1,112 @@
+{
+  "type": "editorial_report",
+  "title": "From Shadow to Specimen",
+  "subtitle": "Two botanical photographs, twenty years apart, and the changing language of photographic evidence",
+  "output": "from-shadow-to-specimen.pdf",
+  "black_ink": true,
+  "summary": "In 1835, William Henry Fox Talbot made the form of a plant visible without a camera. By the late 1850s, photographic botanical records could instead derive from glass negatives and reproducible paper prints. The two original objects reveal more than technical progress: they show different kinds of evidence.",
+  "findings": [
+    "Talbot's circa 1835 image is a salted-paper photogram made by placing plant material directly on sensitized paper.",
+    "The 1855–60 fern is an albumen silver print made from a glass negative; it is not a direct contact shadow of the plant.",
+    "Neither photograph should be mistaken for a drawn botanical plate or a modern generated illustration."
+  ],
+  "comparison": {
+    "title": "Two different photographic records",
+    "columns": [
+      "Object",
+      "Date",
+      "Process",
+      "Evidentiary logic"
+    ],
+    "rows": [
+      [
+        "Botanical Specimen",
+        "ca. 1835",
+        "Salted paper photogram",
+        "The specimen interrupts light reaching sensitized paper."
+      ],
+      [
+        "Botanical Specimen: Fern",
+        "1855–60",
+        "Albumen silver print from glass negative",
+        "The camera negative mediates the plant's photographic record."
+      ]
+    ]
+  },
+  "assets": [
+    {
+      "label": "William Henry Fox Talbot, Botanical Specimen (ca. 1835), The Met.",
+      "image": {
+        "candidates": [
+          {
+            "resolve": "direct",
+            "url": "https://www.metmuseum.org/art/collection/search/283063",
+            "source": "https://www.metmuseum.org/art/collection/search/283063",
+            "credit": "William Henry Fox Talbot / The Metropolitan Museum of Art",
+            "license": "CC0 1.0"
+          },
+          {
+            "resolve": "commons",
+            "commons_title": "File:-Botanical Specimen- MET DP339367.jpg",
+            "source": "https://commons.wikimedia.org/wiki/File:-Botanical_Specimen-_MET_DP339367.jpg",
+            "credit": "William Henry Fox Talbot / The Metropolitan Museum of Art",
+            "license": "CC0 1.0",
+            "prefer_original_resolution": false,
+            "min_dimension": 700
+          }
+        ]
+      }
+    },
+    {
+      "label": "Unknown British photographer, Botanical Specimen: Fern (1855–60), The Met.",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:-Botanical Specimen- Fern- MET DP147833.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:-Botanical_Specimen-_Fern-_MET_DP147833.jpg",
+        "credit": "Unknown British photographer / The Metropolitan Museum of Art",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 700
+      }
+    }
+  ],
+  "sections": [
+    {
+      "title": "An object with no lens",
+      "paragraphs": [
+        "Talbot's Botanical Specimen, dated around 1835, belongs to the earliest successful photographic experiments. The plant lay directly over sensitized paper. Sunlight darkened the exposed surface, leaving the blocked areas light: an image created by physical contact rather than a projected optical image.",
+        "The pale botanical trace is the result of the paper's chemistry and the arrangement of a real specimen. Its material fragility is part of the evidence."
+      ],
+      "points": [
+        "Collection: The Metropolitan Museum of Art, object 2005.100.840.",
+        "Medium: salted paper print."
+      ]
+    },
+    {
+      "title": "A negative comes between",
+      "paragraphs": [
+        "The later Botanical Specimen: Fern, dated 1855–60, is catalogued as an albumen silver print from a glass negative. The negative introduced a reproducible intermediary between the observed plant and the positive paper print.",
+        "The different process matters to interpretation. Similar-looking botanical silhouettes can result from materially different photographic systems."
+      ],
+      "points": [
+        "Collection: The Metropolitan Museum of Art, object 2003.562.3.",
+        "Medium: albumen silver print from glass negative."
+      ]
+    },
+    {
+      "title": "What the comparison actually tells us",
+      "paragraphs": [
+        "Both objects translate plants into two-dimensional evidence, but they should not be conflated as the same technique or phase of photography. Talbot's contact experiment exposes the dependence of the image on a physical specimen; the later positive print exposes the importance of a reproducible negative and its printing surface.",
+        "A responsible caption identifies the author when known, approximate date, medium and holding collection. It is not sufficient to call both objects simply vintage fern photographs."
+      ]
+    },
+    {
+      "title": "Interpretive caution",
+      "paragraphs": [
+        "Photographic evidence is never process-free. The shape of a plant, the way it touches or is positioned relative to a sensitized surface, the negative, the printing chemistry and the later digitization all intervene in what a viewer ultimately sees.",
+        "These two original museum objects are reproduced here as documentary images, with their full credit and rights records kept outside the publication."
+      ]
+    }
+  ],
+  "closing_note": "Visual distinction is a factual discipline: a photograph made without a lens and a photograph printed from a glass negative should not be silently presented as equivalent."
+}
