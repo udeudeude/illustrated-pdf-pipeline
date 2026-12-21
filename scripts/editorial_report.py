@@ -175,27 +175,24 @@ def build_edition(spec,photos,outfile,mono=False):
     # uses individually prepared large photographic plates in a linear sequence.
     if photos:
         story.append(Spacer(1,10))
-        if mono:
-            for entry in photos:
-                img=photograph(outdir/entry["file"],CONTENT_W,235,True,outdir)
-                story.append(KeepTogether([img,p(entry["label"],"caption")]))
-                story.append(Spacer(1,6))
-        else:
-            for idx in range(0,len(photos),2):
-                pair=photos[idx:idx+2]
-                cells=[]
-                for entry in pair:
-                    img=photograph(outdir/entry["file"],238,176,False,outdir)
-                    cells.append([img,p(entry["label"],"caption")])
-                if len(cells)==1:cells.append([])
-                row=Table([[cells[0],cells[1]]],colWidths=[CONTENT_W/2]*2,
-                          hAlign="LEFT",style=TableStyle([
-                          ("VALIGN",(0,0),(-1,-1),"TOP"),
-                          ("LEFTPADDING",(0,0),(-1,-1),5),
-                          ("RIGHTPADDING",(0,0),(-1,-1),5),
-                          ("TOPPADDING",(0,0),(-1,-1),6),
-                          ("BOTTOMPADDING",(0,0),(-1,-1),5)]))
-                story.append(KeepTogether([row,Spacer(1,6)]))
+        # Two independent documentary grids: the print plates are taller,
+        # separately prepared in grayscale, and have no colored ground.
+        # Pairing avoids stranded photo-only pages in short reports.
+        for idx in range(0,len(photos),2):
+            pair=photos[idx:idx+2]
+            cells=[]
+            for entry in pair:
+                img=photograph(outdir/entry["file"],238,208 if mono else 176,mono,outdir)
+                cells.append([img,p(entry["label"],"caption")])
+            if len(cells)==1:cells.append([])
+            row=Table([[cells[0],cells[1]]],colWidths=[CONTENT_W/2]*2,
+                      hAlign="LEFT",style=TableStyle([
+                      ("VALIGN",(0,0),(-1,-1),"TOP"),
+                      ("LEFTPADDING",(0,0),(-1,-1),5),
+                      ("RIGHTPADDING",(0,0),(-1,-1),5),
+                      ("TOPPADDING",(0,0),(-1,-1),6),
+                      ("BOTTOMPADDING",(0,0),(-1,-1),5)]))
+            story.append(KeepTogether([row,Spacer(1,6)]))
     if spec.get("findings"):
         story.append(p("KEY FINDINGS","subhead"))
         for item in spec["findings"]:
@@ -220,16 +217,18 @@ def build_edition(spec,photos,outfile,mono=False):
             ("LINEBELOW",(0,1),(-1,-1),.4,colors.Color(.78,.78,.78)),
         ]))
         story.append(table)
-    for section in spec["sections"]:
+    for index,section in enumerate(spec["sections"]):
         heading=p(section["title"],"section")
         heading._bookmark_label=section["title"]
-        story.append(heading)
+        chapter=[heading]
         for block in section["paragraphs"]:
-            story.append(p(block,"text"))
+            chapter.append(p(block,"text"))
         for fact in section.get("points",[]):
-            story.append(p("• "+str(fact),"bullet"))
-    if spec.get("closing_note"):
-        story += [p("A FINAL NOTE","subhead"),p(spec["closing_note"],"text")]
+            chapter.append(p("• "+str(fact),"bullet"))
+        # Avoid isolated final notes and paragraph-only continuation leaves.
+        if index==len(spec["sections"])-1 and spec.get("closing_note"):
+            chapter.extend([p("A FINAL NOTE","subhead"),p(spec["closing_note"],"text")])
+        story.append(KeepTogether(chapter))
     maker=(lambda *args,**kwargs:GrayCanvas(*args,**kwargs)) if mono else Canvas
     doc.build(story,canvasmaker=maker)
     with fitz.open(outfile) as pdf:
