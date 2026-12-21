@@ -23,7 +23,7 @@ Workflow:
 
 Profiles: ordinary image-led `sections` produces color. Adding `black_ink`
 with authored per-section paragraphs produces independently composed color
-and black-ink PDF editions for **1-3 sections**. The special
+and black-ink PDF editions for **1-8 sections** (one verified photographic plate per section). The special
 `type: illustrated_field_guide` uses 1-8 activities and 2+ genuine images.
 Other PDF types should use the local PDF/DOCX workflow, not be forced into
 these layouts.
@@ -41,3 +41,9 @@ accessibility or print-shop compliance.
 Pilot: requests/weight-of-type-study.json is deliberately unrelated to any
 HackerBox kit. It exercises Wikimedia Commons genuine letterpress and
 typewriter photos with independent screen and black-ink composition.
+
+## Longer paired proof (Dec. 21, 2026)
+
+`requests/four-instruments-guide.json` exercises four original research subjects, four verified Wikimedia Commons photographic sources, a five-page color publication and a five-page separately designed black-ink publication. The coupled print renderer now supports 1–8 authored photographic chapters; do not quietly use this fixed-page plate design for book-length essays. Each chapter's prose must fit its photographic page. The extended test checks actual embedded photo objects, printer-only grayscale image data, one photo chapter per page, four bookmarks and independent color/black-ink layouts. These are proof parameters, not promises of exceptional editorial judgment. The color edition's short chapter text is now composed across a readable full measure rather than split into two short fragments. See `docs/UNIVERSAL_PDF_5_CYCLES.md` for run IDs, proof review and caveats.
+
+**Installation caveat:** The current installed skill may not yet mention this gateway; installing a validated replacement in the ChatGPT workspace is a separate user-mediated action. The gateway itself is callable from a conversation using the GitHub connector, but availability and automatic skill invocation are not guaranteed in every ChatGPT mode.
