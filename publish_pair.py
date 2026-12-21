@@ -24,8 +24,8 @@ def _hash(path):
 
 def monochrome_spec(spec, manifests, output_dir):
     """Adapt the shared publication spec to the monochrome editorial renderer."""
-    if not 1 <= len(spec["sections"]) <= 3:
-        raise ValueError("Paired monochrome photo essay supports 1-3 illustrated chapters")
+    if not 1 <= len(spec["sections"]) <= 8:
+        raise ValueError("Paired monochrome photo essay supports 1-8 illustrated chapters")
     config = spec.get("black_ink")
     if not isinstance(config, dict):
         raise ValueError("Paired publication requires authored black_ink editorial direction")
@@ -78,8 +78,8 @@ def paired_publication(spec_path):
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
     if spec.get("edition", "screen") != "screen":
         raise ValueError("Paired color output requires edition=screen; black-ink print is generated separately")
-    if len(spec.get("sections", [])) not in (1, 2, 3):
-        raise ValueError("Paired output supports one to three image-led chapters")
+    if not 1 <= len(spec.get("sections", [])) <= 8:
+        raise ValueError("Paired output supports one to eight image-led chapters")
     if not isinstance(spec.get("black_ink"), dict):
         raise ValueError("Specify black_ink editorial direction; do not auto-grayscale the color design")
     original = spec.get("output", "color-edition.pdf")
