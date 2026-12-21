@@ -69,6 +69,7 @@ def acquire(spec_file, output_root=Path("output/asset_bridge")):
             "number": number, "label": entry["label"], "file": filename,
             "pixels": dimensions, "sha256": hashlib.sha256(dest.read_bytes()).hexdigest(),
             "source": meta.get("source", ""), "credit": meta.get("credit", ""),
+            "license": meta.get("license", ""), "license_url": meta.get("license_url", ""),
             "rights_review_required": meta.get("rights_review_required", True),
             "original_sha256": meta.get("sha256"),
             "candidate_reports": meta.get("candidate_reports", []),
@@ -83,6 +84,8 @@ def acquire(spec_file, output_root=Path("output/asset_bridge")):
     for item in results:
         lines += [item["label"], "File: "+item["file"],
                   "Source: "+item["source"], "Credit: "+item["credit"],
+                  "License: "+item["license"], "License link: "+item["license_url"],
+                  "Reproduction note: Original raster normalized for embedding; print editions may convert it to grayscale.",
                   "SHA-256: "+item["sha256"], ""]
     (output_root / "image-sources.txt").write_text("\n".join(lines),encoding="utf-8")
     # Review-only proof: no claim of polished final editorial composition.
