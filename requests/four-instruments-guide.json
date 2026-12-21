@@ -56,21 +56,21 @@
       ],
       "image": {
         "resolve": "commons",
-        "commons_title": "File:Slide rule - Zeppelin Museum Friedrichshafen - DSC06779.jpg",
-        "source": "https://commons.wikimedia.org/wiki/File:Slide_rule_-_Zeppelin_Museum_Friedrichshafen_-_DSC06779.jpg",
-        "caption": "Slide rule photographed at the Zeppelin Museum in Friedrichshafen.",
+        "commons_title": "File:Various slide rules - MIT Slide Rule Collection - DSC03611.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Various_slide_rules_-_MIT_Slide_Rule_Collection_-_DSC03611.JPG",
+        "caption": "Historic slide rules in the MIT Museum collection, photographed by Daderot.",
         "credit": "Daderot / Wikimedia Commons",
         "license": "CC0 1.0",
         "prefer_original_resolution": false,
         "min_dimension": 400,
-        "alt_text": "Slide rule photographed at the Zeppelin Museum in Friedrichshafen."
+        "alt_text": "Collection of several differently proportioned slide rules on display."
       },
       "black_ink": {
         "kicker": "02 / RELATION & SCALE",
         "image_kind": "CALCULATION / LOGARITHMIC SCALES",
         "paragraphs": [
           "On a slide rule, multiplication becomes the addition of distances on logarithmic scales. The sliding strip and cursor let the operator align values instead of carrying out digital arithmetic.",
-          "Its physical length sets the resolution of a reading. The photograph retains the instrument's uninterrupted long form."
+          "Different scales and bodies record varied practical uses, but all rely on the same translation between ratios and distances. The photograph keeps each instrument legible without arbitrary trimming."
         ],
         "short_note": "Readout precision depends on scale length and the user's interpolation.",
         "tonal_adjust": {
