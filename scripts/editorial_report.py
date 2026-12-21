@@ -7,6 +7,7 @@ import json
 import re
 from pathlib import Path
 from xml.sax.saxutils import escape
+from urllib.parse import urlsplit
 from PIL import Image as PILImage, ImageOps
 import fitz
 from reportlab.lib import colors
@@ -112,6 +113,15 @@ def validate(spec):
             raise ValueError("Comparison rows must match the column count")
     if spec.get("black_ink") not in (None,True,False):
         raise ValueError("black_ink must be a boolean")
+    sources=spec.get("research_sources",[])
+    if not isinstance(sources,list) or len(sources)>16:
+        raise ValueError("research_sources must be a list of at most sixteen entries")
+    for source in sources:
+        if not isinstance(source,dict) or not isinstance(source.get("title"),str) or not source["title"].strip():
+            raise ValueError("Each research source must have a title")
+        url=source.get("url")
+        if not isinstance(url,str) or not urlsplit(url).scheme=="https" or not urlsplit(url).hostname:
+            raise ValueError("Research source URLs must be absolute HTTPS links")
     if spec.get("comparison_position","before_sections") not in ("before_sections","after_sections"):
         raise ValueError("comparison_position must be before_sections or after_sections")
     placement=spec.get("figure_placement","opening_gallery")
@@ -290,6 +300,12 @@ def publish_report(spec_file,dest):
     if not photos:
         (dest/"image-sources.txt").write_text(
             "No external images used; this is a text-led report.\n",encoding="utf-8")
+    if spec.get("research_sources"):
+        notes=["Research sources for "+spec["title"],"",
+               "Editorial fact-check sources; source listing does not certify accuracy.",""]
+        for source in spec["research_sources"]:
+            notes.extend([source["title"],source["url"],""])
+        (dest/"research-sources.txt").write_text("\n".join(notes),encoding="utf-8")
     result=[build_edition(spec,photos,dest/spec["output"],mono=False)]
     if spec.get("black_ink"):
         print_name=Path(spec["output"]).stem+"-black-ink.pdf"
@@ -298,7 +314,8 @@ def publish_report(spec_file,dest):
         json.dumps({"editions":result,"actual_photographs":len(photos),
                     "same_photo_sources":True,"monochrome_independent_layout":bool(spec.get("black_ink")),
                     "human_review_complete":False},indent=2),encoding="utf-8")
-    return {"publications":result,"sources":"image-sources.txt"}
+    return {"publications":result,"sources":"image-sources.txt",
+            "research_sources":"research-sources.txt" if spec.get("research_sources") else None}
 
 if __name__=="__main__":
     import argparse
