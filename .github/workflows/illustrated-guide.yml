@@ -1,0 +1,38 @@
+name: Build actual illustrated PDF (images embedded)
+on:
+  workflow_dispatch:
+    inputs:
+      spec:
+        description: Committed JSON field-guide specification
+        required: true
+        default: examples/hackerbox-0066-illustrated-guide.json
+        type: string
+  push:
+    paths:
+      - scripts/publish_illustrated_guide.py
+      - examples/hackerbox-0066-illustrated-guide.json
+      - .github/workflows/illustrated-guide.yml
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Acquire and embed actual photographs in final PDF
+        env:
+          SPEC: ${{ inputs.spec || 'examples/hackerbox-0066-illustrated-guide.json' }}
+        run: |
+          python scripts/publish_illustrated_guide.py "$SPEC"
+          test -s output/illustrated_guide/HackerBox_0066_Illustrated_Field_Guide.pdf
+          test -s output/illustrated_guide/publication-audit.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: finished-illustrated-guide
+          path: output/illustrated_guide/
+          if-no-files-found: warn
