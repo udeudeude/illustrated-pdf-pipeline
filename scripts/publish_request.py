@@ -49,6 +49,7 @@ def profile(spec):
 def inspect_pdf(path,dest,expected_images):
     rasters=[]
     review_flags=[]
+    illustrated_pages=[]
     with fitz.open(path) as doc:
         images={i["xref"] for page in doc for i in page.get_image_info(xrefs=True)
                 if i.get("xref",0)>0}
@@ -57,7 +58,9 @@ def inspect_pdf(path,dest,expected_images):
         for index,page in enumerate(doc,1):
             # Intentionally only flag sparse pages for human editorial judgment.
             # Empty space may be legitimate; no automatic compression is done.
-            word_count=len(page.get_text("words"))\n            if page.get_image_info():\n                illustrated_pages.append(index)
+            word_count=len(page.get_text("words"))
+            if page.get_image_info():
+                illustrated_pages.append(index)
             if index==doc.page_count and index>1:
                 body_ends=[block[3] for block in page.get_text("blocks")
                            if len(block)>4 and isinstance(block[4],str) and block[4].strip()
@@ -79,7 +82,11 @@ def inspect_pdf(path,dest,expected_images):
             png=f"{path.stem}-page-{index:02d}.png"
             page.get_pixmap(matrix=fitz.Matrix(1.6,1.6),alpha=False).save(str(dest/png))
             rasters.append(png)
-        if expected_images and len(doc)>2 and illustrated_pages==[1]:\n            review_flags.append({"reason":"All photographs occur only on overview page; assess whether activities require in-context illustrations",\n                                 "illustrated_pages":illustrated_pages})\n        return {"pdf":path.name,"pages":len(doc),"embedded_images":len(images),\n                "illustrated_pages":illustrated_pages,
+        if expected_images and len(doc)>2 and illustrated_pages==[1]:
+            review_flags.append({"reason":"All photographs occur only on overview page; assess whether activities require in-context illustrations",
+                                 "illustrated_pages":illustrated_pages})
+        return {"pdf":path.name,"pages":len(doc),"embedded_images":len(images),
+                "illustrated_pages":illustrated_pages,
                 "sha256":hashlib.sha256(path.read_bytes()).hexdigest(),"rendered_pages":rasters,
                 "editorial_review_flags":review_flags}
 
