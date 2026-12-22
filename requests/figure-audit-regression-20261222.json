@@ -1,0 +1,85 @@
+{
+  "title": "Printing and Typing: Figure-Audit Regression",
+  "subtitle": "Two photographed machines, tested through the same public publishing route",
+  "author": "Illustrated Publication Research Desk",
+  "design": "experimental",
+  "edition": "screen",
+  "output": "printing-and-typing-figure-audit-color.pdf",
+  "black_ink": {
+    "subtitle": "An independently laid-out black-ink study of mechanical writing",
+    "series": "ANATOMY OF AN IMPRESSION",
+    "masthead": "ANALOG LETTERFORMS / TWO STUDIES",
+    "introduction": "The press and the typewriter both make ideas physical. This field note examines two systems that turn repetitive mechanical movement into legible marks, preserving photographs as evidence instead of decoration.",
+    "source_descriptor": "TWO PHOTOGRAPHS / TWO ORIGINAL FILE PAGES",
+    "colophon": "A separately composed black-ink edition, not a grayscale photocopy of the color original.",
+    "print_note": "Color originals have been individually adapted for black-ink printing. Photograph credits and file links appear above; reuse conditions should be checked at their source pages."
+  },
+  "sections": [
+    {
+      "title": "Pressure & Ink",
+      "eyebrow": "01 / THE LETTERPRESS",
+      "body": "The moving press transforms a relief image into a mark on paper. The distribution of ink is an act of practical judgment: the photograph records both the machinery and the work of preparing it for an impression.",
+      "facts": [
+        "Ink is applied to printing surfaces before an impression.",
+        "The photographed machine belongs to an actual print workshop."
+      ],
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Photo d'encrage sur presse typographique.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Photo_d%27encrage_sur_presse_typographique.jpg",
+        "caption": "Inking a letterpress printing surface. Photograph by Hélène Drénou.",
+        "credit": "Hélène Drénou / Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "min_dimension": 400,
+        "prefer_original_resolution": true,
+        "alt_text": "A person working at an inking stage of a letterpress process."
+      },
+      "black_ink": {
+        "kicker": "01 / THE WORKSHOP",
+        "image_kind": "PRINTING / WORKING PHOTOGRAPH",
+        "paragraphs": [
+          "A sheet of type does not print itself. Ink must be distributed across a working surface and then transferred to paper. The photograph records the material work behind the finished line.",
+          "In the black-ink edition, midtones are lifted so rollers, hands and tools remain distinguishable instead of merging into a single dark mass."
+        ],
+        "short_note": "Every visible gray is printed with black ink on white paper.",
+        "tonal_adjust": {
+          "lift": 13,
+          "contrast": 1.08
+        }
+      }
+    },
+    {
+      "title": "The Mechanical Letter",
+      "eyebrow": "02 / THE TYPEWRITER",
+      "body": "In a typewriter, letters are no longer assembled as a forme but selected individually by the typist. Keys, levers and ribbon translate an action of the fingers into an enduring impression on the page.",
+      "facts": [
+        "Key movement becomes a mechanical impression.",
+        "The physical machine retains clues to the motion of writing."
+      ],
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Vintage black typewriter (Unsplash).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Vintage_black_typewriter_(Unsplash).jpg",
+        "caption": "A vintage black typewriter. Photograph by Daniel McCullough.",
+        "credit": "Daniel McCullough / Wikimedia Commons",
+        "min_dimension": 400,
+        "prefer_original_resolution": true,
+        "alt_text": "A black vintage typewriter shown as a complete object."
+      },
+      "black_ink": {
+        "kicker": "02 / THE WRITER'S MACHINE",
+        "image_kind": "OBJECT / TYPEWRITER",
+        "paragraphs": [
+          "On a typewriter, the trace left on paper follows a physical sequence of contact. Each letter requires a key press, a mechanical response and the movement of the carriage.",
+          "A monochrome page suits this subject, but a black machine can easily disappear into its own shadow. The printing edition keeps the body's edges and key details legible."
+        ],
+        "short_note": "A complete object photograph, without arbitrary cropping.",
+        "tonal_adjust": {
+          "lift": 21,
+          "contrast": 1.15
+        }
+      }
+    }
+  ]
+}
