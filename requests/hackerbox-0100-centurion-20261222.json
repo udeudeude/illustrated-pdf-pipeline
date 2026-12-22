@@ -1,0 +1,184 @@
+{
+  "title": "HackerBox 0100 / Centurion",
+  "type": "illustrated_field_guide",
+  "output": "HackerBox_0100_Centurion_Illustrated.pdf",
+  "assets": [
+    {
+      "label": "Official Centurion kit",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://hackerboxes.com/products/hackerbox-0100-centurion",
+        "source": "https://hackerboxes.com/products/hackerbox-0100-centurion",
+        "caption": "HackerBox 0100 kit hardware.",
+        "credit": "HackerBoxes"
+      }
+    },
+    {
+      "label": "Centurion Instructables assembly",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://www.instructables.com/HackerBox-0100-Centurion/",
+        "source": "https://www.instructables.com/HackerBox-0100-Centurion/",
+        "caption": "Official Centurion assembly and experiments.",
+        "credit": "HackerBoxes / Instructables"
+      }
+    }
+  ],
+  "activities": [
+    {
+      "title": "NanoDLA setup",
+      "result": "Capture digital logic traces.",
+      "soldering": "None",
+      "time": "30-60 min",
+      "parts": [
+        "NanoDLA analyzer",
+        "USB cable"
+      ],
+      "bring": [
+        "Mac and test leads"
+      ],
+      "start": [
+        "Install PulseView",
+        "Connect analyzer",
+        "Capture known signal"
+      ],
+      "success": "Trace appears.",
+      "failure": "Check driver and device detection.",
+      "extension": "Measure pulse widths."
+    },
+    {
+      "title": "Pico clock signals",
+      "result": "Generate clock waveforms and measure timing.",
+      "soldering": "Optional for initial programming",
+      "time": "45-90 min",
+      "parts": [
+        "Raspberry Pi Pico",
+        "NanoDLA"
+      ],
+      "bring": [
+        "Mac",
+        "Arduino environment"
+      ],
+      "start": [
+        "Install Pico board support",
+        "Upload clock example",
+        "Attach ground and signal leads",
+        "Capture in PulseView"
+      ],
+      "success": "Measured period matches program.",
+      "failure": "Check common ground and sampling rate.",
+      "extension": "Compare duty cycles."
+    },
+    {
+      "title": "Centurion board assembly",
+      "result": "Assemble Pico, display, sensor and buttons.",
+      "soldering": "Required: headers and surface-mount buttons",
+      "time": "60-120 min",
+      "parts": [
+        "Centurion PCB",
+        "Pico",
+        "round display",
+        "MPU9250",
+        "six buttons",
+        "headers"
+      ],
+      "bring": [
+        "Soldering iron, solder, flux"
+      ],
+      "start": [
+        "Inspect orientation",
+        "Fit and solder components",
+        "Inspect joints"
+      ],
+      "success": "Power and inputs operate.",
+      "failure": "Inspect bridges and reversed modules.",
+      "extension": "Map every signal."
+    },
+    {
+      "title": "Circular display graphics",
+      "result": "Draw graphics on the 240x240 round display.",
+      "soldering": "None after assembly",
+      "time": "45-90 min",
+      "parts": [
+        "Assembled Centurion"
+      ],
+      "bring": [
+        "Mac and Arduino libraries"
+      ],
+      "start": [
+        "Install display library",
+        "Upload demonstration",
+        "Check buttons"
+      ],
+      "success": "Graphics and buttons respond.",
+      "failure": "Check pin mapping and display library.",
+      "extension": "Build a custom dashboard."
+    },
+    {
+      "title": "Motion-controlled ball",
+      "result": "Tilt to move a ball on screen.",
+      "soldering": "None after assembly",
+      "time": "30-60 min",
+      "parts": [
+        "MPU9250 sensor",
+        "round display",
+        "Centurion board"
+      ],
+      "bring": [
+        "Mac and sensor library"
+      ],
+      "start": [
+        "Upload ball example",
+        "Tilt board",
+        "Test color buttons"
+      ],
+      "success": "Ball moves with tilt.",
+      "failure": "Check sensor address and wiring.",
+      "extension": "Calibrate motion response."
+    },
+    {
+      "title": "Decode I2C sensor bus",
+      "result": "Inspect motion sensor digital transactions.",
+      "soldering": "None after assembly",
+      "time": "30-60 min",
+      "parts": [
+        "NanoDLA",
+        "Centurion"
+      ],
+      "bring": [
+        "Probe leads",
+        "PulseView"
+      ],
+      "start": [
+        "Connect ground, clock and data",
+        "Capture",
+        "Enable I2C decoder"
+      ],
+      "success": "Address and data transactions decode.",
+      "failure": "Check bus lines and threshold.",
+      "extension": "Correlate sensor motion and bytes."
+    },
+    {
+      "title": "Decode SPI display bus",
+      "result": "Observe traffic sent to circular display.",
+      "soldering": "None after assembly",
+      "time": "45-90 min",
+      "parts": [
+        "NanoDLA",
+        "Centurion display"
+      ],
+      "bring": [
+        "Probe leads",
+        "PulseView"
+      ],
+      "start": [
+        "Probe display clock and data",
+        "Capture drawing event",
+        "Enable SPI decoder"
+      ],
+      "success": "Transactions visible during drawing.",
+      "failure": "Check clock polarity and probe placement.",
+      "extension": "Compare frame update costs."
+    }
+  ]
+}
