@@ -54,7 +54,7 @@ def header(c, title, subtitle, number):
     c.drawRightString(PAGE_W - MARGIN, 24, str(number))
 
 
-def activity(c, data, x, top, width, index):
+def activity(c, data, x, top, width, index, *, photo=None, photo_dir=None):
     c.setFillColor(LIGHT)
     c.roundRect(x, top - 37, width, 37, 5, fill=1, stroke=0)
     paragraph(c, f"{index:02d}  {data['title']}", x + 9, top - 8,
@@ -77,6 +77,18 @@ def activity(c, data, x, top, width, index):
         y -= 4
     if y < 45:
         raise ValueError(f"Activity {index} overflows its column by {45-y:.1f} points")
+    if photo is not None:
+        # An in-context figure must fit BELOW the activity text and ABOVE the
+        # footer, not appear only on the opening image gallery.
+        available = y - 72
+        if available < 90:
+            raise ValueError(
+                f"Activity {index} has too little space ({available:.0f}pt)"
+                " for its requested photo; shorten text or redesign the spread")
+        draw_photo(c, photo_dir / photo["file"], x, 61, width, min(150, available))
+        c.setFont("Helvetica", 7)
+        c.setFillColor(INK)
+        c.drawString(x + 3, 49, ("FIGURE / " + photo["label"])[:63])
     return y
 
 
@@ -102,6 +114,14 @@ def publish(spec_path, outdir=Path("output/illustrated_guide")):
     photos = acquire(spec_path, outdir)
     if len(photos) < 2:
         raise ValueError("The illustrated guide needs at least two authentic photographs")
+    figure_map = {}
+    for index, entry in enumerate(activities, 1):
+        figure = entry.get("figure")
+        if figure is not None:
+            if (isinstance(figure, bool) or not isinstance(figure, int)
+                    or not 0 <= figure < len(photos)):
+                raise ValueError(f"Activity {index} references an invalid photographic figure")
+            figure_map[index] = figure
     out = outdir / spec.get("output", "illustrated-field-guide.pdf")
     c = canvas.Canvas(str(out), pagesize=(PAGE_W, PAGE_H))
     c.setTitle(spec["title"])
@@ -154,8 +174,10 @@ def publish(spec_path, outdir=Path("output/illustrated_guide")):
             if pair+offset >= len(activities):
                 continue
             x = MARGIN + offset*(width+14)
+            number = pair + offset + 1
+            photo = photos[figure_map[number]] if number in figure_map else None
             activity(c, activities[pair+offset], x, PAGE_H-105,
-                     width, pair+offset+1)
+                     width, number, photo=photo, photo_dir=outdir)
         c.showPage()
     c.save()
     with fitz.open(out) as doc:
@@ -170,7 +192,16 @@ def publish(spec_path, outdir=Path("output/illustrated_guide")):
                 raise RuntimeError("Missing activity content on page "+str(page_no))
             page.get_pixmap(matrix=fitz.Matrix(1.4,1.4), alpha=False).save(
                 str(outdir / f"final-page-{page_no:02d}.png"))
+        activity_photo_pages = []
+        for activity_number in figure_map:
+            page_number = (activity_number-1)//2 + 2
+            if not doc[page_number-1].get_image_info():
+                raise RuntimeError(
+                    f"Missing visibly rendered photo for activity {activity_number}")
+            activity_photo_pages.append(page_number)
         audit = {"pages":len(doc), "embedded_photographs":len(embedded),
+                 "activities_with_photos":sorted(figure_map),
+                 "illustrated_activity_pages":sorted(set(activity_photo_pages)),
                  "actual_photo_sources":[p["source"] for p in photos],
                  "pdf":out.name, "source_page_in_pdf":False}
     (outdir/"publication-audit.json").write_text(json.dumps(audit,indent=2))
