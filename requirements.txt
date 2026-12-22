@@ -6,3 +6,4 @@ beautifulsoup4
 urllib3>=2.0,<3
 weasyprint>=70,<71
 pdfplumber>=0.11,<0.13
+PyYAML>=6,<7
