@@ -44,9 +44,9 @@ for yr in range(450,1501,50):
     x=yearx(yr);c.setStrokeColor(HexColor('#B1B8BB'));c.setLineWidth(1.5);c.line(x,axis_y-12,x,axis_y+12)
     c.setFillColor(ink);c.setFont('Helvetica-Bold',17);c.drawCentredString(x,axis_y-38,str(yr))
 # Position cards in two banks, nearest open row, and preserve exact date on axis.
-cardw,cardh=205,144
+cardw,cardh=180,128
 banks=[[],[]]
-rows=5
+rows=4
 for i,(yr,name,typ,article) in enumerate(sorted(items,key=lambda z:z[0])):
     anchor=yearx(yr)
     desired=max(left,min(right-cardw,anchor-cardw/2))
@@ -65,7 +65,7 @@ for i,(yr,name,typ,article) in enumerate(sorted(items,key=lambda z:z[0])):
         b=bank;row=i%rows;pos=desired
     else:_,b,row,pos=best
     banks[b].append((row,pos))
-    y=axis_y+66+row*(cardh+10) if b==0 else axis_y-76-cardh-row*(cardh+10)
+    y=axis_y+66+row*(cardh+9) if b==0 else axis_y-76-cardh-row*(cardh+10)
     # bound cards within poster
     if y<62 or y+cardh>H-265: print('CARD OUT',name,y)
     c.setStrokeColor(HexColor(colors[typ]));c.setLineWidth(1.3)
@@ -75,12 +75,12 @@ for i,(yr,name,typ,article) in enumerate(sorted(items,key=lambda z:z[0])):
     c.setFillColor(HexColor(colors[typ]));c.roundRect(pos,y+cardh-7,cardw,7,3,fill=1,stroke=0)
     im,url=get_image(article)
     if im is not None:
-        im=ImageOps.fit(im,(196,91),method=Image.Resampling.LANCZOS,centering=(.5,.35))
-        c.drawImage(ImageReader(im),pos+5,y+47,width=cardw-10,height=91,mask='auto')
+        im=ImageOps.fit(im,(170,75),method=Image.Resampling.LANCZOS,centering=(.5,.35))
+        c.drawImage(ImageReader(im),pos+5,y+47,width=cardw-10,height=75,mask='auto')
     else:
         # explicitly marked unavailable, no generic image substituted
-        c.setFillColor(HexColor('#ECEAE5'));c.rect(pos+5,y+47,cardw-10,91,fill=1,stroke=0)
-        c.setFillColor(HexColor('#6E7477'));c.setFont('Helvetica',13);c.drawCentredString(pos+cardw/2,y+91,'Image unavailable')
+        c.setFillColor(HexColor('#ECEAE5'));c.rect(pos+5,y+47,cardw-10,75,fill=1,stroke=0)
+        c.setFillColor(HexColor('#6E7477'));c.setFont('Helvetica',13);c.drawCentredString(pos+cardw/2,y+83,'Image unavailable')
     c.setFillColor(ink);c.setFont('Helvetica-Bold',17)
     n=name
     if c.stringWidth(n,'Helvetica-Bold',17)>cardw-14:
