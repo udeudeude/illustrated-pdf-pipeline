@@ -27,6 +27,8 @@ def changed_requests(before,after="HEAD"):
 def profile(spec):
     if not isinstance(spec,dict) or not isinstance(spec.get("title"),str) or not spec["title"].strip():
         raise ValueError("Every publication needs a title")
+    if "layout_contract" in spec and not isinstance(spec["layout_contract"],dict):
+        raise ValueError("layout_contract must be an object")
     name=spec.get("output")
     if not isinstance(name,str) or not SAFE_PDF.fullmatch(name):
         raise ValueError("Provide a safe PDF filename without directories")
@@ -133,6 +135,12 @@ def publish_request(name):
     if not sidecar.is_file():
         raise RuntimeError("Missing separate photograph source sidecar")
     books=[inspect_pdf(target/pdf,target,expected) for pdf in names]
+    if "layout_contract" in spec:
+        from scripts.layout_contract import inspect as inspect_layout
+        for pdf in names:
+            errors=inspect_layout(target/pdf,spec["layout_contract"])
+            if errors:
+                raise RuntimeError("Publication violates layout contract ("+pdf+"): "+"; ".join(errors))
     if kind in ("paired","editorial_report") and (kind=="paired" or spec.get("black_ink")):
         with fitz.open(target/names[-1]) as mono:
             for page in mono:
