@@ -168,61 +168,44 @@
       "title": "Early medieval heroes",
       "paragraphs": [
         "The historical Arthur is unverified. Merlin, Morgan, Lancelot and Beowulf belong to literature and legend; the elaborate Camelot tradition developed much later than its supposed fifth- or sixth-century setting."
-      ],
-      "figure": 0
+      ]
     },
     {
       "title": "Carolingian world and the Heliand",
       "paragraphs": [
         "Charlemagne was real; Roland was a historical figure remade by epic. The anonymous Old Saxon Heliand, composed around the 830s, portrays Jesus through the idiom of Germanic lordship and loyal retainers."
-      ],
-      "figure": 1
+      ]
     },
     {
       "title": "Conquest and chivalric romance",
       "paragraphs": [
         "The Bayeux Tapestry documents Norman political memory. The historical Eleanor, Richard and Saladin became subjects of romance; Robin Hood's placement under Richard is later folklore."
       ],
-      "figure": 2
+      "figure": 0
     },
     {
       "title": "Worlds beyond Britain",
       "paragraphs": [
         "Genghis Khan and Mansa Musa were historical rulers. Prester John was an imagined Christian monarch, while Marco Polo's accounts mixed observation and hearsay."
       ],
-      "figure": 3
+      "figure": 1
     },
     {
       "title": "Late medieval legend and memory",
       "paragraphs": [
         "William Tell, the Pied Piper and Till Eulenspiegel inhabit uncertain historical territory. Joan of Arc and Vlad III are documented people whose subsequent reputations acquired extraordinary legendary lives."
       ],
-      "figure": 4
+      "figure": 2
     }
   ],
   "figure_placement": "in_context",
   "comparison_position": "after_sections",
   "assets": [
     {
-      "label": "King Arthur medieval illustration",
-      "image": {
-        "resolve": "commons",
-        "source": "https://commons.wikimedia.org/wiki/File:King_Arthur.jpg",
-        "caption": "Later representation of Arthur"
-      }
-    },
-    {
-      "label": "Charlemagne",
-      "image": {
-        "resolve": "commons",
-        "source": "https://commons.wikimedia.org/wiki/File:Charlemagne_denier_Mayence_812_814.jpg",
-        "caption": "Charlemagne-era coin"
-      }
-    },
-    {
       "label": "William the Conqueror in Bayeux Tapestry",
       "image": {
         "resolve": "commons",
+        "commons_title": "File:Bayeux Tapestry William.jpg",
         "source": "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_William.jpg",
         "caption": "William in the Bayeux Tapestry"
       }
@@ -240,6 +223,7 @@
       "label": "Joan of Arc medieval miniature",
       "image": {
         "resolve": "commons",
+        "commons_title": "File:Vigiles du roi Charles VII 63.jpg",
         "source": "https://commons.wikimedia.org/wiki/File:Vigiles_du_roi_Charles_VII_63.jpg",
         "caption": "Joan of Arc in a late medieval miniature"
       }
