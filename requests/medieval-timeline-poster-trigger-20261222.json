@@ -1,0 +1,232 @@
+{
+  "type": "editorial_report",
+  "title": "Medieval Personalities: History and Legend",
+  "subtitle": "An illustrated chronological atlas, c. 450-1500",
+  "output": "medieval-timeline-companion-20261222.pdf",
+  "summary": "A color-coded chronology of documented rulers, mythologized people, legendary heroes, and medieval literary inventions. Dates for fictional figures indicate traditional setting, not date of composition.",
+  "findings": [
+    "HISTORICAL: documented people; HISTORY + MYTH: real people with legendary biographies; LEGEND / UNCERTAIN: invented or unverified figures; CULTURAL TEXT: a medieval work rather than a person.",
+    "Arthur's traditional age precedes the flowering of Arthurian romance by centuries; Robin Hood's Richard I setting is a late development."
+  ],
+  "comparison": {
+    "title": "Chronology | identity and status",
+    "columns": [
+      "Period",
+      "Personality / work",
+      "Status",
+      "Why remembered"
+    ],
+    "rows": [
+      [
+        "c. 450-550",
+        "Merlin; Arthur; Beowulf; Lancelot; Morgan le Fay",
+        "LEGEND / UNCERTAIN",
+        "Prophecy, Camelot, monster-slaying and chivalric romance"
+      ],
+      [
+        "c. 500-600",
+        "Tristan and Iseult",
+        "LEGEND / UNCERTAIN",
+        "Tragic courtly lovers"
+      ],
+      [
+        "527-565",
+        "Justinian I",
+        "HISTORICAL",
+        "Roman law and reconquest"
+      ],
+      [
+        "768-814",
+        "Charlemagne",
+        "HISTORY + MYTH",
+        "Frankish emperor and later paladin cycle"
+      ],
+      [
+        "778",
+        "Roland",
+        "HISTORY + MYTH",
+        "Historical warrior transformed by epic"
+      ],
+      [
+        "c. 800",
+        "Ogier the Dane; Wayland the Smith; Siegfried",
+        "LEGEND / UNCERTAIN",
+        "Paladin, supernatural smith, dragon-slayer; legendary dates highly uncertain"
+      ],
+      [
+        "c. 830-850",
+        "The Heliand",
+        "CULTURAL TEXT",
+        "Old Saxon Gospel epic, Jesus recast as a Germanic lord"
+      ],
+      [
+        "c. 845",
+        "Ragnar Lodbrok",
+        "LEGEND / UNCERTAIN",
+        "Viking saga hero of disputed identity"
+      ],
+      [
+        "9th century",
+        "Pope Joan",
+        "LEGEND / UNCERTAIN",
+        "Fictional woman pope"
+      ],
+      [
+        "871-899",
+        "Alfred the Great",
+        "HISTORY + MYTH",
+        "Wessex king and burnt-cakes legend"
+      ],
+      [
+        "1066",
+        "William the Conqueror",
+        "HISTORICAL",
+        "Norman conquest of England"
+      ],
+      [
+        "c. 1043-1099",
+        "El Cid",
+        "HISTORY + MYTH",
+        "Castilian commander and epic hero"
+      ],
+      [
+        "1137-1204",
+        "Eleanor of Aquitaine",
+        "HISTORICAL",
+        "Queen of France and England"
+      ],
+      [
+        "1187-1192",
+        "Saladin; Richard the Lionheart",
+        "HISTORY + MYTH",
+        "Crusading adversaries romanticized by later storytellers"
+      ],
+      [
+        "c. 1190s",
+        "Robin Hood",
+        "LEGEND / UNCERTAIN",
+        "Outlaw later situated under Richard and John"
+      ],
+      [
+        "1206-1227",
+        "Genghis Khan",
+        "HISTORICAL",
+        "Mongol imperial founder"
+      ],
+      [
+        "c. 1200s",
+        "Prester John",
+        "LEGEND / UNCERTAIN",
+        "Imaginary eastern Christian king"
+      ],
+      [
+        "1271-1295",
+        "Marco Polo",
+        "HISTORY + MYTH",
+        "Traveler with disputed embellishments"
+      ],
+      [
+        "c. 1300",
+        "William Tell; Pied Piper of Hamelin",
+        "LEGEND / UNCERTAIN",
+        "Swiss liberation myth and Hamelin children legend"
+      ],
+      [
+        "1297-1305",
+        "William Wallace",
+        "HISTORY + MYTH",
+        "Scottish resistance hero"
+      ],
+      [
+        "1324",
+        "Mansa Musa",
+        "HISTORICAL",
+        "Mali emperor's famous pilgrimage"
+      ],
+      [
+        "c. 1300-1400",
+        "Till Eulenspiegel",
+        "LEGEND / UNCERTAIN",
+        "German trickster"
+      ],
+      [
+        "1429-1431",
+        "Joan of Arc",
+        "HISTORICAL",
+        "French military visionary"
+      ],
+      [
+        "1456-1462",
+        "Vlad the Impaler",
+        "HISTORY + MYTH",
+        "Wallachian prince later associated with Dracula"
+      ]
+    ]
+  },
+  "sections": [
+    {
+      "title": "Early medieval heroes",
+      "paragraphs": [
+        "The historical Arthur is unverified. Merlin, Morgan, Lancelot and Beowulf belong to literature and legend; the elaborate Camelot tradition developed much later than its supposed fifth- or sixth-century setting."
+      ]
+    },
+    {
+      "title": "Carolingian world and the Heliand",
+      "paragraphs": [
+        "Charlemagne was real; Roland was a historical figure remade by epic. The anonymous Old Saxon Heliand, composed around the 830s, portrays Jesus through the idiom of Germanic lordship and loyal retainers."
+      ]
+    },
+    {
+      "title": "Conquest and chivalric romance",
+      "paragraphs": [
+        "The Bayeux Tapestry documents Norman political memory. The historical Eleanor, Richard and Saladin became subjects of romance; Robin Hood's placement under Richard is later folklore."
+      ],
+      "figure": 0
+    },
+    {
+      "title": "Worlds beyond Britain",
+      "paragraphs": [
+        "Genghis Khan and Mansa Musa were historical rulers. Prester John was an imagined Christian monarch, while Marco Polo's accounts mixed observation and hearsay."
+      ],
+      "figure": 1
+    },
+    {
+      "title": "Late medieval legend and memory",
+      "paragraphs": [
+        "William Tell, the Pied Piper and Till Eulenspiegel inhabit uncertain historical territory. Joan of Arc and Vlad III are documented people whose subsequent reputations acquired extraordinary legendary lives."
+      ],
+      "figure": 2
+    }
+  ],
+  "figure_placement": "in_context",
+  "comparison_position": "after_sections",
+  "assets": [
+    {
+      "label": "William the Conqueror in Bayeux Tapestry",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Bayeux Tapestry William.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Bayeux_Tapestry_William.jpg",
+        "caption": "William in the Bayeux Tapestry"
+      }
+    },
+    {
+      "label": "Mansa Musa in Catalan Atlas",
+      "image": {
+        "resolve": "direct",
+        "url": "https://colchester.cimuseums.org.uk/wp-content/uploads/2021/01/Mansa-Musa-Catalan-Atlas-image-1080x720-1.jpg",
+        "source": "https://colchester.cimuseums.org.uk/westafricangold/",
+        "caption": "Mansa Musa in the Catalan Atlas"
+      }
+    },
+    {
+      "label": "Joan of Arc medieval miniature",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Vigiles du roi Charles VII 63.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Vigiles_du_roi_Charles_VII_63.jpg",
+        "caption": "Joan of Arc in a late medieval miniature"
+      }
+    }
+  ]
+}
