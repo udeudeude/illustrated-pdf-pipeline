@@ -1,0 +1,80 @@
+{
+  "type": "illustrated_field_guide",
+  "title": "Ink and Impact: Two Mechanical Writing Systems",
+  "output": "Ink_And_Impact_Illustrated_Field_Study.pdf",
+  "assets": [
+    {
+      "label": "Letterpress inking operation",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Photo d'encrage sur presse typographique.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Photo_d%27encrage_sur_presse_typographique.jpg",
+        "credit": "Helene Drenou / Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "caption": "Working letterpress inking surface",
+        "min_dimension": 400
+      }
+    },
+    {
+      "label": "Complete vintage typewriter",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Vintage black typewriter (Unsplash).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Vintage_black_typewriter_(Unsplash).jpg",
+        "credit": "Daniel McCullough / Wikimedia Commons",
+        "caption": "Complete typewriter showing keys, ribbon and carriage",
+        "min_dimension": 400
+      }
+    }
+  ],
+  "activities": [
+    {
+      "title": "Letterpress inking and impression",
+      "result": "Inspect how an inked raised surface transfers type to paper.",
+      "soldering": "None",
+      "time": "20-35 min",
+      "parts": [
+        "Printing form",
+        "Inking roller"
+      ],
+      "bring": [
+        "Paper",
+        "Cleaning materials"
+      ],
+      "start": [
+        "Inspect the image of the inking stage.",
+        "Identify the surfaces where ink must transfer.",
+        "Compare the impression with the source form."
+      ],
+      "success": "Describe relief printing without conflating ink application and pressure.",
+      "failure": "Do not infer an image is a working safety instruction.",
+      "extension": "Compare relief type with lithography.",
+      "figure": 0
+    },
+    {
+      "title": "Typewriter key and carriage",
+      "result": "Trace the impact pathway from key to inked impression.",
+      "soldering": "None",
+      "time": "20-35 min",
+      "parts": [
+        "Typewriter",
+        "Typebars",
+        "Ribbon"
+      ],
+      "bring": [
+        "Paper",
+        "Visual access to type mechanism"
+      ],
+      "start": [
+        "Locate the key rows and carriage in the photograph.",
+        "Trace movement from each key to typebar.",
+        "Compare line advance to letter advance."
+      ],
+      "success": "Distinguish typebar motion from carriage motion.",
+      "failure": "A photograph does not prove the machine is functional.",
+      "extension": "Compare manual typebars with electric typewriters.",
+      "figure": 1
+    }
+  ]
+}
