@@ -137,6 +137,24 @@ class RequestGatewayTest(unittest.TestCase):
             for n in range(1,4):
                 self.assertTrue((Path(tmp)/f"overview-only-page-{n:02d}.png").is_file())
 
+    def test_request_workflow_yaml_parses_and_has_live_publication_job(self):
+        # Catch malformed YAML before a push generates a failed run with no jobs.
+        import yaml
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/request.yml"
+        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
+        self.assertIsInstance(doc, dict)
+        events = doc.get("on", doc.get(True, {}))  # PyYAML YAML-1.1 on/True alias
+        self.assertIsInstance(events, dict)
+        self.assertIn("push", events)
+        self.assertIn("workflow_dispatch", events)
+        publish = doc.get("jobs", {}).get("publish")
+        self.assertIsInstance(publish, dict)
+        steps = publish.get("steps", [])
+        self.assertTrue(any(step.get("name") == "Publish requested subject"
+                            for step in steps if isinstance(step, dict)))
+        self.assertTrue(any(step.get("name") == "Return PDFs, source notes, and all rendered page proofs"
+                            for step in steps if isinstance(step, dict)))
+
     def test_publishing_workflow_is_not_corrupted_by_literal_newline_escapes(self):
         # A Dec 2026 edit embedded backslash-n inside YAML step keys, making the
         # publish workflow invalid. GitHub recorded a failure with zero jobs.
