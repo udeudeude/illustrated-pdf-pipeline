@@ -1,36 +1,26 @@
 {
   "type": "illustrated_field_guide",
   "title": "HackerBox 0120 / Current Affairs",
-  "output": "HackerBox_0120_Illustrated_Field_Guide.pdf",
+  "output": "HackerBox_0120_Illustrated_Recovery.pdf",
   "assets": [
     {
-      "label": "Official HackerBox 0120 component inventory",
+      "label": "Exact HackerBox 0120 kit contents",
       "image": {
-        "resolve": "og:image",
-        "url": "https://hackerboxes.com/products/hackerbox-0120-current-affairs",
+        "resolve": "direct",
+        "url": "https://hackerboxes.com/cdn/shop/files/HB0120WholeBox_1024x1024.png?v=1761258263",
         "source": "https://hackerboxes.com/products/hackerbox-0120-current-affairs",
-        "caption": "Kit components, including clamp current transformers, monitor board and relay devices.",
-        "credit": "HackerBoxes"
+        "credit": "HackerBoxes (official product photograph)",
+        "caption": "Official kit image shows custom monitor board, two current transformers, SONOFF Mini R4 and ESP-01S relay."
       }
     },
     {
-      "label": "Official build tutorial photographs",
+      "label": "Populated Current Affairs Power Monitor",
       "image": {
-        "resolve": "og:image",
-        "url": "https://www.instructables.com/HackerBox-0120-Current-Affairs/",
-        "source": "https://www.instructables.com/HackerBox-0120-Current-Affairs/",
-        "caption": "Official illustrated instructions for assembly and experimentation.",
-        "credit": "HackerBoxes / Instructables"
-      }
-    },
-    {
-      "label": "Assembled monitor photograph",
-      "image": {
-        "resolve": "og:image",
-        "url": "https://blog.matthewbrunelle.com/review-of-hackerbox-0120-current-affairs/",
+        "resolve": "direct",
+        "url": "https://blog.matthewbrunelle.com/content/images/size/w1920/2025/10/current_affairs_power_monitor.jpg",
         "source": "https://blog.matthewbrunelle.com/review-of-hackerbox-0120-current-affairs/",
-        "caption": "Completed power-monitor assembly, showing board and installed components.",
-        "credit": "Matthew Brunelle"
+        "credit": "Matthew Brunelle (2025), personal build photograph",
+        "caption": "Close view of real 0120 power monitor with ESP8266 and analog-to-digital converter; shown as builder documentation."
       }
     }
   ],
