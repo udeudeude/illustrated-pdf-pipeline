@@ -1,0 +1,174 @@
+{
+  "type": "illustrated_field_guide",
+  "title": "HackerBox 0120 / Current Affairs",
+  "output": "HackerBox_0120_Illustrated_Field_Guide.pdf",
+  "assets": [
+    {
+      "label": "Official HackerBox 0120 component inventory",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://hackerboxes.com/products/hackerbox-0120-current-affairs",
+        "source": "https://hackerboxes.com/products/hackerbox-0120-current-affairs",
+        "caption": "Kit components, including clamp current transformers, monitor board and relay devices.",
+        "credit": "HackerBoxes"
+      }
+    },
+    {
+      "label": "Official build tutorial photographs",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://www.instructables.com/HackerBox-0120-Current-Affairs/",
+        "source": "https://www.instructables.com/HackerBox-0120-Current-Affairs/",
+        "caption": "Official illustrated instructions for assembly and experimentation.",
+        "credit": "HackerBoxes / Instructables"
+      }
+    },
+    {
+      "label": "Assembled monitor photograph",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://blog.matthewbrunelle.com/review-of-hackerbox-0120-current-affairs/",
+        "source": "https://blog.matthewbrunelle.com/review-of-hackerbox-0120-current-affairs/",
+        "caption": "Completed power-monitor assembly, showing board and installed components.",
+        "credit": "Matthew Brunelle"
+      }
+    }
+  ],
+  "activities": [
+    {
+      "title": "Current and RMS theory",
+      "result": "Understand alternating current, voltage and why effective (RMS) current is measured.",
+      "soldering": "None",
+      "time": "20-40 min",
+      "parts": [
+        "SCT-013 split-core current transformers"
+      ],
+      "bring": [
+        "Mac or paper for calculations; no energized circuit needed"
+      ],
+      "start": [
+        "Compare direct and alternating current",
+        "Work through sample RMS values",
+        "Identify why one conductor must pass through a clamp"
+      ],
+      "success": "Can explain why clamping both live and neutral cancels the reading.",
+      "failure": "Do not assume the clamp measures voltage or directly measures watts.",
+      "extension": "Compare the RMS of sinusoidal and pulsed waveforms."
+    },
+    {
+      "title": "Assemble power monitor",
+      "result": "Build two-channel sensor interface using ESP8266 and ADS1115.",
+      "soldering": "Required: approximately 60 through-hole joints (estimate); moderate",
+      "time": "60-120 min",
+      "parts": [
+        "Custom monitor circuit board",
+        "ESP8266 D1 Mini USB-C",
+        "ADS1115 converter",
+        "Two PJ-320A 3.5 mm sockets"
+      ],
+      "bring": [
+        "Fine-tip iron, electronics solder, flush cutters, USB-C data cable",
+        "Mac: Arduino IDE and ESP8266 board support"
+      ],
+      "start": [
+        "Test D1 Mini with Blink before soldering",
+        "Solder two 8-pin headers to D1 Mini and mount on circuit board",
+        "Solder ADS1115 header and module",
+        "Solder both jack sockets and inspect joints"
+      ],
+      "success": "Computer recognizes board; firmware can communicate with converter.",
+      "failure": "Check connector orientation, bridged pads, USB cable and port.",
+      "extension": "Populate additional converter footprint for more channels."
+    },
+    {
+      "title": "Read current and compare loads",
+      "result": "Sample two current channels and inspect root-mean-square readings over serial.",
+      "soldering": "None additional after monitor assembly",
+      "time": "45-90 min",
+      "parts": [
+        "Assembled monitor",
+        "Two SCT-013 10A clamp transformers"
+      ],
+      "bring": [
+        "Mac with Arduino IDE and example HB0120_SerialOut.ino",
+        "Professionally prepared insulated single-conductor test fixture"
+      ],
+      "start": [
+        "Upload official serial-output example",
+        "Connect transformer plugs to monitor jacks",
+        "Clamp one insulated conductor only in a suitable test fixture",
+        "Observe readings as load changes"
+      ],
+      "success": "Current reading rises and falls with the load.",
+      "failure": "A clamp around both conductors reads near zero; verify sensor scaling.",
+      "extension": "Record measurements over time; compare appliance duty cycles."
+    },
+    {
+      "title": "SONOFF Mini R4 Extreme",
+      "result": "Explore a commercially enclosed wireless switch for controlled loads.",
+      "soldering": "None; mains wiring is separate and requires qualified installation",
+      "time": "30-75 min",
+      "parts": [
+        "SONOFF Mini R4 Extreme"
+      ],
+      "bring": [
+        "Phone and compatible control application",
+        "Qualified installer for household electrical connections"
+      ],
+      "start": [
+        "Identify device ratings and terminals",
+        "Set up device using manufacturer procedure",
+        "Test control on a safely installed load"
+      ],
+      "success": "Load responds predictably to on/off commands.",
+      "failure": "Check pairing network and switch mode; do not troubleshoot exposed energized wiring.",
+      "extension": "Investigate local-control options and automation triggers."
+    },
+    {
+      "title": "ESP-01S Wi-Fi relay",
+      "result": "Control a relay using ESP8266-based firmware and a serial programmer.",
+      "soldering": "None for supplied socketed relay and adapter",
+      "time": "45-100 min",
+      "parts": [
+        "ESP-01S Wi-Fi relay module",
+        "CH340G serial USB adapter",
+        "Female-female jumper wires"
+      ],
+      "bring": [
+        "Mac; USB cable; suitable low-voltage test load",
+        "Matching serial driver if Mac does not recognize adapter"
+      ],
+      "start": [
+        "Check adapter voltage and module pinout before connecting",
+        "Configure or flash supported ESP-01S firmware",
+        "Power relay with its specified supply",
+        "Toggle relay using an isolated low-voltage load"
+      ],
+      "success": "Audible click and low-voltage load switching.",
+      "failure": "Check boot mode, power supply capacity and firmware compatibility.",
+      "extension": "Create a simple local web control interface."
+    },
+    {
+      "title": "Home automation integration",
+      "result": "Combine monitoring and control in a home dashboard or rule.",
+      "soldering": "None additional once hardware is assembled",
+      "time": "60-180 min",
+      "parts": [
+        "Completed monitor and one configured switch"
+      ],
+      "bring": [
+        "Mac or compatible server; network",
+        "ESPHome, Home Assistant or Tasmota as appropriate"
+      ],
+      "start": [
+        "Choose one automation platform",
+        "Bring supported device onto local network",
+        "Expose a current sensor or relay state",
+        "Create a test dashboard and reversible automation"
+      ],
+      "success": "Dashboard shows live values and switch changes.",
+      "failure": "Check network isolation, firmware support and device discovery.",
+      "extension": "Automate alerts when power consumption departs from baseline."
+    }
+  ]
+}
