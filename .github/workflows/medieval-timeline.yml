@@ -1,0 +1,23 @@
+name: Build illustrated medieval timeline poster
+on:
+  push:
+    paths:
+      - 'scripts/build_medieval_timeline.py'
+      - '.github/workflows/medieval-timeline.yml'
+  workflow_dispatch:
+jobs:
+  poster:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install requests pillow reportlab pymupdf
+      - run: python scripts/build_medieval_timeline.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: medieval-timeline-poster
+          path: output/requests/medieval-timeline-all-illustrated.pdf
+          if-no-files-found: error
