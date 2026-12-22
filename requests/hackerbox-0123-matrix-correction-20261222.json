@@ -1,0 +1,144 @@
+{
+  "type": "illustrated_field_guide",
+  "title": "HackerBox 0123 | Matrix",
+  "output": "HackerBox_0123_Matrix_Illustrated_Guide.pdf",
+  "assets": [
+    {
+      "label": "Official HackerBox 0123 kit contents",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://hackerboxes.com/products/hackerbox-0123-matrix",
+        "source": "https://hackerboxes.com/products/hackerbox-0123-matrix",
+        "credit": "HackerBoxes",
+        "caption": "Official kit contents and matrix hardware."
+      }
+    },
+    {
+      "label": "HackerBox 0123 build guide photograph",
+      "image": {
+        "resolve": "og:image",
+        "url": "https://www.instructables.com/HackerBox-0123-Matrix/",
+        "source": "https://www.instructables.com/HackerBox-0123-Matrix/",
+        "credit": "HackerBoxes / Instructables",
+        "caption": "Assembly and illuminated matrix from official instructions."
+      }
+    }
+  ],
+  "activities": [
+    {
+      "title": "Assemble the HUB75 Matrix Pi controller",
+      "result": "Create the controller connecting the RP2350A Pico 2, LIS3DH accelerometer and 64 x 32 HUB75 panel.",
+      "soldering": "Required: through-hole headers and terminal blocks, plus small surface-mount Schottky diode; moderate to challenging for beginners; exact joint count depends on assembly configuration.",
+      "time": "90-180 min (estimate)",
+      "parts": [
+        "Custom HUB75 Matrix Pi printed circuit board",
+        "Black Gold RP2350A Pico 2 board",
+        "LIS3DH accelerometer",
+        "DSK16 Schottky diode, 2 screw terminal blocks, 2x8 header",
+        "64x32 matrix, HUB75 ribbon and power cables"
+      ],
+      "bring": [
+        "Soldering iron, solder, flux, tweezers, cutters, multimeter",
+        "Regulated 5 V supply of suitable current; confirm wiring before powering",
+        "Mac with Arduino IDE and RP2350-compatible board support"
+      ],
+      "start": [
+        "Inventory parts and identify diode polarity and printed circuit board markings.",
+        "Follow the official guide for solder order, orientation, and power configuration.",
+        "Inspect for bridges and reversed power; verify continuity before energizing.",
+        "Connect HUB75 ribbon to panel INPUT and attach 5 V power correctly."
+      ],
+      "success": "Panel illuminates with example firmware without resets or flicker from inadequate power.",
+      "failure": "Wrong input/output connector, reversed supply, cold solder joint, inadequate 5 V current.",
+      "extension": "Add a diffuser or protective enclosure."
+    },
+    {
+      "title": "Scrolling text",
+      "result": "Animate readable messages across the 64 x 32 full-color display.",
+      "soldering": "None after the controller is assembled.",
+      "time": "20-45 min (estimate)",
+      "parts": [
+        "Assembled Matrix Pi controller and HUB75 panel"
+      ],
+      "bring": [
+        "Mac, USB-C cable (included), 5 V panel power",
+        "Arduino IDE and Adafruit Protomatter library"
+      ],
+      "start": [
+        "Install Arduino IDE and RP2350 board support on the Mac.",
+        "Install Adafruit Protomatter and dependencies.",
+        "Open the official text example; choose the exact board and USB port.",
+        "Upload; change message, color and scrolling speed."
+      ],
+      "success": "Legible scrolling text with correct colors and no scrambled rows.",
+      "failure": "Wrong board selection, incompatible library version, missing power or ribbon reversed.",
+      "extension": "Display a rotating set of status messages."
+    },
+    {
+      "title": "Tilt-sensitive pixel dust",
+      "result": "Move simulated particles by tilting the physical matrix.",
+      "soldering": "None after assembly; accelerometer must be connected.",
+      "time": "30-60 min (estimate)",
+      "parts": [
+        "Assembled controller, LIS3DH module, HUB75 panel"
+      ],
+      "bring": [
+        "Mac and included USB-C cable",
+        "Arduino IDE, Adafruit Protomatter and LIS3DH sensor libraries"
+      ],
+      "start": [
+        "Verify LIS3DH wiring and board power.",
+        "Load the official pixel-dust example and upload.",
+        "Tilt and rotate the display; observe particle acceleration.",
+        "Adjust particle count or gravity response in code."
+      ],
+      "success": "Dots move in response to gravity and change direction with tilt.",
+      "failure": "Stationary dots suggest sensor initialization, I2C wiring or address mismatch.",
+      "extension": "Turn the display into a digital sand timer or labyrinth."
+    },
+    {
+      "title": "Conway's Game of Life",
+      "result": "Observe emergent patterns from a two-dimensional cellular automaton.",
+      "soldering": "None after assembly.",
+      "time": "20-50 min (estimate)",
+      "parts": [
+        "Assembled controller and matrix"
+      ],
+      "bring": [
+        "Mac and included USB-C cable",
+        "Arduino IDE and Adafruit Protomatter library"
+      ],
+      "start": [
+        "Upload the Game of Life example.",
+        "Observe changing live-cell patterns.",
+        "Modify starting seed and update delay.",
+        "Test stable blocks, blinkers and gliders."
+      ],
+      "success": "Successive generations evolve; still lifes persist and oscillators repeat.",
+      "failure": "Frozen screen can be a stable pattern or firmware/power issue; restart with another seed.",
+      "extension": "Add user-defined initial patterns and palette changes."
+    },
+    {
+      "title": "Mineshaft navigation game",
+      "result": "Control an on-screen avatar or passage by physically moving the matrix.",
+      "soldering": "None after assembly.",
+      "time": "30-75 min (estimate)",
+      "parts": [
+        "Assembled controller, LIS3DH accelerometer, HUB75 panel"
+      ],
+      "bring": [
+        "Mac, USB-C cable, regulated 5 V panel power",
+        "Arduino IDE and official example firmware"
+      ],
+      "start": [
+        "Confirm pixel dust responds to tilt first.",
+        "Load the official mineshaft example.",
+        "Upload and learn the controls and collision behavior.",
+        "Tune difficulty or speed in the source."
+      ],
+      "success": "Tilt inputs change navigation and game state visibly.",
+      "failure": "If movement is absent, verify LIS3DH readings; if panel resets, check power.",
+      "extension": "Add scorekeeping, levels or a cooperative two-controller mode."
+    }
+  ]
+}
