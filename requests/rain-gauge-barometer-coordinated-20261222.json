@@ -1,0 +1,141 @@
+{
+  "type": "editorial_report",
+  "title": "Rain Gauges and Barometers: An Illustrated Measurement Study",
+  "subtitle": "Two ways to turn weather into evidence",
+  "kicker": "MEASUREMENT / MATERIAL CULTURE",
+  "output": "rain-gauge-barometer-measurement-study.pdf",
+  "black_ink": true,
+  "figure_placement": "in_context",
+  "comparison_position": "before_sections",
+  "summary": "A rain gauge measures what has already fallen into a collector; a barometer measures the pressure of the air at the instrument. Both turn invisible or transient weather into readings, but their scales, biases and documentary uses are profoundly different.",
+  "findings": [
+    "Rain gauges record accumulated precipitation over a known observation interval, not instantaneous rainfall intensity unless repeated or continuously recorded.",
+    "Barometers report local atmospheric pressure; interpretation and comparison require attention to altitude and observational context.",
+    "Historic instruments are engineered measuring systems and designed objects. Their appearance can help explain their operation, but a photograph cannot establish calibration."
+  ],
+  "assets": [
+    {
+      "label": "Simple rain gauge, photographed by Ksd5 (2009). CC0 1.0; Wikimedia Commons.",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Rain gauge.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Rain_gauge.JPG",
+        "credit": "Ksd5 / Wikimedia Commons",
+        "license": "CC0 1.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 650,
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      }
+    },
+    {
+      "label": "Early twentieth-century ship's aneroid barometer, Sharman D. Neill Ltd; Auckland Museum (CC BY 4.0).",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Barometer, aneroid (AM 2014.62.1-11).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Barometer,_aneroid_(AM_2014.62.1-11).jpg",
+        "credit": "Auckland Museum / Wikimedia Commons",
+        "license": "CC BY 4.0",
+        "prefer_original_resolution": false,
+        "min_dimension": 650,
+        "license_url": "https://creativecommons.org/licenses/by/4.0/"
+      }
+    }
+  ],
+  "sections": [
+    {
+      "title": "01 / Rain has to land somewhere",
+      "figure": 0,
+      "paragraphs": [
+        "A rain gauge is a collector with a defined opening and a readable measure of the water accumulated within a time interval. The observation reports precipitation depth over the collection area, ordinarily expressed in millimetres or inches, rather than the total amount of water across an entire landscape.",
+        "The photograph shows a simple instrument rather than the official eight-inch United States weather-observer gauge. That distinction matters: an illustrative collector is not automatically compliant with an observing network's specifications. The instrument must be level, properly exposed and read consistently to create a useful record."
+      ],
+      "points": [
+        "Question to ask: how long did the instrument collect before its reading?",
+        "Field risk: trees, buildings and wind alter how much precipitation enters the collector."
+      ]
+    },
+    {
+      "title": "02 / The catch is not the storm",
+      "paragraphs": [
+        "Rainfall is uneven in space, and the gauge itself has a sampling environment. The National Weather Service advises careful placement because nearby obstacles can block precipitation and exposed windy sites can reduce catch. A single point measurement is valuable, but it cannot describe every local shower or the water balance of an entire watershed.",
+        "A finely divided scale cannot rescue a badly sited collector: nearby trees, windy rooftops and inconsistent reading times each create avoidable bias."
+      ],
+      "points": [
+        "Record the location, the reading interval and equipment type alongside the value.",
+        "Distinguish precipitation amount from rainfall rate."
+      ]
+    },
+    {
+      "title": "03 / Pressure before the forecast",
+      "figure": 1,
+      "paragraphs": [
+        "A barometer measures atmospheric pressure, the load exerted by the air above a location. This is not a sample of rain, and the instrument does not directly count clouds or forecast a storm. Changes in pressure become informative when interpreted with time, place and other weather observations.",
+        "The pictured early twentieth-century ship's aneroid barometer survives in the Auckland Museum collection. Its circular dial is the central readable interface; provenance identifies the maker as Sharman D. Neill Ltd and records a presentation inscription commemorating 34 years aboard the Ionic. A photograph can reveal typography and construction, but not whether the instrument remains calibrated.",
+        "The gauges answer different questions. A rain gauge reports a retrospective quantity over a stated interval, while a barometer records a local physical state. Readings become evidence only when observations retain units, location, instrument type and time. Neither museum photograph demonstrates calibration."
+      ]
+    }
+  ],
+  "comparison": {
+    "title": "Two observational logics",
+    "columns": [
+      "Dimension",
+      "Rain gauge",
+      "Barometer",
+      "Interpretive caution"
+    ],
+    "rows": [
+      [
+        "Primary quantity",
+        "Accumulated precipitation",
+        "Atmospheric pressure",
+        "Do not confuse a total with a state."
+      ],
+      [
+        "Observation clock",
+        "Specified collection interval",
+        "Reading at an instant; trends from repeated readings",
+        "Time metadata changes the interpretation."
+      ],
+      [
+        "Typical units",
+        "Millimetres or inches of precipitation",
+        "Hectopascals or inches of mercury",
+        "Units must accompany numbers."
+      ],
+      [
+        "Site dependence",
+        "Wind and obstructions affect collection",
+        "Pressure falls as elevation increases",
+        "Location and exposure matter."
+      ],
+      [
+        "Photographic evidence",
+        "Shows collector form and scale",
+        "Shows object design and dial",
+        "Photograph cannot prove calibration."
+      ]
+    ]
+  },
+  "research_sources": [
+    {
+      "title": "National Weather Service: glossary definition of rain gauge",
+      "url": "https://forecast.weather.gov/glossary.php?word=rain+gauge"
+    },
+    {
+      "title": "National Weather Service: Cooperative Weather Observer Instruments",
+      "url": "https://www.weather.gov/mpx/coopinstruments"
+    },
+    {
+      "title": "National Weather Service: Basic Weather Education, pressure",
+      "url": "https://www.weather.gov/crp/weather_education"
+    },
+    {
+      "title": "Wikimedia Commons: simple rain gauge, Ksd5, CC0",
+      "url": "https://commons.wikimedia.org/wiki/File:Rain_gauge.JPG"
+    },
+    {
+      "title": "Wikimedia Commons / Auckland Museum: ship's aneroid barometer, CC BY 4.0",
+      "url": "https://commons.wikimedia.org/wiki/File:Barometer,_aneroid_(AM_2014.62.1-11).jpg"
+    }
+  ]
+}
