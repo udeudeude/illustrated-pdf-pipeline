@@ -137,6 +137,20 @@ class RequestGatewayTest(unittest.TestCase):
             for n in range(1,4):
                 self.assertTrue((Path(tmp)/f"overview-only-page-{n:02d}.png").is_file())
 
+    def test_publishing_workflow_is_not_corrupted_by_literal_newline_escapes(self):
+        # A Dec 2026 edit embedded backslash-n inside YAML step keys, making the
+        # publish workflow invalid. GitHub recorded a failure with zero jobs.
+        # Detect that regression before another user's PDF request is stranded.
+        path = Path(__file__).resolve().parents[1] / ".github/workflows/request.yml"
+        content = path.read_text(encoding="utf-8")
+        self.assertNotIn(chr(92) + "n", content,
+                         "Workflow has escaped newlines instead of real YAML lines")
+        for token in ("name: Publish new illustrated PDF requests",
+                      "  push:", "    paths:", "  publish:",
+                      "      - name: Publish requested subject",
+                      "      - name: Return PDFs, source notes, and all rendered page proofs"):
+            self.assertIn(token, content)
+
     def test_rejects_traversal(self):
         for name in ("../requests/a.json","requests/../bad.json",
                      "/tmp/something.json","examples/good.json",
