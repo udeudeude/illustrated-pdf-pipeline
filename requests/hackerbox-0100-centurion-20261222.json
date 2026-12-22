@@ -4,23 +4,23 @@
   "output": "HackerBox_0100_Centurion_Illustrated.pdf",
   "assets": [
     {
-      "label": "Official Centurion kit",
+      "label": "Official Centurion kit contents",
       "image": {
-        "resolve": "og:image",
-        "url": "https://hackerboxes.com/products/hackerbox-0100-centurion",
+        "resolve": "direct",
+        "url": "https://hackerboxes.com/cdn/shop/files/HB0100WholeBox_530x%402x.png?v=1708280907",
         "source": "https://hackerboxes.com/products/hackerbox-0100-centurion",
-        "caption": "HackerBox 0100 kit hardware.",
+        "caption": "Official HackerBox 0100 component layout.",
         "credit": "HackerBoxes"
       }
     },
     {
-      "label": "Centurion Instructables assembly",
+      "label": "NanoDLA logic analyzer hardware",
       "image": {
-        "resolve": "og:image",
-        "url": "https://www.instructables.com/HackerBox-0100-Centurion/",
-        "source": "https://www.instructables.com/HackerBox-0100-Centurion/",
-        "caption": "Official Centurion assembly and experiments.",
-        "credit": "HackerBoxes / Instructables"
+        "resolve": "direct",
+        "url": "https://m.media-amazon.com/images/I/71rtIrUPFbL.jpg",
+        "source": "https://snapklik.com/en-ca/product/type-c-nanodla-logic-analyzer-arm-fpga-debugging-tool-protocol-analysis-24mhz-samplerate-8-channels-open-source-sigrok-pulseview/0PPX4P27614H5",
+        "caption": "NanoDLA hardware example; connector revision may differ from supplied analyzer.",
+        "credit": "Product listing photograph; creator unverified"
       }
     }
   ],
