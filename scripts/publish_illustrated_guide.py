@@ -85,10 +85,12 @@ def activity(c, data, x, top, width, index, *, photo=None, photo_dir=None):
             raise ValueError(
                 f"Activity {index} has too little space ({available:.0f}pt)"
                 " for its requested photo; shorten text or redesign the spread")
-        draw_photo(c, photo_dir / photo["file"], x, 61, width, min(150, available))
+        figure_height = min(150, available)
+        figure_bottom = max(62, y - 15 - figure_height)
+        draw_photo(c, photo_dir / photo["file"], x, figure_bottom, width, figure_height)
         c.setFont("Helvetica", 7)
         c.setFillColor(INK)
-        c.drawString(x + 3, 49, ("FIGURE / " + photo["label"])[:63])
+        c.drawString(x + 3, figure_bottom - 10, ("FIGURE / " + photo["label"])[:63])
     return y
 
 
@@ -125,7 +127,7 @@ def publish(spec_path, outdir=Path("output/illustrated_guide")):
     out = outdir / spec.get("output", "illustrated-field-guide.pdf")
     c = canvas.Canvas(str(out), pagesize=(PAGE_W, PAGE_H))
     c.setTitle(spec["title"])
-    header(c, spec["title"], "Activity comparison / authentic components", 1)
+    header(c, spec["title"], "Activity comparison / source photographs", 1)
     table_top = 679
     col = [MARGIN, MARGIN + 182, MARGIN + 390, MARGIN + 485]
     c.setFillColor(INK)
@@ -153,9 +155,9 @@ def publish(spec_path, outdir=Path("output/illustrated_guide")):
         raise ValueError("Too many activities for one-page comparison")
     c.setFont("Helvetica-Bold", 9)
     c.setFillColor(ACCENT)
-    c.drawString(MARGIN, y-23, "REAL KIT AND COMPONENT PHOTOGRAPHS")
-    photo_y = 70
-    photo_h = max(110, y - 122)
+    c.drawString(MARGIN, y-23, "AUTHENTIC SUBJECT PHOTOGRAPHS")
+    photo_h = min(245, y - 140)
+    photo_y = y - 64 - photo_h
     gap = 12
     photo_w = (PAGE_W-2*MARGIN-gap)/2
     for i, photo in enumerate(photos[:2]):
