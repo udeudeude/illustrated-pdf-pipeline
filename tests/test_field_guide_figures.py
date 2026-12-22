@@ -60,7 +60,7 @@ class ActivityFigureTests(unittest.TestCase):
     def test_long_activity_does_not_hide_photo(self):
         self.spec["activities"][0]["start"] = [
             "Perform extended procedure step " + str(i) + " with extra words"
-            for i in range(25)
+            for i in range(90)
         ]
         with self.assertRaisesRegex(ValueError, "too little space|overflows"):
             self.run_publish()
