@@ -50,7 +50,8 @@ def inspect_pdf(path,dest,expected_images):
     rasters=[]
     review_flags=[]
     with fitz.open(path) as doc:
-        images={i["xref"] for page in doc for i in page.get_image_info(xrefs=True)\n                if i.get("xref",0)>0}
+        images={i["xref"] for page in doc for i in page.get_image_info(xrefs=True)
+                if i.get("xref",0)>0}
         if not doc.page_count or len(images)<expected_images:
             raise RuntimeError("Missing real embedded photographs: "+path.name)
         for index,page in enumerate(doc,1):
