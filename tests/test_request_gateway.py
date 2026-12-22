@@ -113,6 +113,30 @@ class RequestGatewayTest(unittest.TestCase):
             self.assertTrue(any("Last page has low body coverage" in warning["reason"]
                                 for warning in record["editorial_review_flags"]))
 
+    def test_visible_image_pages_not_resource_assumptions(self):
+        import io,tempfile,fitz
+        from PIL import Image
+        from scripts.publish_request import inspect_pdf
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"overview-only.pdf"
+            raster=io.BytesIO()
+            Image.new("RGB",(240,220),(130,160,185)).save(raster,format="PNG")
+            with fitz.open() as doc:
+                page=doc.new_page()
+                page.insert_text((60,88),"Overview with a real embedded picture")
+                page.insert_image(fitz.Rect(70,150,350,420),stream=raster.getvalue())
+                for n in range(2):
+                    page=doc.new_page()
+                    page.insert_text((60,88),"Activity page %d without photos" % (n+1))
+                doc.save(path)
+            audit=inspect_pdf(path,Path(tmp),expected_images=1)
+            self.assertEqual(audit["embedded_images"],1)
+            self.assertEqual(audit["illustrated_pages"],[1])
+            self.assertTrue(any("only on overview page" in f["reason"]
+                                for f in audit["editorial_review_flags"]))
+            for n in range(1,4):
+                self.assertTrue((Path(tmp)/f"overview-only-page-{n:02d}.png").is_file())
+
     def test_rejects_traversal(self):
         for name in ("../requests/a.json","requests/../bad.json",
                      "/tmp/something.json","examples/good.json",
