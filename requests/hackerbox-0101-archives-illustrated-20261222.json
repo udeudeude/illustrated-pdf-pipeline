@@ -1,0 +1,112 @@
+{
+  "type": "editorial_report",
+  "title": "HackerBox 0101 | Archives",
+  "subtitle": "Illustrated build and experiment field guide",
+  "output": "HackerBox_0101_Archives_Illustrated.pdf",
+  "figure_placement": "in_context",
+  "summary": "A practical guide to the Kenbak-1 reproduction, Arduino Nano, DS1307 clock module and light-reactive firefly robot. Photographs show relevant historical and electronic components; consult the official kit guide for exact board placement.",
+  "sections": [
+    {
+      "title": "1 | Inventory and preparation",
+      "paragraphs": [
+        "The box includes a Kenbak-1 reproduction main board and front panel, an ATmega328P Arduino Nano with USB-C, a DS1307 real-time clock module, and a light-reactive firefly robot kit. Check every bag against the official guide before heating a soldering iron.",
+        "Additional supplies: a Mac or other computer, data-capable USB-C cable, soldering iron, solder, flush cutters, eye protection, and a multimeter for troubleshooting. Some modules may need headers or jumpers. Keep all electronics unpowered during soldering."
+      ],
+      "figure": 0
+    },
+    {
+      "title": "2 | Assemble the Kenbak reproduction",
+      "paragraphs": [
+        "Identify the printed circuit boards, switches, light-emitting diodes, resistors, connectors, and controller. Follow the kit's exact component placement diagrams and polarity markings, not a generic Kenbak photograph. Soldering is required for the reproduction assembly; budget several hours and inspect each joint before applying power.",
+        "First test: check for shorts between supply and ground, then verify that the controller powers up and the front-panel lamps and switches respond. Avoid attaching or removing the Nano while powered."
+      ],
+      "figure": 1
+    },
+    {
+      "title": "3 | Kenbakuino firmware and programs",
+      "paragraphs": [
+        "The reproduction uses an Arduino Nano running Kenbakuino, an emulator of the original Kenbak-1. Install the Arduino development environment for macOS, select the board and serial port, then obtain the firmware from the official guide's linked project. A USB-C cable must support data, not just charging.",
+        "Explore binary input, registers, branching and loops by entering a short program and observing front-panel lights. For serial interaction, open the serial monitor with the settings specified by the firmware documentation. Firmware upload and software exploration do not require additional soldering once the computer is assembled."
+      ],
+      "figure": 2
+    },
+    {
+      "title": "4 | Light-reactive firefly",
+      "paragraphs": [
+        "Inspect the robot kit's board and components, paying particular attention to light sensor, light-emitting diodes, battery polarity and any transistor orientation. Assemble according to its own board markings and supplied instructions. Soldering is likely for this separate kit; confirm its exact parts before proceeding.",
+        "Test under a lamp and in shadow, then vary distance and angle. Record whether the behavior depends on brightness or rapid changes in light. Avoid guessing a battery voltage if the kit instructions do not identify it."
+      ],
+      "figure": 3
+    },
+    {
+      "title": "5 | DS1307 clock experiments",
+      "paragraphs": [
+        "The DS1307 is a real-time clock integrated circuit commonly accessed over the two-wire serial interface. On a solderless breadboard, if the module has fitted pins, connect power, ground, data and clock according to its marked pins and the Nano's actual pinout. Verify the module's voltage requirements first.",
+        "On a Mac, use the Arduino development environment and a suitable clock library to set and read the time over serial. Test whether time survives disconnection when a compatible backup cell is installed. Soldering is optional if all connectors are already fitted."
+      ],
+      "figure": 4
+    },
+    {
+      "title": "6 | Troubleshooting and next experiments",
+      "paragraphs": [
+        "No serial port: try a known data cable, inspect USB permissions, and check whether the Nano uses a USB-to-serial driver. Upload failure: verify the board, processor/bootloader variant and port. Dark front panel: check power, diode polarity and solder joints. Clock loses time: inspect backup battery and module connections.",
+        "Extensions: write a front-panel counting loop; compare Kenbak instruction encoding with modern assembly; create a clock-driven display experiment; characterize the firefly's response to changing illumination. Keep software-only work separate from physical builds in your project log."
+      ],
+      "figure": 5
+    }
+  ],
+  "assets": [
+    {
+      "label": "Original Kenbak-1 computer",
+      "image": {
+        "resolve": "commons",
+        "query": "KENBAK-1 computer"
+      }
+    },
+    {
+      "label": "Electronic printed circuit board soldering",
+      "image": {
+        "resolve": "commons",
+        "query": "Through hole soldering printed circuit board"
+      }
+    },
+    {
+      "label": "Arduino Nano board",
+      "image": {
+        "resolve": "commons",
+        "query": "Arduino Nano"
+      }
+    },
+    {
+      "label": "Light sensitive electronic robot",
+      "image": {
+        "resolve": "commons",
+        "query": "Light following robot electronics"
+      }
+    },
+    {
+      "label": "DS1307 real time clock module",
+      "image": {
+        "resolve": "commons",
+        "query": "DS1307 RTC module"
+      }
+    },
+    {
+      "label": "Kenbak computer front panel",
+      "image": {
+        "resolve": "commons",
+        "query": "Kenbak-1 front panel"
+      }
+    }
+  ],
+  "research_sources": [
+    {
+      "title": "HackerBox 0101",
+      "url": "https://hackerboxes.com/products/hackerbox-0101-archives"
+    },
+    {
+      "title": "Official Instructables guide",
+      "url": "https://www.instructables.com/HackerBox-0101-Archives/"
+    }
+  ]
+}
