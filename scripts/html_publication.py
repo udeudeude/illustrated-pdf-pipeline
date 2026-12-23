@@ -13,7 +13,7 @@ from io import BytesIO
 from PIL import Image, ImageOps
 from bs4 import BeautifulSoup
 import fitz
-from weasyprint import HTML, default_url_fetcher
+from weasyprint import HTML
 from scripts.acquire_assets import acquire
 
 PATH_PATTERN = re.compile(r"layouts/[a-z0-9][a-z0-9_-]{1,70}\.html\Z")
@@ -33,7 +33,7 @@ def safe_layout_path(value):
 def deny_resources(url, *args, **kwargs):
     # The only resource fetch allowed is the explicitly embedded photo data.
     if url.startswith("data:image/jpeg;base64,"):
-        return default_url_fetcher(url)
+        return {"string": base64.b64decode(url.partition(",")[2], validate=True), "mime_type": "image/jpeg"}
     raise ValueError("External or local resource references are forbidden in this HTML layout")
 
 
