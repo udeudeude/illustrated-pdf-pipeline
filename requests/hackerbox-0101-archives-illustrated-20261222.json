@@ -35,8 +35,7 @@
       "paragraphs": [
         "Inspect the robot kit's board and components, paying particular attention to light sensor, light-emitting diodes, battery polarity and any transistor orientation. Assemble according to its own board markings and supplied instructions. Soldering is likely for this separate kit; confirm its exact parts before proceeding.",
         "Test under a lamp and in shadow, then vary distance and angle. Record whether the behavior depends on brightness or rapid changes in light. Avoid guessing a battery voltage if the kit instructions do not identify it."
-      ],
-      "figure": 3
+      ]
     },
     {
       "title": "5 | DS1307 clock experiments",
@@ -44,58 +43,59 @@
         "The DS1307 is a real-time clock integrated circuit commonly accessed over the two-wire serial interface. On a solderless breadboard, if the module has fitted pins, connect power, ground, data and clock according to its marked pins and the Nano's actual pinout. Verify the module's voltage requirements first.",
         "On a Mac, use the Arduino development environment and a suitable clock library to set and read the time over serial. Test whether time survives disconnection when a compatible backup cell is installed. Soldering is optional if all connectors are already fitted."
       ],
-      "figure": 4
+      "figure": 3
     },
     {
       "title": "6 | Troubleshooting and next experiments",
       "paragraphs": [
         "No serial port: try a known data cable, inspect USB permissions, and check whether the Nano uses a USB-to-serial driver. Upload failure: verify the board, processor/bootloader variant and port. Dark front panel: check power, diode polarity and solder joints. Clock loses time: inspect backup battery and module connections.",
         "Extensions: write a front-panel counting loop; compare Kenbak instruction encoding with modern assembly; create a clock-driven display experiment; characterize the firefly's response to changing illumination. Keep software-only work separate from physical builds in your project log."
-      ],
-      "figure": 5
+      ]
     }
   ],
   "assets": [
     {
-      "label": "Original Kenbak-1 computer",
+      "label": "Original Kenbak-1, not the reproduction kit. Maksym Kozlenko, CC BY-SA 4.0.",
       "image": {
         "resolve": "commons",
-        "query": "KENBAK-1 computer"
+        "commons_title": "File:Kenbak-1 personal computer.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Kenbak-1_personal_computer.jpg",
+        "credit": "Maksym Kozlenko / Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "min_dimension": 700
       }
     },
     {
-      "label": "Electronic printed circuit board soldering",
+      "label": "Kenbakuino Arduino emulator, reference photograph.",
       "image": {
         "resolve": "commons",
-        "query": "Through hole soldering printed circuit board"
+        "commons_title": "File:Kenbakuino, an Arduino-based Kenbak emulator.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Kenbakuino,_an_Arduino-based_Kenbak_emulator.jpg",
+        "credit": "Wikimedia Commons contributor",
+        "license": "See source",
+        "min_dimension": 400
       }
     },
     {
-      "label": "Arduino Nano board",
+      "label": "Arduino Nano reference board, not necessarily the USB-C variant. Mauricio V. Genta, CC0.",
       "image": {
         "resolve": "commons",
-        "query": "Arduino Nano"
+        "commons_title": "File:Arduino Nano V3.0.JPG",
+        "source": "https://commons.wikimedia.org/wiki/File:Arduino_Nano_V3.0.JPG",
+        "credit": "Mauricio V. Genta / Wikimedia Commons",
+        "license": "CC0",
+        "min_dimension": 700
       }
     },
     {
-      "label": "Light sensitive electronic robot",
+      "label": "DS1307 clock module example, not necessarily identical to the kit. oomlout, CC BY-SA 2.0.",
       "image": {
         "resolve": "commons",
-        "query": "Light following robot electronics"
-      }
-    },
-    {
-      "label": "DS1307 real time clock module",
-      "image": {
-        "resolve": "commons",
-        "query": "DS1307 RTC module"
-      }
-    },
-    {
-      "label": "Kenbak computer front panel",
-      "image": {
-        "resolve": "commons",
-        "query": "Kenbak-1 front panel"
+        "commons_title": "File:Adafruit DS1307 Real Time Clock module - assembled.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Adafruit_DS1307_Real_Time_Clock_module_-_assembled.jpg",
+        "credit": "oomlout / Wikimedia Commons",
+        "license": "CC BY-SA 2.0",
+        "min_dimension": 700
       }
     }
   ],
