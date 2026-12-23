@@ -65,6 +65,15 @@ class LayoutFaithfulPublicationTests(unittest.TestCase):
                     for obj in doc[1].get_image_info(xrefs=True):
                         self.assertIn("/DeviceGray", doc.xref_object(obj["xref"]))
 
+    def test_color_ink_in_black_edition_is_rejected(self):
+        self.mono.write_text(self.mono.read_text().replace(
+            "<h2>Inspection activities</h2>",
+            '<h2 style="color:#bb0000">Inspection activities</h2>'))
+        with patch("scripts.html_publication.safe_layout_path", side_effect=[self.layout, self.mono]), patch(
+                "scripts.html_publication.acquire", return_value=self.photos):
+            with self.assertRaisesRegex(RuntimeError, "colored text"):
+                publish_html(self.spec, self.out)
+
     def test_remote_resource_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "forbidden"):
             deny_resources("https://example.org/remote-image.jpg")
