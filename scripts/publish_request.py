@@ -32,6 +32,12 @@ def profile(spec):
     name=spec.get("output")
     if not isinstance(name,str) or not SAFE_PDF.fullmatch(name):
         raise ValueError("Provide a safe PDF filename without directories")
+    if spec.get("type")=="html_publication":
+        if not isinstance(spec.get("assets"),list) or not 1<=len(spec["assets"])<=8:
+            raise ValueError("HTML publication requires 1-8 authentic photographic assets")
+        if not isinstance(spec.get("html_source"),str):
+            raise ValueError("HTML publication requires a repository-local html_source")
+        return "html_publication"
     if spec.get("type")=="editorial_report":
         from scripts.editorial_report import validate
         validate(spec)
@@ -99,7 +105,13 @@ def publish_request(name):
     target=Path("output/requests")/spec_path.stem
     target.mkdir(parents=True,exist_ok=True)
     research_sidecar=None
-    if kind=="editorial_report":
+    if kind=="html_publication":
+        from scripts.html_publication import publish_html
+        record=publish_html(spec_path,target)
+        names=record["publications"]
+        expected=len(spec["assets"])
+        sidecar=target/record["sources"]
+    elif kind=="editorial_report":
         from scripts.editorial_report import publish_report
         report=publish_report(spec_path,target)
         names=[item["file"] for item in report["publications"]]
@@ -141,7 +153,7 @@ def publish_request(name):
             errors=inspect_layout(target/pdf,spec["layout_contract"])
             if errors:
                 raise RuntimeError("Publication violates layout contract ("+pdf+"): "+"; ".join(errors))
-    if kind in ("paired","editorial_report") and (kind=="paired" or spec.get("black_ink")):
+    if kind in ("paired","editorial_report","html_publication") and (kind=="paired" or spec.get("black_ink") or spec.get("black_ink_html_source")):
         with fitz.open(target/names[-1]) as mono:
             for page in mono:
                 for img in page.get_images(full=True):
