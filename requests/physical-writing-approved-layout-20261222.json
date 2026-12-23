@@ -1,0 +1,64 @@
+{
+  "type": "html_publication",
+  "title": "Physical Writing: Two Mechanical Systems",
+  "output": "Physical_Writing_HTML_Atlas.pdf",
+  "html_source": "layouts/physical-writing-atlas.html",
+  "black_ink_html_source": "layouts/physical-writing-atlas-black-ink.html",
+  "assets": [
+    {
+      "label": "Letterpress inking operation",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Photo d'encrage sur presse typographique.jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Photo_d%27encrage_sur_presse_typographique.jpg",
+        "credit": "Helene Drenou / Wikimedia Commons",
+        "license": "CC BY-SA 4.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+        "caption": "Working letterpress inking surface",
+        "min_dimension": 400
+      }
+    },
+    {
+      "label": "Complete vintage typewriter",
+      "image": {
+        "resolve": "commons",
+        "commons_title": "File:Vintage black typewriter (Unsplash).jpg",
+        "source": "https://commons.wikimedia.org/wiki/File:Vintage_black_typewriter_(Unsplash).jpg",
+        "credit": "Daniel McCullough / Wikimedia Commons",
+        "caption": "Complete typewriter showing keys, ribbon and carriage",
+        "min_dimension": 400
+      }
+    }
+  ],
+  "layout_contract": {
+    "page_count": 2,
+    "min_distinct_images": 2,
+    "required_image_pages": [
+      2
+    ],
+    "required_text": [
+      "ACTIVITY COMPARISON",
+      "ACTIVITY REFERENCE",
+      "TERMS ON THIS PAGE"
+    ],
+    "pages": [
+      {
+        "page": 2,
+        "headings": [
+          {
+            "text": "01 LETTERPRESS INKING",
+            "column": "left",
+            "light_neutral_title_band": true
+          },
+          {
+            "text": "02 MECHANICAL TYPEWRITER",
+            "column": "right",
+            "light_neutral_title_band": true
+          }
+        ],
+        "bottom_label": "TERMS ON THIS PAGE",
+        "bottom_label_min_y_fraction": 0.8
+      }
+    ]
+  }
+}
