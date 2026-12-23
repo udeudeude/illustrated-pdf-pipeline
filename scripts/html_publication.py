@@ -9,9 +9,11 @@ import hashlib
 import json
 import re
 from pathlib import Path
+from io import BytesIO
+from PIL import Image, ImageOps
 from bs4 import BeautifulSoup
 import fitz
-from weasyprint import HTML
+from weasyprint import HTML, default_url_fetcher
 from scripts.acquire_assets import acquire
 
 PATH_PATTERN = re.compile(r"layouts/[a-z0-9][a-z0-9_-]{1,70}\.html\Z")
@@ -29,12 +31,13 @@ def safe_layout_path(value):
 
 
 def deny_resources(url, *args, **kwargs):
-    # All photo bytes are embedded as data: URIs; never fetch remote layout
-    # resources, scripts, local files or CSS imports during PDF composition.
+    # The only resource fetch allowed is the explicitly embedded photo data.
+    if url.startswith("data:image/jpeg;base64,"):
+        return default_url_fetcher(url)
     raise ValueError("External or local resource references are forbidden in this HTML layout")
 
 
-def prepare_html(path, photos, title):
+def prepare_html(path, photos, title, monochrome=False):
     text = path.read_text(encoding="utf-8")
     soup = BeautifulSoup(text, "html.parser")
     if soup.find(["script", "iframe", "object", "embed", "video", "audio", "form"]):
@@ -55,6 +58,12 @@ def prepare_html(path, photos, title):
         used.add(index)
         # The caller supplies each photo's actual local path in _full_path.
         data = Path(photos[index-1]["_full_path"]).read_bytes()
+        if monochrome:
+            with Image.open(BytesIO(data)) as original:
+                gray = ImageOps.autocontrast(ImageOps.grayscale(original), cutoff=.3)
+                output = BytesIO()
+                gray.save(output, format="JPEG", quality=90)
+                data = output.getvalue()
         img["src"] = "data:image/jpeg;base64," + base64.b64encode(data).decode("ascii")
         img["alt"] = img.get("alt") or photos[index-1]["label"]
     if used != set(range(1, len(photos)+1)):
@@ -84,7 +93,7 @@ def publish_html(spec_path, output_dir):
     if mono_source:
         names.append(Path(spec["output"]).stem + "-black-ink.pdf")
     for path, name in zip([source, mono_source], names):
-        html = prepare_html(path, photos, spec["title"])
+        html = prepare_html(path, photos, spec["title"], monochrome=bool(mono_source and path == mono_source))
         result = output_dir / name
         HTML(string=html, base_url=None, url_fetcher=deny_resources).write_pdf(str(result))
         with fitz.open(result) as doc:
