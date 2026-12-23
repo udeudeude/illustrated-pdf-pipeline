@@ -108,6 +108,21 @@ def publish_html(spec_path, output_dir):
                     obj = doc.xref_object(xref)
                     if "/DeviceGray" not in obj or "/DeviceRGB" in obj:
                         raise RuntimeError("Black-ink HTML edition contains color photographs")
+                # A grayscale photograph surrounded by colored CSS is not a
+                # black-ink publication. Inspect painted vector and text ink.
+                for page in doc:
+                    for drawing in page.get_drawings():
+                        for key in ("fill", "color"):
+                            value = drawing.get(key)
+                            if value is not None and len(value) >= 3 and max(value[:3])-min(value[:3]) > .012:
+                                raise RuntimeError("Black-ink HTML edition contains colored vector ink")
+                    for block in page.get_text("dict")["blocks"]:
+                        for line in block.get("lines", []):
+                            for span in line.get("spans", []):
+                                color = span.get("color", 0)
+                                rgb = ((color >> 16) & 255, (color >> 8) & 255, color & 255)
+                                if max(rgb)-min(rgb) > 2:
+                                    raise RuntimeError("Black-ink HTML edition contains colored text")
     return {"publications": names, "sources": "image-sources.txt",
             "layout_sources": [str(source.relative_to(source.parents[1]))] +
                               ([str(mono_source.relative_to(mono_source.parents[1]))] if mono_source else [])}
