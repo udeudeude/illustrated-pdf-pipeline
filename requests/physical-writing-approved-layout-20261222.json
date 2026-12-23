@@ -1,6 +1,6 @@
 {
   "type": "html_publication",
-  "title": "Physical Writing: Types of Mechanical Impression",
+  "title": "Physical Writing: Verifying Authored Pages and Photographs",
   "output": "Physical_Writing_HTML_Atlas.pdf",
   "html_source": "layouts/physical-writing-atlas.html",
   "black_ink_html_source": "layouts/physical-writing-atlas-black-ink.html",
