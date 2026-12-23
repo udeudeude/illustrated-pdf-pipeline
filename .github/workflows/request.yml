@@ -30,6 +30,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_request_gateway.py' -v
           python -m unittest discover -s tests -p 'test_field_guide_figures.py' -v
+          python -m unittest discover -s tests -p 'test_html_publication.py' -v
       - name: Publish requested subject
         env:
           BEFORE: ${{ github.event.before }}
